@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+</head>
+<body>
+    <h1>Task Manager</h1>
+    <button id="runTasksButton">Add Task</button>
+    <p id="result"></p>
+
+    <script>
+        // Add event listener to the button
+        document.getElementById('runTasksButton').addEventListener('click', async () => {
+            try {
+                const response = await fetch('press');
+                const result = await response.text();
+                document.getElementById('result').innerText = result;
+            } catch (error) {
+                document.getElementById('result').innerText = 'Error4: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
