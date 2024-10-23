@@ -6,20 +6,20 @@ const bodyParser = require('body-parser');
 const app = express();
 const PORT = 3000;
 // Create or open a database file
-/**let db = new sqlite3.Database(':memory:', (err) => {
+let db = new sqlite3.Database(':memory:', (err) => {
     if (err) {
         console.error('Error opening database:', err.message);
     } else {
         console.log('Connected to an in-memory database.');
     }
-}) */
-const db = new sqlite3.Database('database.db', (err) => {
+}) 
+/**const db = new sqlite3.Database('database.db', (err) => {
     if (err) {
         console.error('Error opening database:', err.message);
     } else {
         console.log('Connected to the SQLite database.');
     }
-});
+}); */
 app.use(express.static('public'));
 
 app.get('/press', async (req, res) => {
@@ -50,10 +50,13 @@ app.get('/', (req, res) => {
 
 // Handle the form submission (POST request)
 app.post('/submit', (req, res) => {
-    const inputValue = req.body.inputValue; // Get the input value from the form
-    const inputValue2 = req.body.inputValue2; // Get the input value from the form
-    res.send(`You entered: ${inputValue}${inputValue2}`);
-    createUser(inputValue, inputValue2)
+    const { name, password } = req.body;
+    //res.send(`You entered: ${inputValue}${inputValue2}`);
+    try {
+        createUser(name, password)
+        res.redirect('/')
+    }
+    catch{}
     querydata("accounts")
 });
 
@@ -126,13 +129,13 @@ async function getUserInput() {
 db.serialize(() => {//username UNIQUE NOT NULL,
   db.run(`CREATE TABLE IF NOT EXISTS accounts (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		username TEXT NOT NULL,
+		username UNIQUE NOT NULL,
 		password TEXT NOT NULL
   )`);
   //let input = view
-  querydata("accounts")
-  createUser("lol", "realpass")
-  querydata("accounts")
+  //querydata("accounts")
+  //createUser("lol", "realpass")
+  //querydata("accounts")
   console.log("lol")
   //if (input == "close") 
   //else if (input == "view") querydata(accounts)

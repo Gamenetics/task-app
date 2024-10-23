@@ -6,19 +6,13 @@
     <title>Task Manager</title>
 </head>
 <body>
-    <h1>Task Manager</h1>
-    <label for="name">Name</label>
-    <input type="text" id="name" placeholder="name" required minlength="2" maxlength="8" size="10" />
-    <label for="name">Password</label>
-    <input type="text" id="password" placeholder="password" required minlength="2" maxlength="8" size="10" />
-    <button id="runTasksButton">Add Task</button>
-
-    <h1>Submit Your Data</h1>
+    <h1>Create an account</h1>
     <form action="/submit" method="POST">
         <label for="name">Name</label>
-        <input type="text" id="name" name="inputValue">
+        <input type="text" id="name" name="name">
         <label for="password">Password</label>
-        <input type="text" id="password" name="inputValue2">
+        <input type="text" id="password" name="password">
+
         <button type="submit">Submit</button>
     </form>
 
