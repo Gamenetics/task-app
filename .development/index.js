@@ -1,24 +1,35 @@
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const readline = require('readline');
+const bodyParser = require('body-parser');
 
 const app = express();
 const PORT = 3000;
 // Create or open a database file
-let db = new sqlite3.Database(':memory:', (err) => {
+/**let db = new sqlite3.Database(':memory:', (err) => {
     if (err) {
         console.error('Error opening database:', err.message);
     } else {
         console.log('Connected to an in-memory database.');
     }
-})
-
-app.use(express.static('../public'));
+}) */
+const db = new sqlite3.Database('database.db', (err) => {
+    if (err) {
+        console.error('Error opening database:', err.message);
+    } else {
+        console.log('Connected to the SQLite database.');
+    }
+});
+app.use(express.static('public'));
 
 app.get('/press', async (req, res) => {
     console.log("nani")
     try {
         const result = "lol"//await runTasks();
+         // Get the input element by its ID
+        var name = document.getElementById("myInput").value;
+        var password = document.getElementById("myInput").value;
+        console.log(name,password)
         res.send(result);
         createUser("lol", "realpass")
         querydata("accounts")
@@ -27,8 +38,28 @@ app.get('/press', async (req, res) => {
     }
 });
 app.get('*', (req, res) => {
-    res.status(404).send('Page not found');
+    res.status(404).send('Page was not found!');
 }); 
+
+app.use(bodyParser.urlencoded({ extended: false }));
+
+// Serve the HTML form file
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Handle the form submission (POST request)
+app.post('/submit', (req, res) => {
+    const inputValue = req.body.inputValue; // Get the input value from the form
+    const inputValue2 = req.body.inputValue2; // Get the input value from the form
+    res.send(`You entered: ${inputValue}${inputValue2}`);
+    createUser(inputValue, inputValue2)
+    querydata("accounts")
+});
+
+
+
+
 // Start the server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
@@ -42,7 +73,6 @@ const rl = readline.createInterface({
 //const stmt = db.prepare("INSERT INTO users (name, age) VALUES (?, ?)");
 const INSERT_USER = "INSERT INTO accounts (username, password) VALUES (?, ?)";
 //const INSERT_TASK = "INSERT INTO tasks (name, description, due_date, status) VALUES (?, ?, ?, ?)";
-// const stmt = db.prepare(insert_user)
 function newtable(name) {
 	db.run(`CREATE TABLE IF NOT EXISTS ${name} (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,10 +129,6 @@ db.serialize(() => {//username UNIQUE NOT NULL,
 		username TEXT NOT NULL,
 		password TEXT NOT NULL
   )`);
-  /*const stmt = db.prepare("INSERT INTO users (name, age) VALUES (?, ?)");
-  stmt.run("Alice", 30);
-  stmt.run("Bob", 25);
-  stmt.finalize();**/
   //let input = view
   querydata("accounts")
   createUser("lol", "realpass")
