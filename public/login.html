@@ -1,25 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-    <title>Task Manager</title>
+    <link rel="stylesheet" href="login.css">
+    <title>TaskSync</title>
 </head>
-<body>
-    <h1>LOL</h1>
-    
-    <div class="container" style="display:flex;justify-content:center;align-items:center;height: max-content;width: max;"><div style="text-align:center">
-    <h1>Log In</h1>
-    <form action="/login" method="POST">
-        <label for="name">Name</label><br>
-        <input type="text" id="name" name="name" minlength="3" maxlength="15" required><br><br>
-        <label for="password">Password</label><br>
-        <input type="password" id="password" name="password" minlength="5" maxlength="15" required><br><br>
 
-        <button type="submit">Log in</button>
-    </form></div></div>
-</div>
-</div>
+<body>
+    <h1>TaskSync</h1>
+    <div class="main">
+        <div class="form_container">
+            <h2>Login</h2><br>
+            <form action="/login" method="POST">
+                <input type="text" id="name" name="name" minlength="3" maxlength="15" placeholder="Username" required><br>
+                <input type="password" id="password" name="password" minlength="5" maxlength="15" placeholder="Password"
+                    required>
+                <h3>Don't have an account? <span id="register">Register Now</span></h3>
+                <button type="submit">LOGIN</button>
+            </form>
+        </div>
+    </div>
 </body>
+
 </html>

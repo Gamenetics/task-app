@@ -65,47 +65,47 @@ app.post('/submit', (req, res) => {
 
 app.post('/login', (req, res) => {
     const { name, password } = req.body;
-    flag = true
+    error = null
     db.all(`SELECT * FROM accounts`, [], (err, rows) => {
-		if (err) {
-		  throw err;
-		}
+		if (err) throw err;
 		rows.forEach((row) => {
             console.log(row.id,row.username.trim(),row.password.trim())
-            if (row.username.normalize() === name.trim().normalize() && row.password.normalize() === password.trim().normalize()) {
-                res.redirect('index.html')
-                flag=false
+            if (row.username.normalize() === name.trim().normalize()) {
+                if (row.password.normalize() === password.trim().normalize()) {
+                    return res.redirect('index.html')
+                }
+                else error = "Invalid username or password. Please try again."
             }
-			console.log(Object.values(row));//console.log(`${row.id}|`);
+			//console.log(Object.values(row));//console.log(`${row.id}|`);
 		});
-        console.log(flag)
-        if (flag) res.send(`<!DOCTYPE html>
+        if (!error) error = "Account doesn't exist"
+        res.send(`<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-    <title>Task Manager</title>
+    <link rel="stylesheet" href="login.css">
+    <title>TaskSync</title>
 </head>
+
 <body>
-    <h1>LOL</h1>
-    
-    <div class="container" style="display:flex;justify-content:center;align-items:center;height: max-content;width: max;"><div style="text-align:center">
-    <h1>Log In</h1>
-    <form action="/login" method="POST">
-        <label for="name">Name</label><br>
-        <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required><br><br>
-        <h4 style="color:red;">INVALID WTF</h4>
-
-        <label for="password">Password</label><br>
-        <input type="password" id="password" name="password" minlength="5" maxlength="15" value="${password}" required><br><br>
-        <h4 style="color:red;">bruh</h4>
-
-        <button type="submit">Log in</button>
-    </form></div></div>
-</div>
-</div>
+    <h1>TaskSync</h1>
+    <div class="main">
+        <div class="form_container">
+            <h2>Login</h2><br>
+            <form action="/login" method="POST">
+                <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required>
+                <input type="password" id="password" name="password" minlength="5" maxlength="15" value="${password}"
+                    required>
+                <h4 class="invalid">${error}</h4>
+                <h3>Don't have an account? <span id="register">Register Now</span></h3>
+                <button type="submit">LOGIN</button>
+            </form>
+        </div>
+    </div>
 </body>
+
 </html>`)
 	});
 });

@@ -1,19 +1,81 @@
-text {
-    padding: 16px;
+input {
+    width: 300px;   /* Adjust width of input */
+    height: 40px;   /* Adjust height */
+    padding: 20px;  /* Add padding inside */
+    font-size: 25px; /* Adjust text size */
+    border: 1px solid black; /* Optional border styling */
+    border-radius: 7px;
+    margin-bottom: 10px;
+    box-sizing: border-box; /* Ensures padding is included in width */
+  }
+
+h2 {
     height: auto;
     color: black;
-    font-size: 25px;
+    font-size: 40px;
     text-align: center;
+}
+
+h3 {
+  padding: 8px;
+  height: auto;
+  color: blue;
+  font-size: 15px;
+  text-align: center;
+}
+
+span#register {
+  text-decoration: underline;
+  
+}
+span#register:hover {
+  text-decoration-color: black;
+  cursor: pointer;
+}
+
+h4.invalid {
+  color: red;
+  font-size: 20px;
+  text-align: left;
+  margin-top: -5px;
+  margin-left: 2px;
+}
+
+button {
+  width: 300px; /* Match the width of the input fields */
+  height: 40px; /* Match the height of the input fields */
+  background-color: palevioletred; /* Background color for the button */
+  color: white; /* Text color */
+  font-size: 18px; /* Font size */
+  border: none; /* Remove default border */
+  border-radius: 9px; /* Curved edges */
+  cursor: pointer; /* Change cursor to pointer on hover */
+  transition: background-color 0.3s ease; /* Smooth transition for hover effect */
+}
+
+button:hover {
+  background-color: darkviolet; /* Change color on hover */
+}
+
+body {
+    background-color: papayawhip;
   }
 
-div {
-    border: 5px solid grey;
-    background-color: green;
+.main {
+  display: flex;
+  justify-content: center;
+  align-items:center;
+  height: max-content;
+  width: max;
+  text-align:center;
   }
 
-.container {
-display: flex;
-justify-content: center;
+.form_container {
+  border: 8px solid palevioletred ;
+  background-color: whitesmoke;
+  border-radius: 50px;
+  margin-top: 100px;
+  padding: 40px;
 }
 
 form {
