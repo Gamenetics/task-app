@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const session = require('express-session');
 const sqlite3 = require('sqlite3').verbose();
 const readline = require('readline');
 const bodyParser = require('body-parser');
@@ -22,70 +23,79 @@ let db = new sqlite3.Database(':memory:', (err) => {
         console.log('Connected to the SQLite database.');
     }
 }); */
-app.use(express.static(path.join(__dirname, '../public'), {index: 'login.html'}));
 
-app.get('/press', async (req, res) => {
-    console.log("nani")
-    try {
-        const result = "lol"//await runTasks();
-         // Get the input element by its ID
-        var name = document.getElementById("myInput").value;
-        var password = document.getElementById("myInput").value;
-        console.log(name,password)
-        res.send(result);
-        createUser("lol", "realpass")
-        querydata("accounts")
-    } catch (error) {
-        res.status(500).send('Error running tasks: ' + error.message);
-    }
+app.use(session({
+    secret: 'your-secret-key',
+    resave: false,
+    saveUninitialized: true,
+    cookie: { secure: false } // Set to true if using HTTPS
+}));
+
+app.use('/css',express.static(path.join(__dirname, '../public/css')));
+
+
+app.get('/index', isAuthenticated, (req, res) => {
+    console.log("a")
+    res.sendFile(path.join(__dirname, '../public/index.html'));
 });
-app.get('*', (req, res) => {
-    res.redirect('/')
-    //res.status(404).send('Page was not found!');
-}); 
+app.get('/login', (req, res) => {
+    console.log("Accessing login page");
+    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname , '../public/index.html'));
+    res.sendFile(path.join(__dirname , '../public/login.html'));
+});
+
+app.get('/register', (req, res) => {
+    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname , '../public/index.html'));
+    res.sendFile(path.join(__dirname , '../public/register.html'));
+});
+app.get('*', (req, res, next) => {
+    if (!req.session.isAuthenticated) {
+        return res.redirect('/login');
+    }
+    return res.redirect('/login');
+    //next();
+});
+
+
+
+app.post('/logout', (req, res) => {
+    req.session.destroy(err => {
+        if (err) {
+            return res.redirect('/mainpage.html'); // Redirect back if there's an error
+        }
+        res.redirect('/login'); // Redirect to login page after logout
+    });
+});
 
 app.use(bodyParser.urlencoded({ extended: false }));
 
-// Serve the HTML form file
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
 
-// Handle the form submission (POST request)
-app.post('/submit', (req, res) => {
-    const { name, password } = req.body;
-    //res.send(`You entered: ${inputValue}${inputValue2}`);
-    try {
-        createUser(name, password)
-        res.redirect('/')
-    }
-    catch{}
-    querydata("accounts")
-});
 
 app.post('/login', (req, res) => {
     const { name, password } = req.body;
-    error = null
+    console.log("attemping login")
+    let error = "Account doesn't exist"
     db.all(`SELECT * FROM accounts`, [], (err, rows) => {
-		if (err) throw err;
-		rows.forEach((row) => {
-            console.log(row.id,row.username.trim(),row.password.trim())
+        if (err) throw err;
+        rows.forEach((row) => {
             if (row.username.normalize() === name.trim().normalize()) {
                 if (row.password.normalize() === password.trim().normalize()) {
-                    return res.redirect('index.html')
+                    error = null
+                    req.session.isAuthenticated = true; // Set session variable
+                    req.session.username = row.id;
+                    return res.redirect('/index')
                 }
                 else error = "Invalid username or password. Please try again."
             }
-			//console.log(Object.values(row));//console.log(`${row.id}|`);
-		});
-        if (!error) error = "Account doesn't exist"
-        res.send(`<!DOCTYPE html>
+            //console.log(Object.values(row));//console.log(`${row.id}|`);
+        });
+        if (error) res.send(`<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="/css/login.css">
     <title>TaskSync</title>
 </head>
 
@@ -95,11 +105,11 @@ app.post('/login', (req, res) => {
         <div class="form_container">
             <h2>Login</h2><br>
             <form action="/login" method="POST">
-                <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required>
+                <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required><br>
                 <input type="password" id="password" name="password" minlength="5" maxlength="15" value="${password}"
                     required>
                 <h4 class="invalid">${error}</h4>
-                <h3>Don't have an account? <span id="register">Register Now</span></h3>
+                <h3>Don't have an account? <a href="/register.html" id="register">Register Now</a></h3>
                 <button type="submit">LOGIN</button>
             </form>
         </div>
@@ -107,9 +117,57 @@ app.post('/login', (req, res) => {
 </body>
 
 </html>`)
-	});
+    });
 });
 
+app.post('/register', (req, res) => {
+    const { name, password, cpassword } = req.body;
+    let error = null
+    db.all(`SELECT * FROM accounts`, [], (err, rows) => {
+        if (err) throw err;
+        if (password.trim() == cpassword.trim()) rows.forEach((row) => {
+            if (row.username.normalize() === name.trim().normalize()) {
+                return error = "This username already exists"
+            }
+            //console.log(Object.values(row));//console.log(`${row.id}|`);
+        });
+        else error = "Passwords do not match."
+
+        if (error) res.send(`<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/login.css">
+    <title>TaskSync</title>
+</head>
+
+<body>
+    <h1>TaskSync</h1>
+    <div class="main">
+        <div class="form_container">
+            <h2>Register</h2><br>
+            <form action="/register" method="POST">
+                <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required><br>
+                <input type="password" id="password" name="password" minlength="5" maxlength="15"value="${password}"
+                    required><br>
+                <input type="password" id="cpassword" name="cpassword" minlength="5" maxlength="15" value="${cpassword}"
+                    required><h4 class="invalid">${error}</h4>
+                <h3>Already have an account? <a href="/login.html" id="register">Login</a></h3>
+                <button type="submit">REGISTER</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>`)
+        else {
+            createUser(name, password)
+            res.redirect('/login')
+        }
+    });
+});
 
 // Start the server
 app.listen(PORT, () => {
@@ -121,21 +179,30 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
-//const stmt = db.prepare("INSERT INTO users (name, age) VALUES (?, ?)");
 const INSERT_USER = "INSERT INTO accounts (username, password) VALUES (?, ?)";
 //const INSERT_TASK = "INSERT INTO tasks (name, description, due_date, status) VALUES (?, ?, ?, ?)";
 function newtable(name) {
-	db.run(`CREATE TABLE IF NOT EXISTS ${name} (
+    db.run(`CREATE TABLE IF NOT EXISTS ${name} (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		username TEXT NOT NULL,
 		age INTEGER
 	  )`);
-	console.log("complete")
+    console.log("complete")
+}
+
+function isAuthenticated(req, res, next) {
+    console.log('Checking authentication...');
+    if (req.session.isAuthenticated) {
+        console.log('User is authenticated');
+        return next();
+    }
+    console.log('User is not authenticated');
+    res.redirect('/login');
 }
 
 function createUser(username, pass) {
     const stmt = db.prepare(INSERT_USER);
-    stmt.run(username.trim(), pass.trim(), function(err) {
+    stmt.run(username.trim(), pass.trim(), function (err) {
         if (err) {
             console.error("Error inserting user:", err.message);
         } else {
@@ -146,52 +213,24 @@ function createUser(username, pass) {
 }
 
 function querydata(table) {
-	db.all(`SELECT * FROM ${table}`, [], (err, rows) => {
-		if (err) {
-		  throw err;
-		}
-		rows.forEach((row) => {
-			console.log(Object.values(row));//console.log(`${row.id}|`);
-		});
-	});
-}
-
-function askQuestion(query) {
-    return new Promise((resolve) => {
-        rl.question(query, (answer) => {
-            resolve(answer);
+    db.all(`SELECT * FROM ${table}`, [], (err, rows) => {
+        if (err) {
+            throw err;
+        }
+        rows.forEach((row) => {
+            console.log(Object.values(row));//console.log(`${row.id}|`);
         });
     });
 }
 
-async function getUserInput() {
-	const x =await askQuestion("[close,create,view,delete*]\nAction: ")
-    //const username = await askQuestion("Enter your username: ");
-    //const password = await askQuestion("Enter your password: ");
-    //console.log(`Username: ${username}, Password: ${password}`);
-	return x
-    rl.close(); // Close the interface
-}
-
 // Create a table
 db.serialize(() => {//username UNIQUE NOT NULL,
-  db.run(`CREATE TABLE IF NOT EXISTS accounts (
+    db.run(`CREATE TABLE IF NOT EXISTS accounts (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		username UNIQUE NOT NULL,
 		password TEXT NOT NULL
   )`);
-  createUser("admin", "password")
-  //let input = view
-  //querydata("accounts")
-  //createUser("lol", "realpass")
-  //querydata("accounts")
-  console.log("lol")
-  //if (input == "close") 
-  //else if (input == "view") querydata(accounts)
-  //else if (input == "create") {
-	//	createUser(username, pass)
-	//}
-	//else console.log("invalid")
+    createUser("admin", "password")
 });
 
 // Close the database

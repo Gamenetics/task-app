@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="login.css">
+    <title>TaskSync</title>
+</head>
+
+<body>
+    <h1>TaskSync</h1>
+    <div class="main">
+        <div class="form_container">
+            <h2>Login</h2><br>
+            <form action="/login" method="POST">
+                <input type="text" id="name" name="name" minlength="3" maxlength="15" placeholder="Username" required><br>
+                <input type="password" id="password" name="password" minlength="5" maxlength="15" placeholder="Password"
+                    required>
+                <h3>Don't have an account? <span id="register">Register Now</span></h3>
+                <button type="submit">LOGIN</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

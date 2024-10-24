@@ -1,5 +1,5 @@
 input {
-    width: 300px;   /* Adjust width of input */
+    width: 350px;   /* Adjust width of input */
     height: 40px;   /* Adjust height */
     padding: 20px;  /* Add padding inside */
     font-size: 25px; /* Adjust text size */
@@ -17,32 +17,33 @@ h2 {
 }
 
 h3 {
-  padding: 8px;
+  padding: 4px;
   height: auto;
   color: blue;
-  font-size: 15px;
+  font-size: 16px;
   text-align: center;
 }
 
-span#register {
+a#register {
   text-decoration: underline;
   
 }
-span#register:hover {
+a#register:hover {
   text-decoration-color: black;
+  color: black;
   cursor: pointer;
 }
 
 h4.invalid {
   color: red;
-  font-size: 20px;
+  font-size: 16px;
   text-align: left;
   margin-top: -5px;
   margin-left: 2px;
 }
 
 button {
-  width: 300px; /* Match the width of the input fields */
+  width: 350px; /* Match the width of the input fields */
   height: 40px; /* Match the height of the input fields */
   background-color: palevioletred; /* Background color for the button */
   color: white; /* Text color */
