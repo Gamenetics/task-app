@@ -1,0 +1,21 @@
+text {
+    padding: 16px;
+    height: auto;
+    color: black;
+    font-size: 25px;
+    text-align: center;
+  }
+
+div {
+    border: 5px solid grey;
+    background-color: green;
+  }
+
+.container {
+display: flex;
+justify-content: center;
+}
+
+form {
+    margin:auto;/* nice thing of auto margin if display:flex; it center both horizontal and vertical :) */
+  }

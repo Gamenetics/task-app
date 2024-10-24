@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 const readline = require('readline');
 const bodyParser = require('body-parser');
@@ -12,7 +13,8 @@ let db = new sqlite3.Database(':memory:', (err) => {
     } else {
         console.log('Connected to an in-memory database.');
     }
-}) 
+
+}) //path.join(__dirname, 'public')
 /**const db = new sqlite3.Database('database.db', (err) => {
     if (err) {
         console.error('Error opening database:', err.message);
@@ -20,7 +22,7 @@ let db = new sqlite3.Database(':memory:', (err) => {
         console.log('Connected to the SQLite database.');
     }
 }); */
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, '../public'), {index: 'login.html'}));
 
 app.get('/press', async (req, res) => {
     console.log("nani")
@@ -38,7 +40,8 @@ app.get('/press', async (req, res) => {
     }
 });
 app.get('*', (req, res) => {
-    res.status(404).send('Page was not found!');
+    res.redirect('/')
+    //res.status(404).send('Page was not found!');
 }); 
 
 app.use(bodyParser.urlencoded({ extended: false }));
@@ -60,7 +63,52 @@ app.post('/submit', (req, res) => {
     querydata("accounts")
 });
 
+app.post('/login', (req, res) => {
+    const { name, password } = req.body;
+    flag = true
+    db.all(`SELECT * FROM accounts`, [], (err, rows) => {
+		if (err) {
+		  throw err;
+		}
+		rows.forEach((row) => {
+            console.log(row.id,row.username.trim(),row.password.trim())
+            if (row.username.normalize() === name.trim().normalize() && row.password.normalize() === password.trim().normalize()) {
+                res.redirect('index.html')
+                flag=false
+            }
+			console.log(Object.values(row));//console.log(`${row.id}|`);
+		});
+        console.log(flag)
+        if (flag) res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Task Manager</title>
+</head>
+<body>
+    <h1>LOL</h1>
+    
+    <div class="container" style="display:flex;justify-content:center;align-items:center;height: max-content;width: max;"><div style="text-align:center">
+    <h1>Log In</h1>
+    <form action="/login" method="POST">
+        <label for="name">Name</label><br>
+        <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required><br><br>
+        <h4 style="color:red;">INVALID WTF</h4>
 
+        <label for="password">Password</label><br>
+        <input type="password" id="password" name="password" minlength="5" maxlength="15" value="${password}" required><br><br>
+        <h4 style="color:red;">bruh</h4>
+
+        <button type="submit">Log in</button>
+    </form></div></div>
+</div>
+</div>
+</body>
+</html>`)
+	});
+});
 
 
 // Start the server
@@ -87,7 +135,7 @@ function newtable(name) {
 
 function createUser(username, pass) {
     const stmt = db.prepare(INSERT_USER);
-    stmt.run(username, pass, function(err) {
+    stmt.run(username.trim(), pass.trim(), function(err) {
         if (err) {
             console.error("Error inserting user:", err.message);
         } else {
@@ -105,7 +153,7 @@ function querydata(table) {
 		rows.forEach((row) => {
 			console.log(Object.values(row));//console.log(`${row.id}|`);
 		});
-	  });
+	});
 }
 
 function askQuestion(query) {
@@ -132,6 +180,7 @@ db.serialize(() => {//username UNIQUE NOT NULL,
 		username UNIQUE NOT NULL,
 		password TEXT NOT NULL
   )`);
+  createUser("admin", "password")
   //let input = view
   //querydata("accounts")
   //createUser("lol", "realpass")
