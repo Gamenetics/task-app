@@ -4,6 +4,7 @@ const session = require('express-session');
 const sqlite3 = require('sqlite3').verbose();
 const readline = require('readline');
 const bodyParser = require('body-parser');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = 3000;
@@ -31,7 +32,7 @@ app.use(session({
     cookie: { secure: false } // Set to true if using HTTPS
 }));
 
-app.use('/css',express.static(path.join(__dirname, '../public/css')));
+app.use('/css', express.static(path.join(__dirname, '../public/css')));
 
 
 app.get('/index', isAuthenticated, (req, res) => {
@@ -39,14 +40,23 @@ app.get('/index', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 app.get('/login', (req, res) => {
-    console.log("Accessing login page");
-    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname , '../public/index.html'));
-    res.sendFile(path.join(__dirname , '../public/login.html'));
+    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../public/index.html'));
+    db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
+        if (err) {
+            return console.error('Error fetching tables:', err.message);
+        }
+
+        console.log('Tables in the database:');
+        tables.forEach((table) => {
+            console.log(table.name);
+        });
+    });
+    res.sendFile(path.join(__dirname, '../public/login.html'));
 });
 
 app.get('/register', (req, res) => {
-    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname , '../public/index.html'));
-    res.sendFile(path.join(__dirname , '../public/register.html'));
+    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../public/index.html'));
+    res.sendFile(path.join(__dirname, '../public/register.html'));
 });
 app.get('*', (req, res, next) => {
     if (!req.session.isAuthenticated) {
@@ -79,7 +89,8 @@ app.post('/login', (req, res) => {
         if (err) throw err;
         rows.forEach((row) => {
             if (row.username.normalize() === name.trim().normalize()) {
-                if (row.password.normalize() === password.trim().normalize()) {
+                console.log(row.password)
+                if (row.password === hashPassword(password.trim(), row.salt)) {
                     error = null
                     req.session.isAuthenticated = true; // Set session variable
                     req.session.username = row.id;
@@ -109,7 +120,7 @@ app.post('/login', (req, res) => {
                 <input type="password" id="password" name="password" minlength="5" maxlength="15" value="${password}"
                     required>
                 <h4 class="invalid">${error}</h4>
-                <h3>Don't have an account? <a href="/register.html" id="register">Register Now</a></h3>
+                <h3>Don't have an account? <a href="/register" id="register">Register Now</a></h3>
                 <button type="submit">LOGIN</button>
             </form>
         </div>
@@ -119,10 +130,14 @@ app.post('/login', (req, res) => {
 </html>`)
     });
 });
+function generateSalt(length = 16) {
+    return crypto.randomBytes(length).toString('hex');
+}
 
 app.post('/register', (req, res) => {
     const { name, password, cpassword } = req.body;
     let error = null
+    let userid = null
     db.all(`SELECT * FROM accounts`, [], (err, rows) => {
         if (err) throw err;
         if (password.trim() == cpassword.trim()) rows.forEach((row) => {
@@ -154,7 +169,7 @@ app.post('/register', (req, res) => {
                     required><br>
                 <input type="password" id="cpassword" name="cpassword" minlength="5" maxlength="15" value="${cpassword}"
                     required><h4 class="invalid">${error}</h4>
-                <h3>Already have an account? <a href="/login.html" id="register">Login</a></h3>
+                <h3>Already have an account? <a href="/login" id="register">Login</a></h3>
                 <button type="submit">REGISTER</button>
             </form>
         </div>
@@ -163,8 +178,9 @@ app.post('/register', (req, res) => {
 
 </html>`)
         else {
+            console.log(userid)
             createUser(name, password)
-            res.redirect('/login')
+            res.redirect('/login?success=true')
         }
     });
 });
@@ -179,7 +195,7 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
-const INSERT_USER = "INSERT INTO accounts (username, password) VALUES (?, ?)";
+const INSERT_USER = "INSERT INTO accounts (username, password, salt) VALUES (?, ?, ?)";
 //const INSERT_TASK = "INSERT INTO tasks (name, description, due_date, status) VALUES (?, ?, ?, ?)";
 function newtable(name) {
     db.run(`CREATE TABLE IF NOT EXISTS ${name} (
@@ -200,13 +216,28 @@ function isAuthenticated(req, res, next) {
     res.redirect('/login');
 }
 
+function hashPassword(password, salt) {
+    const hash = crypto.createHmac('sha256', salt) // Use SHA-256 and salt
+        .update(password)           // Hash the password
+        .digest('hex');             // Convert to hex string
+    return hash;
+}
+
 function createUser(username, pass) {
     const stmt = db.prepare(INSERT_USER);
-    stmt.run(username.trim(), pass.trim(), function (err) {
+    let salt = generateSalt()
+    let password = hashPassword(pass, salt)
+    stmt.run(username.trim(), password.trim(), salt, function (err) {
         if (err) {
             console.error("Error inserting user:", err.message);
         } else {
             console.log(`User created with ID: ${this.lastID}`);
+            db.run(`CREATE TABLE IF NOT EXISTS account_${this.lastID} (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                salt TEXT NOT NULL
+            )`);
         }
     });
     return stmt.finalize();
@@ -228,8 +259,9 @@ db.serialize(() => {//username UNIQUE NOT NULL,
     db.run(`CREATE TABLE IF NOT EXISTS accounts (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		username UNIQUE NOT NULL,
-		password TEXT NOT NULL
-  )`);
+		password TEXT NOT NULL,
+        salt TEXT NOT NULL
+    )`);
     createUser("admin", "password")
 });
 
@@ -240,3 +272,100 @@ db.serialize(() => {//username UNIQUE NOT NULL,
   }
   console.log('Closed the database.');
 }) */
+
+/**const usernameRegex = /^[a-zA-Z0-9_]+$/;
+
+function validateUsername(username) {
+    if (usernameRegex.test(username)) {
+        console.log("Valid username");
+    } else {
+        console.log("Invalid username: Only letters, numbers, and underscores are allowed.");
+    }
+}
+
+validateUsername("John_Doe123"); // Valid
+validateUsername("John Doe"); // Invalid (contains 
+
+const usernameRegex = /^[a-zA-Z0-9_.-]+$/; // Allows dots, hyphens, and underscores
+
+function validatePassword(password) {
+    const uppercaseRegex = /[A-Z]/;
+    const lowercaseRegex = /[a-z]/;
+    const numberRegex = /[0-9]/;
+    const specialCharRegex = /[!@#$%^&*(),.?":{}|<>]/;
+
+    let errors = [];
+
+    if (!uppercaseRegex.test(password)) {
+        errors.push("Password must contain at least one uppercase letter.");
+    }
+    if (!lowercaseRegex.test(password)) {
+        errors.push("Password must contain at least one lowercase letter.");
+    }
+    if (!numberRegex.test(password)) {
+        errors.push("Password must contain at least one number.");
+    }
+    if (!specialCharRegex.test(password)) {
+        errors.push("Password must contain at least one special character.");
+    }
+
+    if (errors.length > 0) {
+        console.log("Password validation failed:");
+        console.log(errors.join("\n"));
+        return false;
+    } else {
+        console.log("Password is valid!");
+        return true;
+    }
+}
+
+validatePassword("Password123!"); // Valid
+validatePassword("password"); // Fails: No uppercase, number, or special character
+
+
+
+
+html
+<input type="password" id="password" placeholder="Enter password" />
+<div id="feedback"></div>
+
+<script>
+    const passwordInput = document.getElementById("password");
+    const feedbackDiv = document.getElementById("feedback");
+
+    passwordInput.addEventListener("input", () => {
+        const password = passwordInput.value;
+        let feedback = [];
+
+        if (!/[A-Z]/.test(password)) feedback.push("Uppercase letter");
+        if (!/[a-z]/.test(password)) feedback.push("Lowercase letter");
+        if (!/[0-9]/.test(password)) feedback.push("Number");
+        if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) feedback.push("Special character");
+
+        feedbackDiv.textContent = feedback.length
+            ? "Missing: " + feedback.join(", ")
+            : "Password looks good!";
+    });
+</script>
+
+only 1 space
+
+const usernameRegex = /^[a-zA-Z0-9]+(?: [a-zA-Z0-9]+)*$/;
+
+function validateUsername(username) {
+    if (usernameRegex.test(username)) {
+        console.log("Valid username");
+    } else {
+        console.log("Invalid username: Only letters, numbers, and single spaces between words are allowed.");
+    }
+}
+
+validateUsername("John Doe"); // Valid
+validateUsername("  John  "); // Invalid (leading/trailing spaces)
+validateUsername("John  Doe"); // Invalid (multiple spaces)
+const feedbackElement = document.querySelector("#feedback");
+
+function updateFeedback(feedback) {
+    feedbackElement.textContent = feedback || "";  // Set text or empty string
+    feedbackElement.style.display = feedback ? "block" : "none";  // Hide if empty
+} */

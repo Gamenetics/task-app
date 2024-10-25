@@ -4,7 +4,11 @@
     <link rel="stylesheet" href="mainstyle.css">
     <link rel="stylesheet" href="indexstyle.css">
     <script src="main.js"></script>
-    <script src="index.js"></script>
+    <script src="index.js">
+    window.onload = function() {
+        // Assuming you have a way to check if the user is logged in
+        history.replaceState(null, '', location.href); // Replace history state
+    };</script>
     <style>
         .linkbuttonz a {
             font-size: 35px;

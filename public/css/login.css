@@ -1,3 +1,42 @@
+.toast {
+  visibility: hidden; /* Hidden by default */
+  min-width: 250px; /* Minimum width */
+  background-color: green; /* Green background */
+  color: white; /* White text */
+  text-align: center; /* Centered text */
+  border-radius: 4px; /* Rounded corners */
+  padding: 10px; /* Some padding */
+  position: fixed; /* Fixed position */
+  top: 20px; /* From the top */
+  right: 20px; /* From the right */
+  z-index: 1; /* Sit on top */
+}
+
+.toast.show {
+  visibility: visible; /* Show the toast */
+  animation: fadein 0.5s, fadeout 0.5s 2.5s; /* Animation */
+}
+
+@keyframes fadein {
+  from {top: 0; opacity: 0;} /* Fade in */
+  to {top: 20px; opacity: 1;} /* Fade in complete */
+}
+
+@keyframes fadeout {
+  from {top: 20px; opacity: 1;} /* Fade out start */
+  to {top: 0; opacity: 0;} /* Fade out complete */
+}
+
+
+
+
+
+
+
+
+
+
+
 input {
     width: 350px;   /* Adjust width of input */
     height: 40px;   /* Adjust height */
@@ -32,6 +71,9 @@ a#register:hover {
   text-decoration-color: black;
   color: black;
   cursor: pointer;
+}
+a:visited {
+  color: blue;
 }
 
 h4.invalid {

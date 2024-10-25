@@ -8,8 +8,12 @@
     <title>TaskSync</title>
 </head>
 
+
 <body>
     <h1>TaskSync</h1>
+
+    <div id="toast" class="toast" style="display: none;">Account created successfully!</div>
+
     <div class="main">
         <div class="form_container">
             <h2>Login</h2><br>
@@ -23,5 +27,15 @@
         </div>
     </div>
 </body>
-
+<script>const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('success') === 'true') {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show'); // Add class to show the toast
+        toast.style.display = "block"; // Ensure it is displayed
+        setTimeout(() => {
+            toast.classList.remove('show'); // Hide after the animation
+            toast.style.display = "none"; // Remove from display
+        }, 3000); // Keep it for 3 seconds
+    }
+    </script>
 </html>
