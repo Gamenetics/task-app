@@ -50,7 +50,7 @@ input {
 
 h2 {
     height: auto;
-    color: black;
+    color: white;
     font-size: 40px;
     text-align: center;
 }
@@ -58,7 +58,7 @@ h2 {
 h3 {
   padding: 4px;
   height: auto;
-  color: blue;
+  color: cyan;
   font-size: 16px;
   text-align: center;
 }
@@ -73,12 +73,13 @@ a#register:hover {
   cursor: pointer;
 }
 a:visited {
-  color: blue;
+  color: cyan;
 }
 
-h4.invalid {
-  color: red;
-  font-size: 16px;
+h4#invalid {
+  position: absolute;
+  color: #b52222;
+  font-size: 15px;
   text-align: left;
   margin-top: -5px;
   margin-left: 2px;
@@ -87,7 +88,7 @@ h4.invalid {
 button {
   width: 350px; /* Match the width of the input fields */
   height: 40px; /* Match the height of the input fields */
-  background-color: palevioletred; /* Background color for the button */
+  background-color: #212A31 ; /* Background color for the button */
   color: white; /* Text color */
   font-size: 18px; /* Font size */
   border: none; /* Remove default border */
@@ -97,11 +98,12 @@ button {
 }
 
 button:hover {
-  background-color: darkviolet; /* Change color on hover */
+  background-color: #124E66; /* Change color on hover */
 }
 
 body {
-    background-color: papayawhip;
+    background-color: #748D92;
+    font-family: 'Libre Franklin', sans-serif;
   }
 
 .main {
@@ -113,9 +115,10 @@ body {
   text-align:center;
   }
 
-.form_container {
-  border: 8px solid palevioletred ;
-  background-color: whitesmoke;
+.form {
+  position: relative;
+  border: 8px solid #212A31  ;
+  background-color: #2E3944;
   border-radius: 50px;
   margin-top: 100px;
   padding: 40px;

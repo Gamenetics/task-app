@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/icons/192.png" type="image/png" sizes="192x192">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/login.css">
+    <title>TaskSync</title>
+</head>
+
+
+<body>
+    <h1>TaskSync</h1>
+
+    <div id="toast" class="toast" style="display: none;">Account created successfully!</div>
+
+    <div class="main">
+        <div class="form">
+            <h2>Login</h2><br>
+            <form id="login" action="/login" method="POST">
+                <input type="text" id="name" name="name" minlength="3" maxlength="15" placeholder="Username"
+                    required><br>
+                <input type="password" id="password" name="password" minlength="5" maxlength="15" placeholder="Password"
+                    required>
+                <h4 id="invalid" style="display:none;"></h4>
+                <h3>Don't have an account? <a href="/register" id="register">Register Now</a></h3>
+                <button type="submit">LOGIN</button>
+            </form>
+        </div>
+    </div>
+</body>
+<script>
+    document.getElementById("login").addEventListener("submit", async function (event) {
+        event.preventDefault(); // Prevent default form submission
+
+        const form = new FormData(event.target);
+        const data = Object.fromEntries(form.entries());
+        //document.getElementById('responseMessage').textContent = data.name;
+        try {
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+            const result = await response.json();
+            if (response.ok) window.location.href = result.redirect;
+            element = document.getElementById('invalid')
+            element.style.display = "block";
+            element.textContent = result.message;
+        } catch (error) {
+            element.textContent = error;
+        }
+    });
+
+    //const form = document.getElementById('login');
+
+    // Add a submit event listener
+    //form.addEventListener('submit', function(event) {
+    //event.preventDefault(); // Cancels the form submission
+
+    // Optional: Add your own custom logic here
+    //console.log("Form submission canceled.");
+    //});
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('success') === 'true') {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show'); // Add class to show the toast
+        toast.style.display = "block"; // Ensure it is displayed
+        setTimeout(() => {
+            toast.classList.remove('show'); // Hide after the animation
+            toast.style.display = "none"; // Remove from display
+        }, 3000); // Keep it for 3 seconds
+    }
+</script>
+
+</html>

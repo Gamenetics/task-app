@@ -1,46 +1,33 @@
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
-const sqlite3 = require('sqlite3').verbose();
 const readline = require('readline');
 const bodyParser = require('body-parser');
-const crypto = require('crypto');
-
+const db = require('./db');
+const {isAuthenticated,createUser,hashPassword} = require('./accounts/index');
 const app = express();
 const PORT = 3000;
-// Create or open a database file
-let db = new sqlite3.Database(':memory:', (err) => {
-    if (err) {
-        console.error('Error opening database:', err.message);
-    } else {
-        console.log('Connected to an in-memory database.');
-    }
 
-}) //path.join(__dirname, 'public')
-/**const db = new sqlite3.Database('database.db', (err) => {
-    if (err) {
-        console.error('Error opening database:', err.message);
-    } else {
-        console.log('Connected to the SQLite database.');
-    }
-}); */
 
+
+app.use(bodyParser.json());
 app.use(session({
     secret: 'your-secret-key',
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,//Don't need to save their session unless they logged in
     cookie: { secure: false } // Set to true if using HTTPS
 }));
-
-app.use('/css', express.static(path.join(__dirname, '../public/css')));
+app.use(express.static(path.join(__dirname, '../public')));
+app.use(bodyParser.urlencoded({ extended: false }));
 
 
 app.get('/index', isAuthenticated, (req, res) => {
     console.log("a")
-    res.sendFile(path.join(__dirname, '../public/index.html'));
+    res.sendFile(path.join(__dirname, '../views/index.html'));
 });
+
 app.get('/login', (req, res) => {
-    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../public/index.html'));
+    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../views/index.html'));
     db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
         if (err) {
             return console.error('Error fetching tables:', err.message);
@@ -51,19 +38,18 @@ app.get('/login', (req, res) => {
             console.log(table.name);
         });
     });
-    res.sendFile(path.join(__dirname, '../public/login.html'));
+    res.sendFile(path.join(__dirname, '../views/login.html'));
 });
 
 app.get('/register', (req, res) => {
-    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../public/index.html'));
-    res.sendFile(path.join(__dirname, '../public/register.html'));
+    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../views/index.html'));
+    res.sendFile(path.join(__dirname, '../views/register.html'));
 });
-app.get('*', (req, res, next) => {
-    if (!req.session.isAuthenticated) {
-        return res.redirect('/login');
+app.get('*', (req, res) => {
+    if (req.session.isAuthenticated) {
+        return res.redirect('/index');
     }
-    return res.redirect('/login');
-    //next();
+    else return res.redirect('/login');
 });
 
 
@@ -71,68 +57,41 @@ app.get('*', (req, res, next) => {
 app.post('/logout', (req, res) => {
     req.session.destroy(err => {
         if (err) {
-            return res.redirect('/mainpage.html'); // Redirect back if there's an error
+            return res.redirect('/index'); // Redirect back if there's an error
         }
         res.redirect('/login'); // Redirect to login page after logout
     });
 });
 
-app.use(bodyParser.urlencoded({ extended: false }));
+
 
 
 
 app.post('/login', (req, res) => {
     const { name, password } = req.body;
-    console.log("attemping login")
-    let error = "Account doesn't exist"
+    console.log(name,password)
+    let error = "Account doesn't exist!"
     db.all(`SELECT * FROM accounts`, [], (err, rows) => {
         if (err) throw err;
         rows.forEach((row) => {
             if (row.username.normalize() === name.trim().normalize()) {
-                console.log(row.password)
                 if (row.password === hashPassword(password.trim(), row.salt)) {
                     error = null
                     req.session.isAuthenticated = true; // Set session variable
                     req.session.username = row.id;
-                    return res.redirect('/index')
+                    return res.json({ redirect: '/index' });
                 }
                 else error = "Invalid username or password. Please try again."
             }
             //console.log(Object.values(row));//console.log(`${row.id}|`);
         });
-        if (error) res.send(`<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/login.css">
-    <title>TaskSync</title>
-</head>
-
-<body>
-    <h1>TaskSync</h1>
-    <div class="main">
-        <div class="form_container">
-            <h2>Login</h2><br>
-            <form action="/login" method="POST">
-                <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required><br>
-                <input type="password" id="password" name="password" minlength="5" maxlength="15" value="${password}"
-                    required>
-                <h4 class="invalid">${error}</h4>
-                <h3>Don't have an account? <a href="/register" id="register">Register Now</a></h3>
-                <button type="submit">LOGIN</button>
-            </form>
-        </div>
-    </div>
-</body>
-
-</html>`)
+        if (error) {
+            console.log("error")
+            res.status(401).json({ message: error });
+        }
     });
 });
-function generateSalt(length = 16) {
-    return crypto.randomBytes(length).toString('hex');
-}
+
 
 app.post('/register', (req, res) => {
     const { name, password, cpassword } = req.body;
@@ -148,39 +107,11 @@ app.post('/register', (req, res) => {
         });
         else error = "Passwords do not match."
 
-        if (error) res.send(`<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/login.css">
-    <title>TaskSync</title>
-</head>
-
-<body>
-    <h1>TaskSync</h1>
-    <div class="main">
-        <div class="form_container">
-            <h2>Register</h2><br>
-            <form action="/register" method="POST">
-                <input type="text" id="name" name="name" minlength="3" maxlength="15" value="${name}" required><br>
-                <input type="password" id="password" name="password" minlength="5" maxlength="15"value="${password}"
-                    required><br>
-                <input type="password" id="cpassword" name="cpassword" minlength="5" maxlength="15" value="${cpassword}"
-                    required><h4 class="invalid">${error}</h4>
-                <h3>Already have an account? <a href="/login" id="register">Login</a></h3>
-                <button type="submit">REGISTER</button>
-            </form>
-        </div>
-    </div>
-</body>
-
-</html>`)
+        if (error) res.status(401).send({ message: error });
         else {
             console.log(userid)
-            createUser(name, password)
-            res.redirect('/login?success=true')
+            createUser(db,name, password)
+            res.json({ redirect: '/login?success=true' });
         }
     });
 });
@@ -195,53 +126,9 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
-const INSERT_USER = "INSERT INTO accounts (username, password, salt) VALUES (?, ?, ?)";
-//const INSERT_TASK = "INSERT INTO tasks (name, description, due_date, status) VALUES (?, ?, ?, ?)";
-function newtable(name) {
-    db.run(`CREATE TABLE IF NOT EXISTS ${name} (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		username TEXT NOT NULL,
-		age INTEGER
-	  )`);
-    console.log("complete")
-}
 
-function isAuthenticated(req, res, next) {
-    console.log('Checking authentication...');
-    if (req.session.isAuthenticated) {
-        console.log('User is authenticated');
-        return next();
-    }
-    console.log('User is not authenticated');
-    res.redirect('/login');
-}
 
-function hashPassword(password, salt) {
-    const hash = crypto.createHmac('sha256', salt) // Use SHA-256 and salt
-        .update(password)           // Hash the password
-        .digest('hex');             // Convert to hex string
-    return hash;
-}
 
-function createUser(username, pass) {
-    const stmt = db.prepare(INSERT_USER);
-    let salt = generateSalt()
-    let password = hashPassword(pass, salt)
-    stmt.run(username.trim(), password.trim(), salt, function (err) {
-        if (err) {
-            console.error("Error inserting user:", err.message);
-        } else {
-            console.log(`User created with ID: ${this.lastID}`);
-            db.run(`CREATE TABLE IF NOT EXISTS account_${this.lastID} (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username UNIQUE NOT NULL,
-                password TEXT NOT NULL,
-                salt TEXT NOT NULL
-            )`);
-        }
-    });
-    return stmt.finalize();
-}
 
 function querydata(table) {
     db.all(`SELECT * FROM ${table}`, [], (err, rows) => {
@@ -262,7 +149,13 @@ db.serialize(() => {//username UNIQUE NOT NULL,
 		password TEXT NOT NULL,
         salt TEXT NOT NULL
     )`);
-    createUser("admin", "password")
+    db.run(`CREATE TABLE IF NOT EXISTS tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username UNIQUE NOT NULL,
+        password TEXT NOT NULL,
+        salt TEXT NOT NULL
+    )`);
+    createUser(db,"admin", "password")
 });
 
 // Close the database
