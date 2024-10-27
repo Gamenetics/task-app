@@ -21,35 +21,25 @@ app.use(express.static(path.join(__dirname, '../public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 
 
-app.get('/index', isAuthenticated, (req, res) => {
-    console.log("a")
-    res.sendFile(path.join(__dirname, '../views/index.html'));
+app.get('/dashboard', isAuthenticated, (req, res) => {
+    res.sendFile(path.join(__dirname, '../views/dashboard.html'));
+});
+
+app.get('/tasks', isAuthenticated, (req, res) => {
+    res.sendFile(path.join(__dirname, '../views/tasks.html'));
 });
 
 app.get('/login', (req, res) => {
-    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../views/index.html'));
+    req.session.isAuthenticated ? res.redirect('/dashboard'): res.sendFile(path.join(__dirname, '../views/login.html'));
     db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
-        if (err) {
-            return console.error('Error fetching tables:', err.message);
-        }
-
-        console.log('Tables in the database:');
-        tables.forEach((table) => {
-            console.log(table.name);
-        });
+        if (err) return console.error('Error fetching tables:', err.message);
     });
-    res.sendFile(path.join(__dirname, '../views/login.html'));
 });
-
-app.get('/register', (req, res) => {
-    if (req.session.isAuthenticated) return res.sendFile(path.join(__dirname, '../views/index.html'));
-    res.sendFile(path.join(__dirname, '../views/register.html'));
+app.get('/signup', (req, res) => {
+    req.session.isAuthenticated ? res.redirect('/dashboard'): res.sendFile(path.join(__dirname, '../views/signup.html'));
 });
 app.get('*', (req, res) => {
-    if (req.session.isAuthenticated) {
-        return res.redirect('/index');
-    }
-    else return res.redirect('/login');
+    return res.redirect(req.session.isAuthenticated ? '/dashboard': '/login')
 });
 
 
@@ -57,7 +47,7 @@ app.get('*', (req, res) => {
 app.post('/logout', (req, res) => {
     req.session.destroy(err => {
         if (err) {
-            return res.redirect('/index'); // Redirect back if there's an error
+            return res.redirect('/dashboard'); // Redirect back if there's an error
         }
         res.redirect('/login'); // Redirect to login page after logout
     });
@@ -69,47 +59,44 @@ app.post('/logout', (req, res) => {
 
 app.post('/login', (req, res) => {
     const { name, password } = req.body;
-    console.log(name,password)
     let error = "Account doesn't exist!"
     db.all(`SELECT * FROM accounts`, [], (err, rows) => {
         if (err) throw err;
         rows.forEach((row) => {
-            if (row.username.normalize() === name.trim().normalize()) {
+            if (row.username.normalize().toLowerCase() === name.trim().normalize().toLowerCase()) {
                 if (row.password === hashPassword(password.trim(), row.salt)) {
                     error = null
                     req.session.isAuthenticated = true; // Set session variable
                     req.session.username = row.id;
-                    return res.json({ redirect: '/index' });
+                    return res.json({ redirect: '/dashboard' });
                 }
                 else error = "Invalid username or password. Please try again."
             }
             //console.log(Object.values(row));//console.log(`${row.id}|`);
         });
         if (error) {
-            console.log("error")
-            res.status(401).json({ message: error });
+            console.log("error login")
+            res.status(401).json({ data: error });
         }
     });
 });
 
 
-app.post('/register', (req, res) => {
+app.post('/signup', (req, res) => {
     const { name, password, cpassword } = req.body;
     let error = null
-    let userid = null
+    if (password.trim() != cpassword.trim() || name.length < 3 || name.length > 15 || password.length < 8 || password.length > 32) error = true
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)) error = true
+    if (error) return res.status(401).send({ data: "reject" });//Check again server side
     db.all(`SELECT * FROM accounts`, [], (err, rows) => {
         if (err) throw err;
-        if (password.trim() == cpassword.trim()) rows.forEach((row) => {
-            if (row.username.normalize() === name.trim().normalize()) {
+        rows.forEach((row) => {
+            if (row.username.normalize().toLowerCase() === name.trim().normalize().toLowerCase()) {
                 return error = "This username already exists"
             }
-            //console.log(Object.values(row));//console.log(`${row.id}|`);
         });
-        else error = "Passwords do not match."
-
-        if (error) res.status(401).send({ message: error });
+        if (error) res.status(401).send({ data: error });
         else {
-            console.log(userid)
             createUser(db,name, password)
             res.json({ redirect: '/login?success=true' });
         }
@@ -149,11 +136,18 @@ db.serialize(() => {//username UNIQUE NOT NULL,
 		password TEXT NOT NULL,
         salt TEXT NOT NULL
     )`);
-    db.run(`CREATE TABLE IF NOT EXISTS tasks (
+    db.run(`CREATE TABLE IF NOT EXISTS settings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username UNIQUE NOT NULL,
-        password TEXT NOT NULL,
-        salt TEXT NOT NULL
+        theme text NOT NULL
+    )`);
+    db.run(`CREATE TABLE IF NOT EXISTS tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL,
+        priority INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        completed INTEGER NOT NULL
     )`);
     createUser(db,"admin", "password")
 });

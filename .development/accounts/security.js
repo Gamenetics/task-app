@@ -7,12 +7,9 @@ module.exports = {
 };
 
 function isAuthenticated(req, res, next) {
-    console.log('Checking authentication...');
     if (req.session.isAuthenticated) {
-        console.log('User is authenticated');
         return next();
     }
-    console.log('User is not authenticated');
     res.redirect('/login');
 }
 

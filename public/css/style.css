@@ -1,0 +1,109 @@
+body {
+    background-color: #748D92;
+    font-family: 'Libre Franklin', sans-serif;
+    color: white;
+}
+
+h1 {
+    color: white;
+    margin:0;
+}
+
+div#dashboard {
+    background-color: #2E3944;
+    border: 8px solid #212A31;
+    margin: auto;
+    width: 70%;
+    border-radius: 50px;
+    margin-top: 100px;
+    padding: 40px;
+    height: max-content;
+}
+
+.dropdown button {
+    background-color: #272626;
+    color: white;
+    padding: 16px;
+    font-size: 35px;
+    border: none;
+}
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown form {
+    display: none;
+    position: absolute;
+    background-color: #272626;
+    width: max-content;
+    z-index: 1;
+}
+
+.dropdown form#settings_dropdown button {
+    border: 1px solid lime;
+    display: block;
+    font-size: 25px;
+    color: white;
+    text-align: center;
+    padding: 12px 16px;
+    text-decoration: none;
+}
+
+.dropdown:hover form {
+    display: block;
+}
+
+.dropdown form#settings_dropdown button:hover {
+    background: lime;
+    color: black;
+    text-decoration: underline;
+    font-size: 30px;
+    transition: 0.5s;
+}
+
+.dropdown:hover button {
+    background-color: lime;
+    color: #272626;
+    text-decoration: underline;
+    transition: 0.3s;
+}
+
+
+header#top_nav {
+        display: flex;
+        justify-content: space-between; /* Distribute space between items */
+        align-items: center; /* Align items vertically in the center */
+    }
+
+#taskList {
+    width: 100%;
+        list-style-type: none; /* Remove bullet points */
+        padding: 0; /* Remove padding */
+        display: block; /* Use flexbox for layout */
+        gap: 10px; /* Space between items */
+      }
+    
+      .widget-item {
+        width:90%;
+        white-space: normal;
+        overflow-wrap: break-word;
+        color: black;
+        margin: 10px 0;
+        background: #f0f0f0; /* Background color */
+        border: 1px solid #ccc; /* Border */
+        border-radius: 8px; /* Rounded corners */
+        padding: 15px; /* Padding */
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Shadow for depth */
+        transition: transform 0.2s; /* Smooth scaling on hover */
+      }
+    
+      .widget-item:hover {
+        transform: scale(1.05); /* Scale effect on hover */
+      }
+    
+      .widget-text {
+        font-size: 16px; /* Font size */
+        color: #333; /* Text color */
+      }

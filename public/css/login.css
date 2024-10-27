@@ -1,3 +1,30 @@
+#invalid {
+  color: red;
+  opacity: 0; /* Start hidden */
+  transform: translateY(-10px); /* Start slightly higher */
+  transition: opacity 0.3s ease, transform 0.3s ease; /* Transition for fade and movement */
+  display: none; /* Hide by default */
+}
+
+#invalid.visible {
+  display: block; /* Show when needed */
+  opacity: 1; /* Fully visible */
+  transform: translateY(0); /* Reset position */
+}
+
+#invalid.shake {
+  animation: shake 0.3s ease; /* Trigger shake animation */
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+
+
 .toast {
   visibility: hidden; /* Hidden by default */
   min-width: 250px; /* Minimum width */
@@ -27,6 +54,19 @@
   to {top: 0; opacity: 0;} /* Fade out complete */
 }
 
+label {
+  color: white;
+  display: flex;
+  align-items: center; /* Center align items vertically */
+  margin-bottom: 15px; /* Space between form elements */
+}
+
+input[type="checkbox"] {
+  margin-left: 8px;
+  width: 16px; /* Adjust checkbox size */
+  height: 16px; /* Adjust checkbox size */
+  margin-right: 8px; /* Space between checkbox and label text */
+}
 
 
 
@@ -36,8 +76,7 @@
 
 
 
-
-input {
+input:not([type="checkbox"]) {
     width: 350px;   /* Adjust width of input */
     height: 40px;   /* Adjust height */
     padding: 20px;  /* Add padding inside */
@@ -48,6 +87,9 @@ input {
     box-sizing: border-box; /* Ensures padding is included in width */
   }
 
+h1 {
+  color: white;
+}
 h2 {
     height: auto;
     color: white;
@@ -63,13 +105,13 @@ h3 {
   text-align: center;
 }
 
-a#register {
+a#hyperlink {
   text-decoration: underline;
   
 }
-a#register:hover {
-  text-decoration-color: black;
-  color: black;
+a#hyperlink:hover {
+  text-decoration-color: #46afff;
+  color: #46afff;
   cursor: pointer;
 }
 a:visited {
@@ -77,9 +119,9 @@ a:visited {
 }
 
 h4#invalid {
-  position: absolute;
-  color: #b52222;
-  font-size: 15px;
+  /* position: absolute; */ 
+  color: #cf1d1d;
+  font-size: 13px;
   text-align: left;
   margin-top: -5px;
   margin-left: 2px;
@@ -116,7 +158,8 @@ body {
   }
 
 .form {
-  position: relative;
+  /* position: relative; */
+  
   border: 8px solid #212A31  ;
   background-color: #2E3944;
   border-radius: 50px;
@@ -127,3 +170,19 @@ body {
 form {
     margin:auto;/* nice thing of auto margin if display:flex; it center both horizontal and vertical :) */
   }
+
+/* =====================
+   Global Styles
+   =====================
+
+     :root {
+    --primary-color: #007bff; 
+}
+
+
+.btn {
+    background-color: #007bff; 
+    background-color: var(--primary-color);
+}
+   */
+
