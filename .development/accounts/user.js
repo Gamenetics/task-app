@@ -1,12 +1,10 @@
-const { hashPassword,generateSalt } = require('./security');
+const { hashPassword } = require('./security');
 const db = require('../db');
-const INSERT_USER = "INSERT INTO accounts (username, password, salt) VALUES (?, ?, ?)";
+const INSERT_USER = "INSERT INTO accounts (username, password) VALUES (?, ?)";
 
-function createUser(db,username, pass) {
+async function createUser(db,username, pass) {
     const stmt = db.prepare(INSERT_USER);
-    let salt = generateSalt()
-    let password = hashPassword(pass, salt)
-    stmt.run(username.trim(), password.trim(), salt, function (err) {
+    stmt.run(username.trim(), await hashPassword(pass), function (err) {
         if (err) {
             console.error("Error inserting user:", err.message);
         } else {

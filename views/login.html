@@ -20,10 +20,11 @@
             <form id="login" action="/login" method="POST">
                 <input type="text" id="name" name="name" minlength="3" maxlength="15" placeholder="Username"><br>
                 <input type="password" id="password" name="password" minlength="5" maxlength="15" placeholder="Password">
-                <h4 id="invalid" style="display:none;"></h4><br>
+                
                 <label>
                     <input type="checkbox" id="togglePassword"> Show Password
                 </label>
+                <h4 id="invalid" style="display:none;"></h4>
                 <h3>Don't have an account? <a href="/signup" id="hyperlink">Sign up</a></h3>
                 <button type="submit">LOGIN</button>
             </form>

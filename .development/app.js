@@ -4,7 +4,7 @@ const session = require('express-session');
 const readline = require('readline');
 const bodyParser = require('body-parser');
 const db = require('./db');
-const {isAuthenticated,createUser,hashPassword} = require('./accounts/index');
+const { isAuthenticated, createUser, verifyPassword } = require('./accounts/index');
 const app = express();
 const PORT = 3000;
 
@@ -30,16 +30,16 @@ app.get('/tasks', isAuthenticated, (req, res) => {
 });
 
 app.get('/login', (req, res) => {
-    req.session.isAuthenticated ? res.redirect('/dashboard'): res.sendFile(path.join(__dirname, '../views/login.html'));
+    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/login.html'));
     db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
         if (err) return console.error('Error fetching tables:', err.message);
     });
 });
 app.get('/signup', (req, res) => {
-    req.session.isAuthenticated ? res.redirect('/dashboard'): res.sendFile(path.join(__dirname, '../views/signup.html'));
+    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/signup.html'));
 });
 app.get('*', (req, res) => {
-    return res.redirect(req.session.isAuthenticated ? '/dashboard': '/login')
+    return res.redirect(req.session.isAuthenticated ? '/dashboard' : '/login')
 });
 
 
@@ -57,49 +57,51 @@ app.post('/logout', (req, res) => {
 
 
 
-app.post('/login', (req, res) => {
+app.post('/login', async (req, res) => {
     const { name, password } = req.body;
     let error = "Account doesn't exist!"
-    db.all(`SELECT * FROM accounts`, [], (err, rows) => {
-        if (err) throw err;
-        rows.forEach((row) => {
-            if (row.username.normalize().toLowerCase() === name.trim().normalize().toLowerCase()) {
-                if (row.password === hashPassword(password.trim(), row.salt)) {
-                    error = null
-                    req.session.isAuthenticated = true; // Set session variable
-                    req.session.username = row.id;
-                    return res.json({ redirect: '/dashboard' });
-                }
-                else error = "Invalid username or password. Please try again."
+    const rows = await new Promise((resolve, reject) => {
+        db.all(`SELECT * FROM accounts`, [], (err, rows) => {
+            if (err) {
+                return reject(err);
             }
-            //console.log(Object.values(row));//console.log(`${row.id}|`);
+            resolve(rows);
         });
-        if (error) {
-            console.log("error login")
-            res.status(401).json({ data: error });
-        }
     });
+
+    const user = rows.find(row => row.username.toLowerCase() === name.trim().toLowerCase());
+    if (!user) {
+        return res.status(401).json({ data: "Account doesn't exist!" });
+    }
+    else if (await verifyPassword(user.password, password)) {
+        req.session.isAuthenticated = true; // Set session variable
+        req.session.username = user.id;
+        return res.json({ redirect: '/dashboard' });
+    } else {
+        return res.status(401).json({ data: "Invalid username or password. Please try again." });
+    }
 });
 
 
 app.post('/signup', (req, res) => {
     const { name, password, cpassword } = req.body;
-    let error = null
-    if (password.trim() != cpassword.trim() || name.length < 3 || name.length > 15 || password.length < 8 || password.length > 32) error = true
-    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)) error = true
-    if (error) return res.status(401).send({ data: "reject" });//Check again server side
-    db.all(`SELECT * FROM accounts`, [], (err, rows) => {
+    if (password.trim() != cpassword.trim() || name.length < 3 || name.length > 15 || password.length < 8 || password.length > 32) return res.status(401).send({ data: "reject" });
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)) return res.status(401).send({ data: "reject" });
+    //Check again server side
+    db.all(`SELECT * FROM accounts`, [], async (err, rows) => {
         if (err) throw err;
-        rows.forEach((row) => {
-            if (row.username.normalize().toLowerCase() === name.trim().normalize().toLowerCase()) {
-                return error = "This username already exists"
+        for (const row of rows) {
+            if (row.username.toLowerCase() === name.trim().toLowerCase()) {
+                return res.status(401).send({ data: "This username already exists" });
             }
-        });
-        if (error) res.status(401).send({ data: error });
-        else {
-            createUser(db,name, password)
-            res.json({ redirect: '/login?success=true' });
-        }
+        };
+        createUser(db, name, password).then(() => {
+            return res.json({ redirect: '/login?success=true' });
+        }).catch(err => {
+            console.error("Error:", err);
+            return res.status(500).send({ data: "Error creating user" });
+        })
+
     });
 });
 
@@ -133,13 +135,7 @@ db.serialize(() => {//username UNIQUE NOT NULL,
     db.run(`CREATE TABLE IF NOT EXISTS accounts (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		username UNIQUE NOT NULL,
-		password TEXT NOT NULL,
-        salt TEXT NOT NULL
-    )`);
-    db.run(`CREATE TABLE IF NOT EXISTS settings (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username UNIQUE NOT NULL,
-        theme text NOT NULL
+		password TEXT NOT NULL
     )`);
     db.run(`CREATE TABLE IF NOT EXISTS tasks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -149,7 +145,7 @@ db.serialize(() => {//username UNIQUE NOT NULL,
         date TEXT NOT NULL,
         completed INTEGER NOT NULL
     )`);
-    createUser(db,"admin", "password")
+    createUser(db, "admin", "password")
 });
 
 // Close the database

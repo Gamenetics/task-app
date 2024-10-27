@@ -6,7 +6,7 @@ body {
 
 h1 {
     color: white;
-    margin:0;
+    margin: 0;
 }
 
 div#dashboard {
@@ -17,7 +17,7 @@ div#dashboard {
     border-radius: 50px;
     margin-top: 100px;
     padding: 40px;
-    height: max-content;
+    height: 550px;
 }
 
 .dropdown button {
@@ -72,38 +72,63 @@ div#dashboard {
 
 
 header#top_nav {
-        display: flex;
-        justify-content: space-between; /* Distribute space between items */
-        align-items: center; /* Align items vertically in the center */
-    }
+    display: flex;
+    justify-content: space-between;
+    /* Distribute space between items */
+    align-items: center;
+    /* Align items vertically in the center */
+}
 
 #taskList {
     width: 100%;
-        list-style-type: none; /* Remove bullet points */
-        padding: 0; /* Remove padding */
-        display: block; /* Use flexbox for layout */
-        gap: 10px; /* Space between items */
-      }
-    
-      .widget-item {
-        width:90%;
-        white-space: normal;
-        overflow-wrap: break-word;
-        color: black;
-        margin: 10px 0;
-        background: #f0f0f0; /* Background color */
-        border: 1px solid #ccc; /* Border */
-        border-radius: 8px; /* Rounded corners */
-        padding: 15px; /* Padding */
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Shadow for depth */
-        transition: transform 0.2s; /* Smooth scaling on hover */
-      }
-    
-      .widget-item:hover {
-        transform: scale(1.05); /* Scale effect on hover */
-      }
-    
-      .widget-text {
-        font-size: 16px; /* Font size */
-        color: #333; /* Text color */
-      }
+    overflow-y: auto;
+    list-style-type: none;
+    text-align: center;
+    /* Remove bullet points */
+    padding: 0;
+    /* Remove padding */
+    display: block;
+    /* Use flexbox for layout */
+    gap: 10px;
+    /* Space between items */
+}
+
+.widget-item {
+    width: 80%;
+    margin: 10px auto;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-all;
+    color: black;
+    background: #f0f0f0;
+    /* Background color */
+    border: 1px solid #ccc;
+    /* Border */
+    border-radius: 8px;
+    /* Rounded corners */
+    padding: 15px;
+    display: flex;  
+    /* Padding */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    /* Shadow for depth */
+    transition: transform 0.2s;
+    /* Smooth scaling on hover */
+}
+
+.widget-item:hover {
+    transform: scale(1.05);
+    /* Scale effect on hover */
+}
+
+.widget-text {
+    font-size: 16px;
+    /* Font size */
+    color: #333;
+    /* Text color */
+}
+
+.widget-delete {
+    display: block;
+    color:red;
+    margin: right;
+}

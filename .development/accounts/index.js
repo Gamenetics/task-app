@@ -1,9 +1,9 @@
-const {isAuthenticated,generateSalt,hashPassword} = require('./security');
+const {isAuthenticated,verifyPassword,hashPassword} = require('./security');
 const {createUser} = require('./user');
 
 module.exports = {
     createUser,
     isAuthenticated,
-    generateSalt,
+    verifyPassword,
     hashPassword
 };
