@@ -19,12 +19,13 @@
             <form id="signup" action="/signup" method="POST">
                 <input type="text" id="name" name="name" placeholder="Username"><br>
                 <input type="password" id="password" name="password" placeholder="Password"><br>
-                <input type="password" id="cpassword" name="cpassword" placeholder="Confirm Password" onpaste="return false;">
-                
+                <input type="password" id="cpassword" name="cpassword" placeholder="Confirm Password"
+                    onpaste="return false;">
+
                 <label>
                     <input type="checkbox" id="togglePassword"> Show Password
                 </label>
-                <h4 id="invalid" style="display:none;"></h4>
+                <h4 id="invalid"></h4>
                 <h3>Already have an account? <a href="/login" id="hyperlink">Login</a></h3>
                 <button type="submit">Sign up</button>
             </form>
@@ -32,29 +33,42 @@
     </div>
 </body>
 <script>
-        document.getElementById('togglePassword').addEventListener('change', function() {
-            const passwordInput = document.getElementById('password');
-            const cpasswordInput = document.getElementById('cpassword');
-            if (this.checked) {
-                passwordInput.type = 'text'; // Show password
-                cpasswordInput.type = 'text'; 
-            } else {
-                passwordInput.type = 'password'; // Hide password
-                cpasswordInput.type = 'password'; 
-            }
-        });
+    document.getElementById('togglePassword').addEventListener('change', function () {
+        const passwordInput = document.getElementById('password');
+        const cpasswordInput = document.getElementById('cpassword');
+        if (this.checked) {
+            passwordInput.type = 'text'; // Show password
+            cpasswordInput.type = 'text';
+        } else {
+            passwordInput.type = 'password'; // Hide password
+            cpasswordInput.type = 'password';
+        }
+    });
 
     document.getElementById("signup").addEventListener("submit", async function (event) {
         event.preventDefault(); // Prevent default form submission
 
         const form = new FormData(event.target);
         const data = Object.fromEntries(form.entries());
-        const name =data.name;
+        const name = data.name;
         const password = data.password;
-        const cpassword =data.cpassword;
+        const cpassword = data.cpassword;
         //document.getElementById('responseMessage').textContent = data.name;
-        if (password.trim() != cpassword.trim() || name.length < 3 || name.length > 15 || password.length < 8 || password.length > 32) return;
-        if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)) return;
+        if (name.length < 3) {
+            invalidmessage.textContent = "Name must be 3-15 characters";
+            return animate_error()
+        }
+        if (password.length < 8) {
+            invalidmessage.textContent = "Password must be 8-32 characters";
+            return animate_error()
+        }
+        if (name.length < 3 || password.length < 8) {
+            invalidmessage.textContent = name.length<3 ? "Name must be 3-15 characters": "Password must be 8-32 characters";
+            return animate_error()
+        }
+
+        if (password.trim() != cpassword.trim() || name.length > 15 || password.length > 32) return animate_error();
+        if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)) return animate_error();
         try {
             const response = await fetch('/signup', {
                 method: 'POST',
@@ -65,12 +79,11 @@
             });
 
             const result = await response.json();
-            if (result.data == "reject") return;
+            if (result.data == "reject") return animate_error();
             if (response.ok) window.location.href = result.redirect;
             else {
-                element = document.getElementById('invalid')
-                element.style.display = "block";
-                element.textContent = result.data;
+                invalidmessage.textContent = result.data;
+                animate_error()
             }
         } catch (error) {
             console.error('Error:', error);
@@ -80,34 +93,33 @@
     const nameInput = document.getElementById("name");
     const passwordInput = document.getElementById("password");
     const passwordInput2 = document.getElementById("cpassword");
-    const message = document.getElementById("invalid");
-
+    const invalidmessage = document.getElementById('invalid')
     function debounce(func, delay) {
-    let timeoutId;
-    return function(...args) {
-        if (timeoutId) {
-            clearTimeout(timeoutId);
-        }
-        timeoutId = setTimeout(() => {
-            func.apply(null, args);
-        }, delay);
-    };
-}
+        let timeoutId;
+        return function (...args) {
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+            }
+            timeoutId = setTimeout(() => {
+                func.apply(null, args);
+            }, delay);
+        };
+    }
 
-const debouncedCheckForm = debounce(checkform, 300);
+    const debouncedCheckForm = debounce(checkform, 300);
 
-    nameInput.addEventListener('input', debouncedCheckForm );
-    passwordInput.addEventListener('input', debouncedCheckForm );
-    passwordInput2.addEventListener('input', debouncedCheckForm );
+    nameInput.addEventListener('input', debouncedCheckForm);
+    passwordInput.addEventListener('input', debouncedCheckForm);
+    passwordInput2.addEventListener('input', debouncedCheckForm);
 
     function checkform() {
         const password = passwordInput.value.trim();
         const confirmpassword = passwordInput2.value.trim();
         const name = nameInput.value.trim();
         if (!password || !nameInput) {
-        // Don't validate yet if any fields are empty
-        return;
-    }
+            // Don't validate yet if any fields are empty
+            return;
+        }
         let errors = [];
 
         if (name.length < 3 || name.length > 15) errors.push("Name must be 3-15 characters");
@@ -118,20 +130,22 @@ const debouncedCheckForm = debounce(checkform, 300);
             if (!/[0-9]/.test(password)) errors.push("Atleast 1 Number");
             if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) errors.push("Atleast 1 Special character");
         }
-        if (errors.length == 0 && confirmpassword != password) errors.push("Passwords do not match.")
+        if (errors.length == 0 && confirmpassword.length > 7 && confirmpassword != password) errors.push("Passwords do not match.")
         if (errors.length) {
-            message.style.display = "block";
-            message.innerHTML= errors.join("<br>");
-            message.classList.add('visible'); // Add class to show it
-            message.classList.add('shake');
-
-    // Remove shake class after animation ends to allow it to be reused
-    setTimeout(() => {
-        message.classList.remove('shake');
-    }, 300);
+            invalidmessage.innerHTML = errors.join("<br>");
+            animate_error()
         }
-        else message.style.display = "none";
+        else invalidmessage.style.display = "none";
 
     }
+    function animate_error() {
+        invalidmessage.classList.add('visible');//if (!invalidMessage.classList.contains('visible')) 
+        invalidmessage.style.display = "block";
+        invalidmessage.classList.add('shake');
+        setTimeout(() => {// Remove shake class after animation ends to allow it to be reused
+            invalidmessage.classList.remove('shake');
+            }, 300);
+    }   
 </script>
+
 </html>

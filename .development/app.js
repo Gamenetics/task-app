@@ -12,7 +12,7 @@ const PORT = 3000;
 
 app.use(bodyParser.json());
 app.use(session({
-    secret: 'your-secret-key',
+    secret: 'somebodies-secret-key-69',
     resave: false,
     saveUninitialized: false,//Don't need to save their session unless they logged in
     cookie: { secure: false } // Set to true if using HTTPS
@@ -59,7 +59,6 @@ app.post('/logout', (req, res) => {
 
 app.post('/login', async (req, res) => {
     const { name, password } = req.body;
-    let error = "Account doesn't exist!"
     const rows = await new Promise((resolve, reject) => {
         db.all(`SELECT * FROM accounts`, [], (err, rows) => {
             if (err) {
@@ -78,10 +77,14 @@ app.post('/login', async (req, res) => {
         req.session.username = user.id;
         return res.json({ redirect: '/dashboard' });
     } else {
+        console.log("wtf")
         return res.status(401).json({ data: "Invalid username or password. Please try again." });
     }
 });
-
+/**check authorisation when going back in history cuz how they can access
+ACCESBILITY
+TEXT SIZE
+colour */
 
 app.post('/signup', (req, res) => {
     const { name, password, cpassword } = req.body;
@@ -92,7 +95,7 @@ app.post('/signup', (req, res) => {
         if (err) throw err;
         for (const row of rows) {
             if (row.username.toLowerCase() === name.trim().toLowerCase()) {
-                return res.status(401).send({ data: "This username already exists" });
+                return res.status(401).send({ data: "This username already exists   " });
             }
         };
         createUser(db, name, password).then(() => {

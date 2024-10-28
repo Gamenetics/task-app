@@ -24,7 +24,7 @@
                 <label>
                     <input type="checkbox" id="togglePassword"> Show Password
                 </label>
-                <h4 id="invalid" style="display:none;"></h4>
+                <h4 id="invalid"></h4>
                 <h3>Don't have an account? <a href="/signup" id="hyperlink">Sign up</a></h3>
                 <button type="submit">LOGIN</button>
             </form>
@@ -40,7 +40,7 @@
                 passwordInput.type = 'password'; // Hide password
             }
         });
-
+    const invalidmessage = document.getElementById('invalid')
     document.getElementById("login").addEventListener("submit", async function (event) {
         event.preventDefault(); // Prevent default form submission
 
@@ -57,18 +57,10 @@
             });
             const result = await response.json();
             if (response.ok) window.location.href = result.redirect;
-            element = document.getElementById('invalid')
-            element.style.display = "block";
-            element.textContent = result.data;
-            element.classList.add('visible'); // Add class to show it
-            element.classList.add('shake');
-
-    // Remove shake class after animation ends to allow it to be reused
-    setTimeout(() => {
-        element.classList.remove('shake');
-    }, 300);
+            invalidmessage.textContent = result.data;
+            animate_error()
         } catch (error) {
-            element.textContent = error;
+            invalidmessage.textContent = error;
         }
     });
 
@@ -92,6 +84,13 @@
             toast.style.display = "none"; // Remove from display
         }, 3000); // Keep it for 3 seconds
     }
+    function animate_error() {
+        invalidmessage.classList.add('visible');//if (!invalidMessage.classList.contains('visible'))
+        invalidmessage.classList.add('shake');
+        setTimeout(() => {// Remove shake class after animation ends to allow it to be reused
+            invalidmessage.classList.remove('shake');
+            }, 300);
+    }   
 </script>
 
 </html>
