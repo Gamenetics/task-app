@@ -186,6 +186,23 @@ app.delete('/delete_task/:id', (req, res) => {
     });
 });
 
+app.put('/update_task/:id', (req, res) => {
+    const taskId = req.params.id;
+    const { name } = req.body; // Get the new name from the request body
+
+    db.run(`UPDATE tasks SET name = ? WHERE id = ?`, [name, taskId], function(err) {
+        if (err) {
+            console.error('Error updating task:', err);
+            return res.status(500).json({ error: 'Internal Server Error' });
+        }
+        if (this.changes === 0) {
+            return res.status(404).json({ error: 'Task not found' });
+        }
+        res.status(204).send(); // No content response
+    });
+});
+
+
 // Start the server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
@@ -232,6 +249,13 @@ db.serialize(() => {//username UNIQUE NOT NULL,
     )`);
     createUser(db, "admin", "password")
     createTask("test",1,(err, result) => {
+        if (err) {
+            console.error('Could not create task:', err);
+        } else {
+            console.log('Task created with ID:', result.id);
+        }
+    })
+    createTask("testtesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttest",1,(err, result) => {
         if (err) {
             console.error('Could not create task:', err);
         } else {
