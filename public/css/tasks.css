@@ -1,0 +1,8 @@
+div#opencreate_task button {
+    color:red;
+    background-color: grey;
+    border: 2px solid blue;
+    border-radius: 50px;
+    flex: 1 1 auto;
+    max-width: 45%;
+}

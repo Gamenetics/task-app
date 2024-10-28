@@ -81,6 +81,7 @@ header#top_nav {
 
 #taskList {
     width: 100%;
+    overflow-x: visible;
     overflow-y: auto;
     list-style-type: none;
     text-align: center;
@@ -94,7 +95,7 @@ header#top_nav {
 }
 
 .widget-item {
-    width: 80%;
+    width: 70%;
     margin: 10px auto;
     white-space: normal;
     overflow-wrap: break-word;

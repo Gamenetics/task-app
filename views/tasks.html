@@ -2,6 +2,7 @@
 
 <head>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/tasks.css">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" href="/icons/192.png" type="image/png" sizes="192x192">
     <link rel="manifest" href="/manifest.json">
@@ -24,8 +25,8 @@
     </header>
     <div id="dashboard">
 
-        <div style="display: grid; grid-template-columns: 7fr 3fr;gap:10px;max-height: 600px;">
-            <div style="text-align: center;height: 100%;overflow: auto;">
+        <div style="display: grid; grid-template-columns: 7fr 3fr; gap: 10px; max-height: 600px;">
+            <div style="text-align: center; height: 100%; overflow: auto;">
                 <h1 style="font-size: 50px;">Taskname</h1>
                 <h2>Add New Task</h2>
                 <a href="/dashboard" id="hyperlink">Dashboard</a>
@@ -34,52 +35,20 @@
                     <button type="submit">Add Task</button>
                 </form>
             </div>
-            <div style="display: flex; flex-direction: column;gap:0px;border: 1px solid white;border-radius: 15px;background-color: #212A31;">
-                <div style="display: flex; width: 100%; margin: 0; padding: 0; justify-content: center; align-items: center;">
-                    <h3 style="margin: 0;">Tasks</h3>
-                </div>                
-                <ul id="taskList"
-                    style="margin: 0; height:470px;text-align: center;">
-                </ul>
+            <div style="display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
+                <div style="display: flex; width: 100%; margin: 0; padding: 0; justify-content: space-between; align-items: center;">
+                    <button id="create_expresstask" name="action" value="express" style="margin-right: 5px;">Express Task</button>
+                    <button name="action" value="custom" style=" margin-left: 5px;">Custom Task</button>
+                </div>
+                <ul id="taskList" style="margin: 0; height: 470px; text-align: center;"></ul>
             </div>
         </div>
+        
 
         </section>
     </div>
 
 
-
+<script src="/js/tasks/main.js"></script>
 </body>
-<script>
-    document.getElementById('taskForm').addEventListener('submit', function (e) {
-        e.preventDefault(); // Prevent the default form submission
-
-        const taskInput = document.getElementById('taskInput');
-        const taskText = taskInput.value;
-
-        if (taskText) {
-            addTask(taskText);
-            taskInput.value = ''; // Clear input after adding the task
-        }
-    });
-
-    function addTask(task) {
-        const taskList = document.getElementById('taskList');
-        const li = document.createElement('li');
-        li.classList.add('widget-item');
-        li.textContent = task;
-
-        // Optional: Add a delete button for each task
-        const deleteBtn = document.createElement('button');
-        deleteBtn.textContent = 'X';
-        deleteBtn.classList.add('widget-delete');
-        deleteBtn.addEventListener('click', function () {
-            taskList.removeChild(li);
-        })
-        li.appendChild(deleteBtn);
-        taskList.appendChild(li);
-    }
-
-</script>
-
 </html>

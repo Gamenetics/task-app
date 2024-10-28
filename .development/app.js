@@ -45,12 +45,14 @@ app.get('*', (req, res) => {
 
 
 app.post('/logout', (req, res) => {
-    req.session.destroy(err => {
-        if (err) {
-            return res.redirect('/dashboard'); // Redirect back if there's an error
-        }
-        res.redirect('/login'); // Redirect to login page after logout
-    });
+    const buttonvalue = req.body.action;
+    if (buttonvalue === "logout")
+        req.session.destroy(err => {
+            if (err) {
+                return res.redirect('/dashboard'); // Redirect back if there's an error
+            }
+            res.redirect('/login'); // Redirect to login page after logout
+        });
 });
 
 
@@ -59,52 +61,128 @@ app.post('/logout', (req, res) => {
 
 app.post('/login', async (req, res) => {
     const { name, password } = req.body;
-    const rows = await new Promise((resolve, reject) => {
-        db.all(`SELECT * FROM accounts`, [], (err, rows) => {
-            if (err) {
-                return reject(err);
-            }
-            resolve(rows);
+    //Username and password must be > 3 and > 8 characters. This is checked on client-side but should be checked again to maintain security
+    if (name.length < 3 || password < 8) return res.status(401).json({ data: "Invalid username or password. Please try again." });
+    try {
+        const rows = await new Promise((resolve, reject) => {//Get all accounts from database
+            db.all(`SELECT * FROM accounts`, [], (err, rows) => {
+                if (err) {
+                    return reject(err);
+                }
+                resolve(rows);
+            });
         });
-    });
-
-    const user = rows.find(row => row.username.toLowerCase() === name.trim().toLowerCase());
-    if (!user) {
-        return res.status(401).json({ data: "Account doesn't exist!" });
+        //Finds user through name comparison after lowercase
+        const user = rows.find(row => row.username.toLowerCase() === name.trim().toLowerCase());
+        if (!user) {//If no user, return error
+            return res.status(401).json({ data: "Account doesn't exist!" });
+        }//Check password separately as Argon2 can be demanding.
+        else if (await verifyPassword(user.password, password)) {//password is valid for the account
+            req.session.isAuthenticated = true;
+            req.session.userId = user.id;//save user id
+            return res.json({ redirect: '/dashboard' });
+        } else {
+            return res.status(401).json({ data: "Invalid username or password. Please try again." });
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        return res.status(500).send({ data: "Error creating user" });
     }
-    else if (await verifyPassword(user.password, password)) {
-        req.session.isAuthenticated = true; // Set session variable
-        req.session.username = user.id;
-        return res.json({ redirect: '/dashboard' });
-    } else {
-        console.log("wtf")
-        return res.status(401).json({ data: "Invalid username or password. Please try again." });
-    }
+    
 });
 /**check authorisation when going back in history cuz how they can access
 ACCESBILITY
 TEXT SIZE
 colour */
 
-app.post('/signup', (req, res) => {
-    const { name, password, cpassword } = req.body;
-    if (password.trim() != cpassword.trim() || name.length < 3 || name.length > 15 || password.length < 8 || password.length > 32) return res.status(401).send({ data: "reject" });
-    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!@#$%^&*(),.?":{}|<>]/.test(password)) return res.status(401).send({ data: "reject" });
-    //Check again server side
-    db.all(`SELECT * FROM accounts`, [], async (err, rows) => {
-        if (err) throw err;
-        for (const row of rows) {
-            if (row.username.toLowerCase() === name.trim().toLowerCase()) {
-                return res.status(401).send({ data: "This username already exists   " });
-            }
-        };
-        createUser(db, name, password).then(() => {
-            return res.json({ redirect: '/login?success=true' });
-        }).catch(err => {
-            console.error("Error:", err);
-            return res.status(500).send({ data: "Error creating user" });
-        })
+app.post('/signup', async (req, res) => {
+    const { name, password, confirm_password } = req.body;
+    //Check all details again on backend to maintain security
+    const criteria = [//Criteria for valid credentials
+        password.trim() === confirm_password.trim(),
+        name.length >= 3 && name.length <= 15,
+        password.length >= 8 && password.length <= 32, 
+        /[A-Z]/.test(password),
+        /[a-z]/.test(password), 
+        /[0-9]/.test(password), 
+        /[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(password)//Regex for special characters
+    ]
+    if (!criteria.every(Boolean)) {//Check if one of the criteras are not met
+        return res.status(401).send({ data: "reject" });
+    }
 
+    try {
+        // Check if the username already exists
+        const rows = await new Promise((resolve, reject) => {
+            db.all(`SELECT * FROM accounts`, [], (err, rows) => {
+                if (err) {
+                    return reject(err);
+                }
+                resolve(rows);
+            });
+        });
+        //Returns true/false for if a user matches the specified username
+        const user = rows.some(row => row.username.toLowerCase() === name.trim().toLowerCase());
+        if (user) {//User found
+            return res.status(401).send({ data: "This username already exists." });
+        }
+        await createUser(db, name, password);
+        return res.json({ redirect: '/login?success=true' });
+    } catch (error) {
+        console.error("Error:", error);
+        return res.status(500).send({ data: "Error creating user" });
+    }
+});
+
+app.post('/get_tasks', async (req, res) => {
+    const account_id = req.session.userId 
+    console.log("recieved get tasks for")
+    getTasksByAccountId(account_id, (err, tasks) => {
+        if (err) {
+            console.error('Could not retrieve tasks:', err);
+            return res.status(500).json({ error: 'Internal Server Error' });
+        } else {
+            console.log(tasks)
+            return res.json({ data: tasks });
+        }
+    });
+});
+
+function getTasksByAccountId(accountId, callback) {
+    db.all(`SELECT * FROM tasks WHERE account_id = ?`, [accountId], (err, rows) => {
+        if (err) {
+            return callback(err);
+        }
+        callback(null, rows);
+    });
+}
+
+app.post('/create_expresstask', async (req, res) => {
+    const account_id = req.session.userId 
+    console.log("recieved create task")
+    createTask("test",account_id,(err, result) => {
+        if (err) {
+            console.error('Could not create task:', err);
+            res.sendStatus(401);
+        } else {
+            console.log('Task created with ID:', result.id);
+            res.sendStatus(200);
+        }
+    })
+});
+
+app.delete('/delete_task/:id', (req, res) => {
+    const taskId = req.params.id;
+
+    db.run(`DELETE FROM tasks WHERE id = ?`, [taskId], function(err) {
+        if (err) {
+            console.error('Error deleting task:', err);
+            return res.status(500).json({ error: 'Internal Server Error' });
+        }
+        if (this.changes === 0) {
+            return res.status(404).json({ error: 'Task not found' });
+        }
+        res.status(204).send(); // No content response
     });
 });
 
@@ -143,14 +221,37 @@ db.serialize(() => {//username UNIQUE NOT NULL,
     db.run(`CREATE TABLE IF NOT EXISTS tasks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
-        description TEXT NOT NULL,
-        priority INTEGER NOT NULL,
-        date TEXT NOT NULL,
-        completed INTEGER NOT NULL
+        description TEXT,
+        priority INTEGER DEFAULT 0,
+        due_date TEXT DEFAULT NULL,
+        created_date TEXT DEFAULT CURRENT_TIMESTAMP,
+        status INTEGER DEFAULT 0,
+        recurring INTEGER DEFAULT 0,
+        account_id INTEGER NOT NULL, --Ensures every task is linked to an account id
+        FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
     )`);
     createUser(db, "admin", "password")
+    createTask("test",1,(err, result) => {
+        if (err) {
+            console.error('Could not create task:', err);
+        } else {
+            console.log('Task created with ID:', result.id);
+        }
+    })
 });
+function createTask(name, account_id, callback) {
+    const sql = `INSERT INTO tasks (name, account_id)
+                 VALUES (?, ?)`;
 
+    db.run(sql, [name, account_id], function(err) {
+        if (err) {
+            console.error('Error creating task:', err);
+            callback(err, null);
+            return;
+        }
+        callback(null, { id: this.lastID }); // Return the ID of the newly created task
+    });
+}
 // Close the database
 /**db.close((err) => {
   if (err) {

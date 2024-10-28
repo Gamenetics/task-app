@@ -8,6 +8,7 @@
     <link rel="icon" href="/icons/192.png" type="image/png" sizes="192x192">
     <link rel="manifest" href="/manifest.json">
     <link rel="stylesheet" href="/css/login.css">
+
     <title>TaskSync</title>
 </head>
 
@@ -18,8 +19,8 @@
         <div class="form">
             <h2>Login</h2><br>
             <form id="login" action="/login" method="POST">
-                <input type="text" id="name" name="name" minlength="3" maxlength="15" placeholder="Username"><br>
-                <input type="password" id="password" name="password" minlength="5" maxlength="15" placeholder="Password">
+                <input type="text" id="name" name="name"placeholder="Username"><br>
+                <input type="password" class="passwordinput" id="password" name="password" placeholder="Password">
                 
                 <label>
                     <input type="checkbox" id="togglePassword"> Show Password
@@ -30,67 +31,8 @@
             </form>
         </div>
     </div>
+<script src="/js/login/main.js"></script>
+<script src="/js/login/login.js"></script>
 </body>
-<script>
-    document.getElementById('togglePassword').addEventListener('change', function() {
-            const passwordInput = document.getElementById('password');
-            if (this.checked) {
-                passwordInput.type = 'text'; // Show password
-            } else {
-                passwordInput.type = 'password'; // Hide password
-            }
-        });
-    const invalidmessage = document.getElementById('invalid')
-    document.getElementById("login").addEventListener("submit", async function (event) {
-        event.preventDefault(); // Prevent default form submission
-
-        const form = new FormData(event.target);
-        const data = Object.fromEntries(form.entries());
-        //document.getElementById('responseMessage').textContent = data.name;
-        try {
-            const response = await fetch('/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(data),
-            });
-            const result = await response.json();
-            if (response.ok) window.location.href = result.redirect;
-            invalidmessage.textContent = result.data;
-            animate_error()
-        } catch (error) {
-            invalidmessage.textContent = error;
-        }
-    });
-
-    //const form = document.getElementById('login');
-
-    // Add a submit event listener
-    //form.addEventListener('submit', function(event) {
-    //event.preventDefault(); // Cancels the form submission
-
-    // Optional: Add your own custom logic here
-    //console.log("Form submission canceled.");
-    //});
-
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('success') === 'true') {
-        const toast = document.getElementById('toast');
-        toast.classList.add('show'); // Add class to show the toast
-        toast.style.display = "block"; // Ensure it is displayed
-        setTimeout(() => {
-            toast.classList.remove('show'); // Hide after the animation
-            toast.style.display = "none"; // Remove from display
-        }, 3000); // Keep it for 3 seconds
-    }
-    function animate_error() {
-        invalidmessage.classList.add('visible');//if (!invalidMessage.classList.contains('visible'))
-        invalidmessage.classList.add('shake');
-        setTimeout(() => {// Remove shake class after animation ends to allow it to be reused
-            invalidmessage.classList.remove('shake');
-            }, 300);
-    }   
-</script>
 
 </html>

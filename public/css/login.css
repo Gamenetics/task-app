@@ -81,8 +81,8 @@ input:not([type="checkbox"]) {
     height: 40px;   /* Adjust height */
     padding: 20px;  /* Add padding inside */
     font-size: 25px; /* Adjust text size */
-    border: 1px solid black; /* Optional border styling */
-    border-radius: 7px;
+    border: 2px solid black; /* Optional border styling */
+    border-radius: 10px;
     margin-bottom: 10px;
     box-sizing: border-box; /* Ensures padding is included in width */
   }
