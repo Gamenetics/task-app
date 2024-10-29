@@ -8,11 +8,11 @@
 
 /* Dark Theme */
 [data-theme="dark"] {
-    --primary-color: #2E3944;
-    --secondary-color: #212A31;
+    --primary-color: grey;
+    --secondary-color: black;
     --background-color: #748D92;
     --text-color: white;
-    --btn-bg-color: #272626;
+    --btn-bg-color: black;
 }
 
 /* Light Theme */
@@ -22,4 +22,24 @@
     --background-color: #3498db;
     --text-color: black;
     --btn-bg-color: grey;
+}
+
+[data-theme="green"] {
+    --primary-color: lime;
+    --secondary-color: rgb(0, 255, 76);
+    --background-color: rgb(62, 128, 0);
+    --text-color: rgb(0, 4, 255);
+    --btn-bg-color: green;
+}
+
+[data-theme="highContrast"] {
+    --primary-color: rgb(39, 37, 37);
+    --secondary-color: black;
+    --background-color: rgb(146, 137, 137);
+    --text-color: rgb(146, 137, 137);/* separate outside and inside colour with alternating*/
+    --btn-bg-color: grey;
+}
+
+html {
+    transition: background-color 0.3s ease, color 0.3s ease;
 }

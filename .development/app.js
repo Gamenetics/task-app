@@ -28,7 +28,28 @@ app.get('/dashboard', isAuthenticated, (req, res) => {
 app.get('/tasks', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views/tasks.html'));
 });
+/**app.use((req, res, next) => {
+    console.log(`Request URL: ${req.url}`);
+    next();
 
+    app.get('/api/:filename', (req, res) => {
+    const filename = req.params.filename; // Get the filename from the URL
+    const filePath = path.join(__dirname, 'views', `${filename}.html`); // Construct the full path
+
+    res.sendFile(filePath, (err) => {
+        if (err) {
+            res.status(err.status).send('File not found');
+        }
+    });
+});
+}); */
+
+app.get('/api/settingsOverlay', isAuthenticated, (req, res) => {
+    res.sendFile(path.join(__dirname, '../views','templates', 'settingsOverlay.html'));
+});
+app.get('/api/topNavOverlay', isAuthenticated, (req, res) => {
+    res.sendFile(path.join(__dirname, '../views','templates', 'topNavOverlay.html'));
+});
 app.get('/login', (req, res) => {
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/login.html'));
     db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
@@ -42,12 +63,8 @@ app.get('*', (req, res) => {
     return res.redirect(req.session.isAuthenticated ? '/dashboard' : '/login')
 });
 
-
-
 app.post('/logout', (req, res) => {
-    const buttonvalue = req.body.action;
-    if (buttonvalue === "logout")
-        req.session.destroy(err => {
+    req.session.destroy(err => {
             if (err) {
                 return res.redirect('/dashboard'); // Redirect back if there's an error
             }

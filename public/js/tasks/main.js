@@ -125,17 +125,6 @@ document.getElementById('create_expresstask').addEventListener('click', async fu
     }
 });
 
-document.getElementById('taskForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const taskInput = document.getElementById('taskInput');
-    const taskText = taskInput.value;
-
-    if (taskText) {
-        addTask(taskText);
-        taskInput.value = ''; // Clear input after adding the task
-    }
-});
-
 function addTask(task) {
     const taskList = document.getElementById('taskList');
     const li = document.createElement('li');

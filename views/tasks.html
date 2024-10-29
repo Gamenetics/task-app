@@ -1,9 +1,11 @@
 <html>
 
 <head>
+    <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/tasks.css">
-    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/settings.css">
+
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" href="/icons/192.png" type="image/png" sizes="192x192">
     <link rel="manifest" href="/manifest.json">
@@ -11,19 +13,15 @@
 </head>
 
 <body>
-    <header id="top_nav">
-        <h1>TaskSync</h1>
-        <div class="dropdown">
-            <button style="font-size:30px;text-decoration: none;">Username</button>
-            <form id="settings_dropdown" action="/logout" method="POST">
-                <button type="submit" name="action" value="settings">Settings</button>
-                <button type="submit" name="action" value="logout">Logout</button>
-            </form>
-        </div>
-    </header>
+    <div id="topNavContainer"></div>
     <header>
         <h2>Tasks</h2>
     </header>
+
+    <!-- Overlay Menu -->
+    <div id="settingsContainer"></div>
+
+
     <div id="dashboard">
 
         <div style="display: grid; grid-template-columns: 6fr 4fr; gap: 10px; max-height: 600px;">
@@ -31,9 +29,12 @@
                 <h1 style="font-size: 50px;">Taskname</h1>
                 <a style="font-size:50px;" href="/dashboard" id="hyperlink">Dashboard</a>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
-                <div style="display: flex; width: 100%; margin: 0; padding: 0; justify-content: space-between; align-items: center;">
-                    <button id="create_expresstask" name="action" value="express" style="margin-right: 5px;">Express Task</button>
+            <div
+                style="display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
+                <div
+                    style="display: flex; width: 100%; margin: 0; padding: 0; justify-content: space-between; align-items: center;">
+                    <button id="create_expresstask" name="action" value="express" style="margin-right: 5px;">Express
+                        Task</button>
                     <button name="action" value="custom" style=" margin-left: 5px;">Custom Task</button>
                 </div>
                 <ul id="taskList" style="margin: 0; height: 470px; text-align: center;"></ul>
@@ -41,6 +42,8 @@
         </div>
     </div>
 
-<script src="/js/tasks/main.js"></script>
+    <script src="/js/settings.js"></script>
+    <script src="/js/tasks/main.js"></script>
 </body>
+
 </html>
