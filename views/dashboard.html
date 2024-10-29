@@ -2,6 +2,7 @@
 
 <head>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/theme.css">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" href="/icons/192.png" type="image/png" sizes="192x192">
     <link rel="manifest" href="/manifest.json">
@@ -25,10 +26,19 @@
             <h2>Dashboard</h2>
         </header>
         
-        <a href="/tasks" id="hyperlink">Tasks</a>
-    </div>
-</body>
-<script>
+        <a style="font-size:50px;" href="/tasks" id="hyperlink">Tasks</a>
+        <button style="font-size:50px;" id="theme-toggle">Toggle Theme</button>
 
-</script>
+    </div>
+    <script>
+        const toggleButton = document.getElementById('theme-toggle');
+        
+        toggleButton.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+        });
+        
+        </script>
+</body>
 </html>

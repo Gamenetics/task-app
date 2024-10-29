@@ -1,17 +1,17 @@
 body {
-    background-color: #748D92;
+    background-color: var(--background-color);
     font-family: 'Libre Franklin', sans-serif;
-    color: white;
+    color: var(--text-color);
 }
 
 h1 {
-    color: white;
+    color: var(--text-color);
     margin: 0;
 }
 
 div#dashboard {
-    background-color: #2E3944;
-    border: 8px solid #212A31;
+    background-color: var(--primary-color);
+    border: 8px solid var(--secondary-color);
     margin: auto;
     width: 70%;
     border-radius: 50px;
@@ -21,8 +21,8 @@ div#dashboard {
 }
 
 .dropdown button {
-    background-color: #272626;
-    color: white;
+    background-color: var(--btn-bg-color);
+    color: var(--text-color);
     padding: 16px;
     font-size: 35px;
     border: none;
@@ -36,7 +36,7 @@ div#dashboard {
 .dropdown form {
     display: none;
     position: absolute;
-    background-color: #272626;
+    background-color: var(--btn-bg-color);
     width: max-content;
     z-index: 1;
 }
@@ -65,7 +65,7 @@ div#dashboard {
 
 .dropdown:hover button {
     background-color: lime;
-    color: #272626;
+    color: var(--btn-bg-color);
     text-decoration: underline;
     transition: 0.3s;
 }
@@ -77,59 +77,4 @@ header#top_nav {
     /* Distribute space between items */
     align-items: center;
     /* Align items vertically in the center */
-}
-
-#taskList {
-    width: 100%;
-    overflow-x: visible;
-    overflow-y: auto;
-    list-style-type: none;
-    text-align: center;
-    /* Remove bullet points */
-    padding: 0;
-    /* Remove padding */
-    display: block;
-    /* Use flexbox for layout */
-    gap: 10px;
-    /* Space between items */
-}
-
-.widget-item {
-    width: 70%;
-    margin: 10px auto;
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: break-all;
-    color: black;
-    background: #f0f0f0;
-    /* Background color */
-    border: 1px solid #ccc;
-    /* Border */
-    border-radius: 8px;
-    /* Rounded corners */
-    padding: 15px;
-    display: flex;  
-    /* Padding */
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    /* Shadow for depth */
-    transition: transform 0.2s;
-    /* Smooth scaling on hover */
-}
-
-.widget-item:hover {
-    transform: scale(1.05);
-    /* Scale effect on hover */
-}
-
-.widget-text {
-    font-size: 16px;
-    /* Font size */
-    color: #333;
-    /* Text color */
-}
-
-.widget-delete {
-    display: block;
-    color:red;
-    margin: right;
 }

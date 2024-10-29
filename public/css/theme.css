@@ -1,0 +1,25 @@
+:root {
+    --primary-color: #2E3944;
+    --secondary-color: #212A31;
+    --background-color: #748D92;
+    --text-color: white;
+    --btn-bg-color: #272626;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+    --primary-color: #2E3944;
+    --secondary-color: #212A31;
+    --background-color: #748D92;
+    --text-color: white;
+    --btn-bg-color: #272626;
+}
+
+/* Light Theme */
+[data-theme="light"] {
+    --primary-color: white;
+    --secondary-color: grey;
+    --background-color: #3498db;
+    --text-color: black;
+    --btn-bg-color: grey;
+}

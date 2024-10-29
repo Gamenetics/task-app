@@ -48,25 +48,31 @@ function debounce(func, delay) {
 
 const debouncedCheckForm = debounce(checkform, 300);
 
-nameInput.addEventListener('input', debouncedCheckForm);
-passwordInput.addEventListener('input', debouncedCheckForm);
-passwordInput2.addEventListener('input', debouncedCheckForm);
+nameInput.addEventListener('input', function() {
+    debouncedCheckForm()});
+passwordInput.addEventListener('input', function() {
+    debouncedCheckForm()});
+passwordInput2.addEventListener('input', function() {
+    debouncedCheckForm()});
 
 function checkform(bypass=false) {
-    const password = passwordInput.value.trim();
+    const untrimmed_password = passwordInput.value;
+    const password = untrimmed_password.trim()
     const confirmpassword = passwordInput2.value.trim();
     const name = nameInput.value.trim();
+    //passwordInput.value = password.trim()
     let errors = [];
     if (name.length < 3 || name.length > 15) errors.push("Name must be 3-15 characters");
     else if (password.length < 8 || password.length > 32) errors.push("Password must be 8-32 characters");
-    //if-else because we don't want to show both mul
+    //if-else because we don't want to show both errors at the same time
     else {
         if (!/[A-Z]/.test(password)) errors.push("Atleast 1 Uppercase letter");
         if (!/[a-z]/.test(password)) errors.push("Atleast 1 Lowercase letter");
         if (!/[0-9]/.test(password)) errors.push("Atleast 1 Number");
         if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(password)) errors.push("Atleast 1 Special character");
     }
-    if (errors.length == 0 && confirmpassword != password) errors.push("Passwords do not match.")
+    if (untrimmed_password !== password.trim()) errors.push("Leading and trailing are not allowed")
+    if (errors.length == 0 && confirmpassword !== password) errors.push("Passwords do not match")
     if (errors.length) {
         invalidmessage.innerHTML = errors.join("<br>");
         animate_error()

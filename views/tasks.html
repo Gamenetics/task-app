@@ -3,6 +3,7 @@
 <head>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/tasks.css">
+    <link rel="stylesheet" href="/css/theme.css">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" href="/icons/192.png" type="image/png" sizes="192x192">
     <link rel="manifest" href="/manifest.json">
@@ -25,15 +26,10 @@
     </header>
     <div id="dashboard">
 
-        <div style="display: grid; grid-template-columns: 7fr 3fr; gap: 10px; max-height: 600px;">
+        <div style="display: grid; grid-template-columns: 6fr 4fr; gap: 10px; max-height: 600px;">
             <div style="text-align: center; height: 100%; overflow: auto;">
                 <h1 style="font-size: 50px;">Taskname</h1>
-                <h2>Add New Task</h2>
-                <a href="/dashboard" id="hyperlink">Dashboard</a>
-                <form id="taskForm">
-                    <input type="text" id="taskInput" placeholder="Enter your task..." required>
-                    <button type="submit">Add Task</button>
-                </form>
+                <a style="font-size:50px;" href="/dashboard" id="hyperlink">Dashboard</a>
             </div>
             <div style="display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
                 <div style="display: flex; width: 100%; margin: 0; padding: 0; justify-content: space-between; align-items: center;">
@@ -43,11 +39,7 @@
                 <ul id="taskList" style="margin: 0; height: 470px; text-align: center;"></ul>
             </div>
         </div>
-        
-
-        </section>
     </div>
-
 
 <script src="/js/tasks/main.js"></script>
 </body>
