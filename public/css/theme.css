@@ -9,7 +9,7 @@
 /* Dark Theme */
 [data-theme="dark"] {
     --primary-color: grey;
-    --secondary-color: black;
+    --secondary-color: rgb(37, 33, 33);
     --background-color: #748D92;
     --text-color: white;
     --btn-bg-color: black;

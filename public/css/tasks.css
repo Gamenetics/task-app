@@ -89,3 +89,8 @@ div#opencreate_task button {
     border: none;
     outline: none;
 }
+
+.task-attribute {
+    display:block;
+    margin-top: 10px;
+}

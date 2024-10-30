@@ -102,10 +102,16 @@ function displayTasks(tasks) {
                 console.error('Error:', error);
             }
         });
-    
+        const taskDetails = document.createElement('div');
+        taskDetails.classList.add('task-attribute');
+        const attributes = document.createElement('span');
+        attributes.textContent = "Priority: " + ["None","Low","High"][task.priority] + " Status: " + ["Pending","Completed"][task.status]; 
+        attributes.classList.add('task-attribute');
+        taskDetails.appendChild(attributes);
         // Append the elements to the list item
         li.appendChild(taskNameSpan);
         li.appendChild(deleteBtn);
+        li.appendChild(taskDetails);
         taskList.appendChild(li);
     });
     
@@ -124,20 +130,3 @@ document.getElementById('create_expresstask').addEventListener('click', async fu
         console.error('Error:', error);
     }
 });
-
-function addTask(task) {
-    const taskList = document.getElementById('taskList');
-    const li = document.createElement('li');
-    li.classList.add('widget-item');
-    li.textContent = task;
-
-    // Optional: Add a delete button for each task
-    const deleteBtn = document.createElement('button');
-    deleteBtn.textContent = 'X';
-    deleteBtn.classList.add('widget-delete');
-    deleteBtn.addEventListener('click', function () {
-        taskList.removeChild(li);
-    })
-    li.appendChild(deleteBtn);
-    taskList.appendChild(li);
-}

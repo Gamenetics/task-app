@@ -3,16 +3,17 @@ const path = require('path');
 const session = require('express-session');
 const readline = require('readline');
 const bodyParser = require('body-parser');
+const jwt = require('jsonwebtoken')
 const db = require('./db');
 const { isAuthenticated, createUser, verifyPassword } = require('./accounts/index');
 const app = express();
 const PORT = 3000;
 
-
+const secretKey = 'yourSuperSecretKey123!'; // Replace with a strong secret
 
 app.use(bodyParser.json());
 app.use(session({
-    secret: 'somebodies-secret-key-69',
+    secret: secretKey,
     resave: false,
     saveUninitialized: false,//Don't need to save their session unless they logged in
     cookie: { secure: false } // Set to true if using HTTPS
@@ -73,7 +74,16 @@ app.post('/logout', (req, res) => {
 });
 
 
+function authenticateToken(req, res, next) {
+    const token = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
+    if (!token) return res.sendStatus(401);
 
+    jwt.verify(token, SECRET_KEY, (err, user) => {
+        if (err) return res.sendStatus(403);
+        req.user = user;
+        next();
+    });
+}
 
 
 app.post('/login', async (req, res) => {

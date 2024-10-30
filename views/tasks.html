@@ -25,10 +25,6 @@
     <div id="dashboard">
 
         <div style="display: grid; grid-template-columns: 6fr 4fr; gap: 10px; max-height: 600px;">
-            <div style="text-align: center; height: 100%; overflow: auto;">
-                <h1 style="font-size: 50px;">Taskname</h1>
-                <a style="font-size:50px;" href="/dashboard" id="hyperlink">Dashboard</a>
-            </div>
             <div
                 style="display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
                 <div
@@ -39,9 +35,14 @@
                 </div>
                 <ul id="taskList" style="margin: 0; height: 470px; text-align: center;"></ul>
             </div>
+            <div style="text-align: center; height: 100%; overflow: auto;">
+                <h1 style="font-size: 50px;">Taskname</h1>
+                <a style="font-size:50px;" href="/dashboard" id="hyperlink">Dashboard</a>
+            </div>
+            
         </div>
     </div>
-
+    <script src="/js/db/main.js"></script>
     <script src="/js/settings.js"></script>
     <script src="/js/tasks/main.js"></script>
 </body>

@@ -14,6 +14,45 @@ themeSelect.addEventListener('change', () => {
 });
 const themeSelect = document.getElementById('themeSelect');
 */
+// Save settings
+const defaultSettings = { theme: 'default', volume: 75, fontSize: 16 };
+
+async function saveSettings(settings) {
+    const db = await openDatabase();
+    const transaction = db.transaction('settings', 'readwrite');
+    const store = transaction.objectStore('settings');
+    console.log("Saving setting:", settings)
+    store.put({ id: 'userSettings', settings });
+}
+
+// Get settings
+async function getSettings() {
+    const db = await openDatabase();
+    const transaction = db.transaction('settings', 'readonly');
+    const store = transaction.objectStore('settings');
+    const request = store.get('userSettings');
+    return new Promise((resolve) => {
+        request.onsuccess = (event) => {
+            console.log("Get settings", request)
+            resolve(event.target.result ? event.target.result.settings : defaultSettings);
+        };
+    });
+}
+
+async function updateSettings(newSettings) {
+    // Save locally
+    console.log("Updating setting via", newSettings)
+    await saveSettings(newSettings);
+
+    // Sync with backend (assuming you have an API endpoint)
+    await fetch('/api/settingsaaa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newSettings)
+    });
+}
+
+
 fetch('/api/topNavOverlay')
     .then(response => response.text())
     .then(data => {
@@ -35,8 +74,7 @@ fetch('/api/topNavOverlay')
             //alert('You have been logged out locally.');
             // Attempt to send logout request to the server
             fetch('/logout', {
-                method: 'POST',
-                credentials: 'include'
+                method: 'POST'
             })
                 .then(response => {
                     if (response.ok) {
@@ -53,9 +91,10 @@ fetch('/api/topNavOverlay')
         });
     });
 
-fetch('/api/settingsOverlay')
-    .then(response => response.text())
-    .then(data => {
+async function loadSettings() {
+    try {
+        const response = await fetch('/api/settingsOverlay');
+        const data = await response.text()
         document.getElementById('settingsContainer').innerHTML = data;
 
         // Open and close settings overlay
@@ -64,16 +103,19 @@ fetch('/api/settingsOverlay')
         const closeButton = document.getElementById('closeButton');
         const themeSelect = document.getElementById('themeSelect');
 
-
+        const userSettings = await getSettings();
+        console.log("Why wont u wrok", userSettings)
         closeButton.addEventListener('click', () => {
             settingsOverlay.style.display = 'none';
         });
 
         themeSelect.addEventListener('change', () => {
             const newTheme = themeSelect.value;
-            if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
-            else document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('userTheme', newTheme);
+            console.log("selected theme", newTheme)
+            userSettings.theme = newTheme
+            console.log("set themes", userSettings)
+            applySettings(userSettings)
+            updateSettings(userSettings)
         });
         // Close overlay when clicking outside of content
         settingsOverlay.addEventListener('click', (event) => {
@@ -81,12 +123,32 @@ fetch('/api/settingsOverlay')
                 settingsOverlay.style.display = 'none';
             }
         });
-    });
+    }
+    catch { }
+}
 
 
+document.addEventListener('DOMContentLoaded', async () => {
+    console.log("On load, checking settings")
+    const settings = await getSettings();
+    console.log("onload, settings found:", settings)
+    if (settings) {
+        applySettings(settings);
+    } else {
+        console.log("setting default ong")
+        // Load default settings if none are found
+        applySettings(defaultSettings);
+    }
+    loadSettings()
+});
 
-
-
+function applySettings(settings) {
+    const newTheme = settings.theme;
+    console.log("set new theme",settings,settings.theme)
+    if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', newTheme);
+    // Set volume and font size as needed
+}
 
 
 
