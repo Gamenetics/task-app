@@ -1,31 +1,40 @@
-// Open IndexedDB
-async function openDatabase() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open('authDB', 1);
-        
-        request.onupgradeneeded = (event) => {
-            const db = event.target.result;
-            db.createObjectStore('tokens', { keyPath: 'id' });
-        };
-        
-        request.onsuccess = (event) => resolve(event.target.result);
-        request.onerror = (event) => reject(event.target.error);
-    });
-}
-
 // Save token to IndexedDB
-async function saveToken(token) {
-    const db = await openDatabase();
-    const transaction = db.transaction('tokens', 'readwrite');
-    const store = transaction.objectStore('tokens');
-    store.put({ id: 'jwt', token });
+async function storeToken(token) {
+    try {
+        const db = await openDatabase();
+        const transaction = db.transaction('userData', 'readwrite');
+        const store = transaction.objectStore('userData');
+
+        // Store the token
+        const request = store.put({ id: 'jwt', token });
+
+        request.onsuccess = () => {
+            console.log("Token stored successfully");
+        };
+
+        request.onerror = (event) => {
+            console.error("Error storing token: ", event.target.error);
+        };
+
+        // Listen for transaction completion
+        transaction.oncomplete = () => {
+            console.log("Transaction completed successfully(1)");
+        };
+
+        transaction.onerror = (event) => {
+            console.error("Transaction error: ", event.target.error);
+        };
+
+    } catch (error) {
+        console.error("Error saving token: ", error);
+    }
 }
 
 // Retrieve token from IndexedDB
 async function getToken() {
     const db = await openDatabase();
-    const transaction = db.transaction('tokens', 'readonly');
-    const store = transaction.objectStore('tokens');
+    const transaction = db.transaction('userData', 'readonly');
+    const store = transaction.objectStore('userData');
     const request = store.get('jwt');
 
     return new Promise((resolve, reject) => {
@@ -57,11 +66,36 @@ async function checkAuth() {
     if (token) {
         // Optionally verify the token or use it for authenticated requests
         console.log('Token found:', token);
+        console.log("logging in")
     } else {
         console.log('No token found, user is not authenticated');
     }
 }
 
+async function deleteToken() {
+    try {
+        const db = await openDatabase(); // Make sure you have an openDatabase function
+        const transaction = db.transaction("userData", 'readwrite');
+        const store = transaction.objectStore("userData");
+        
+        const deleteRequest = store.delete('jwt'); // Assuming 'jwt' is the key
+
+        deleteRequest.onsuccess = () => {
+            console.log("Token deleted successfully");
+        };
+
+        deleteRequest.onerror = (event) => {
+            console.error("Error deleting token: ", event.target.error);
+        };
+
+        await transaction.complete; // Ensure the transaction is complete
+    } catch (error) {
+        console.error("Error deleting token: ", error);
+    }
+}
+
+
 // Example usage
-login('user1', 'password1'); // Call this to log in
-checkAuth(); // Call this to check authentication status
+//login('user1', 'password1'); // Call this to log in
+// Call this to check authentication status
+checkAuth()

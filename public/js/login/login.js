@@ -3,9 +3,11 @@ document.getElementById("login").addEventListener("submit", async function (even
 
     const form = new FormData(event.target);
     const data = Object.fromEntries(form.entries());
-    if (!data.name.length === 0|| !data.password.length === 0) {
+
+    if (data.name.length ===0 || data.password.length===0) {
         return animate_error("All fields are required!");
     }
+
     try {
         const response = await fetch('/login', {
             method: 'POST',
@@ -14,17 +16,21 @@ document.getElementById("login").addEventListener("submit", async function (even
             },
             body: JSON.stringify(data),
         });
+
         const result = await response.json();
+
         if (response.ok) {
-            window.location.href = result.redirect;//Redirect to dashboard
+            await storeToken(result.token); // Await for token storage
+            window.location.href = result.redirect; // Redirect to dashboard
+        } else {
+            return animate_error(result.data || "An error occurred!");
         }
-        return animate_error(result.data)
     } catch (error) {
-        //Error may have personal info
-        console.log(error)//remove after testing
-        return animate_error("An error occured!");
+        console.error("An error occurred: ", error); // Log the error
+        return animate_error("An error occurred!");
     }
 });
+
 
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('success') === 'true') {

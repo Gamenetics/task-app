@@ -2,7 +2,7 @@
 // Step 1: Open a Database
 function openDatabase() {
     return new Promise((resolve, reject) => {
-        const request = indexedDB.open('myDatabase', 1);
+        const request = indexedDB.open('appDB', 1);
 
         request.onerror = (event) => {
             console.error('Database error: ' + event.target.errorCode);
@@ -22,30 +22,7 @@ function openDatabase() {
     });
 }
 
-// Step 2: CRUD Functions
-async function saveToken(token) {
-    const db = await openDatabase();
-    const transaction = db.transaction('userData', 'readwrite');
-    const store = transaction.objectStore('userData');
-    store.put({ id: 'jwt', token });
-}
 
-async function getToken() {
-    const db = await openDatabase();
-    const transaction = db.transaction('userData', 'readonly');
-    const store = transaction.objectStore('userData');
-    const request = store.get('jwt');
-
-    return new Promise((resolve) => {
-        request.onsuccess = (event) => {
-            resolve(event.target.result ? event.target.result.token : null);
-        };
-        request.onerror = function(event) {
-            request.abort();
-            // Error occurred while committing the transaction
-          };
-    });
-}
 async function storeData(token, userDetails) {
     const db = await openIndexedDB();
     const transaction = db.transaction(['userData'], 'readwrite');

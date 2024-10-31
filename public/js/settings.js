@@ -76,18 +76,20 @@ fetch('/api/topNavOverlay')
             fetch('/logout', {
                 method: 'POST'
             })
-                .then(response => {
-                    if (response.ok) {
-                        // Redirect to login page
+            .then(response => {
+                if (response.ok) {
+                    // Delete token from IndexedDB
+                    deleteToken().then(() => {
+                        // Redirect to login page after deleting the token
                         window.location.href = '/login';
-                    } else {
-                        console.error('Logout request failed:', response.status);
-                    }
-                })
-                .catch(error => {
-                    console.warn('Offline: logout request will be retried when back online.');
-                    // Optionally store a flag for retrying the request later
-                });
+                    });
+                } else {
+                    console.error('Logout request failed:', response.status);
+                }
+            })
+            .catch(error => {
+                console.error("Error during logout: ", error);
+            });
         });
     });
 
@@ -131,7 +133,7 @@ async function loadSettings() {
 document.addEventListener('DOMContentLoaded', async () => {
     console.log("On load, checking settings")
     const settings = await getSettings();
-    console.log("onload, settings found:", settings)
+    //console.log("onload, settings found:", settings)
     if (settings) {
         applySettings(settings);
     } else {
@@ -144,7 +146,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function applySettings(settings) {
     const newTheme = settings.theme;
-    console.log("set new theme",settings,settings.theme)
+    console.log("set new theme", settings, settings.theme)
     if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', newTheme);
     // Set volume and font size as needed
