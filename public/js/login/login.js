@@ -15,7 +15,9 @@ document.getElementById("login").addEventListener("submit", async function (even
             body: JSON.stringify(data),
         });
         const result = await response.json();
-        if (response.ok) window.location.href = result.redirect;//Redirect to dashboard
+        if (response.ok) {
+            window.location.href = result.redirect;//Redirect to dashboard
+        }
         return animate_error(result.data)
     } catch (error) {
         //Error may have personal info

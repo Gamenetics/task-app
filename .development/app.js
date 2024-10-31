@@ -107,7 +107,16 @@ app.post('/login', async (req, res) => {
         else if (await verifyPassword(user.password, password)) {//password is valid for the account
             req.session.isAuthenticated = true;
             req.session.userId = user.id;//save user id
-            return res.json({ redirect: '/dashboard' });
+            const token = jwt.sign({ accountId: user.id, username:user.username }, 'your_jwt_secret', { expiresIn: '1h' });
+            return res.json({
+                token,
+                redirect: '/dashboard',
+                userDetails: {
+                    accountId: user.id, // Assuming you have an account ID in your user object
+                    username: user.username//encrypt this later
+                }
+            });
+
         } else {
             return res.status(401).json({ data: "Invalid username or password. Please try again." });
         }
