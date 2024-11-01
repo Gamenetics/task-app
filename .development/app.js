@@ -51,6 +51,10 @@ app.get('/api/settingsOverlay', isAuthenticated, (req, res) => {
 app.get('/api/topNavOverlay', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views','templates', 'topNavOverlay.html'));
 });
+app.get('/api/verifyToken', isAuthenticated, (req, res) => {
+    res.send({ data: "Error creating user" });
+});
+
 app.get('/login', (req, res) => {
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/login.html'));
     db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {

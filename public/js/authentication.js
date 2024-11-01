@@ -66,7 +66,27 @@ async function checkAuth() {
     if (token) {
         // Optionally verify the token or use it for authenticated requests
         console.log('Token found:', token);
-        console.log("logging in")
+        fetch('/api/verifyToken', {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`, // Include the token in the request headers
+            },
+          })
+            .then(response => {
+              if (!response.ok) {
+                throw new Error('Unauthorized access'); // Handle unauthorized access
+              }
+              return response.json(); // Parse JSON response
+            })
+            .then(data => {
+              // Use the protected data (render it, etc.)
+              console.log(data);
+            })
+            .catch(error => {
+              return console.error(error);
+              // Redirect to the login page if unauthorized
+              //window.location.href = '/login';
+            });
     } else {
         console.log('No token found, user is not authenticated');
     }
