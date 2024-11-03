@@ -63,23 +63,3 @@ async function getStoredData() {
         };
     });
 }
-
-// Step 3: Integrate IndexedDB with User Actions
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('lodwadwadwagin').addEventListener('click', async () => {
-        // Simulate a login process
-        const mockToken = 'sample.jwt.token'; // Replace with real token from server
-        await saveToken(mockToken);
-        console.log('Token saved:', mockToken);
-    });
-
-    document.getElementById('fetchdwadwadwaData').addEventListener('click', async () => {
-        const token = await getToken();
-        if (token) {
-            console.log('Retrieved token:', token);
-            // Use the token for API requests
-        } else {
-            console.log('No token found, please log in');
-        }
-    });
-});

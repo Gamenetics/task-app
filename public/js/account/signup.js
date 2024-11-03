@@ -15,10 +15,11 @@ document.getElementById("signup").addEventListener("submit", async function (eve
         });
 
         const result = await response.json();
-        if (result.data == "reject") return animate_error();
+        console.log("testing reject feedback",result,!result)
+        if (result.feedback == "reject") return animate_error();
         if (response.ok) window.location.href = result.redirect;
         else {
-            animate_error(result.data)
+            animate_error(result.feedback)
         }
     } catch (error) {
         console.error('Error:', error);

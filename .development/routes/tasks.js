@@ -14,7 +14,6 @@ router.post('/get_list', async (req, res) => {
             console.error('Could not retrieve tasks:', err);
             return res.status(500).json({ error: 'Internal Server Error' });
         } else {
-            console.log(tasks)
             return res.json({ data: tasks });
         }
     });

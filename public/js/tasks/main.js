@@ -8,7 +8,8 @@ async function getTasks() {
         const response = await fetch('/get_tasks', {
             method: 'POST', // Specify the method as POST
             headers: {
-                'Content-Type': 'application/json', // Set the content type if you're sending JSON
+                //Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json' // Set the content type if you're sending JSON
             },
             // Optionally include body if needed (for some APIs)
         }); // Adjust this URL based on your API

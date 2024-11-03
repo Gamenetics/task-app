@@ -5,6 +5,7 @@
     --text-color: white;
     --logo-text-color: white;
     --btn-bg-color: #272626;
+    transition: --primary-color 0.5s, --secondary-color 0.5s, --background-color 0.5s;
 }
 
 /* Dark Theme */
@@ -39,8 +40,4 @@
     --background-color: rgb(146, 137, 137);
     --text-color: rgb(146, 137, 137);/* separate outside and inside colour with alternating*/
     --btn-bg-color: grey;
-}
-
-html {
-    transition: background-color 0.3s ease, color 0.3s ease;
 }

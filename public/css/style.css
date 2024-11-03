@@ -1,4 +1,20 @@
+html {
+    transition: background-color 1s ease, color 0.5s ease;
+}
+@keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  
+  body {
+    animation: fade-in 0.5s ease-in-out;
+  }
 body {
+    transition: background-color 0.5s ease-in-out;
     background-color: var(--background-color);
     font-family: 'Libre Franklin', sans-serif;
     color: var(--text-color);
@@ -8,7 +24,13 @@ h1 {
     color: var(--text-color);
     margin: 0;
 }
-
+#topNavContainer header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+  }
 div#dashboard {
     background-color: var(--primary-color);
     border: 8px solid var(--secondary-color);

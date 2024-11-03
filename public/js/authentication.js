@@ -43,52 +43,47 @@ async function getToken() {
     });
 }
 
-// Login function
-async function login(username, password) {
-    const response = await fetch('http://localhost:3000/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-    });
-
-    if (response.ok) {
-        const { token } = await response.json();
-        await saveToken(token); // Store token in IndexedDB
-        console.log('Logged in successfully:', token);
-    } else {
-        console.error('Login failed');
-    }
-}
-
 // Check authentication status
 async function checkAuth() {
     const token = await getToken();
-    if (token) {
+    try {
         // Optionally verify the token or use it for authenticated requests
         console.log('Token found:', token);
-        fetch('/api/verifyToken', {
+        fetch('/api/authenticateToken', {
             method: 'GET',
             headers: {
               Authorization: `Bearer ${token}`, // Include the token in the request headers
             },
           })
-            .then(response => {
-              if (!response.ok) {
-                throw new Error('Unauthorized access'); // Handle unauthorized access
-              }
-              return response.json(); // Parse JSON response
-            })
-            .then(data => {
-              // Use the protected data (render it, etc.)
-              console.log(data);
-            })
+          .then(response => {
+            if (!response.ok || !response) {
+              if (window.location.pathname !== "/login")
+                window.location.href = "/login?invalid=true";
+              throw new Error('Unauthorized access'); // Handle unauthorized access
+            }
+            else if (response.status === 204) {
+              return null; // or return {}
+            }
+            else if (response.headers.get('content-type') === 'application/json') {
+              return response.json();
+            } else {
+              throw new Error('Invalid response');
+            }
+          }).then(data => {
+                if (data && data.accessToken) {
+                  // Update the stored token with the new access token
+                  storeToken(data.accessToken);
+                  console.log("new stored successfully")
+                }
+              })
             .catch(error => {
+                console.log('No token found, user is not authenticated');
               return console.error(error);
               // Redirect to the login page if unauthorized
               //window.location.href = '/login';
             });
-    } else {
-        console.log('No token found, user is not authenticated');
+    } catch (error) {
+        console.log(error);
     }
 }
 
@@ -114,8 +109,4 @@ async function deleteToken() {
     }
 }
 
-
-// Example usage
-//login('user1', 'password1'); // Call this to log in
-// Call this to check authentication status
 checkAuth()
