@@ -7,7 +7,7 @@ const bodyParser = require('body-parser');
 const jwt = require('jsonwebtoken')
 const rateLimit = require('express-rate-limit');
 const db = require('./db');
-const { isAuthenticated, createUser, verifyPassword } = require('./accounts/index');
+const { isAuthenticated, createUser, verifyPassword, hashPassword } = require('./accounts/index');
 const app = express();
 const PORT = 3000;
 
@@ -37,7 +37,7 @@ const limiter = rateLimit({
     windowMs: 20 * 1000, // 20 seconds
     max: 5, // 15 requests per minute
     handler: (req, res, next) => {
-        res.status(429).json({ error: 'Too many attempts. Please try again in 20 seconds.' });
+        res.status(429).json({ feedback: 'Too many attempts. Please try again in 20 seconds.' });
     }
 });
 
@@ -47,11 +47,11 @@ const authenticateToken = async (req, res, next) => {
     // Retrieve the refresh token from the SQLite database
     db.all('SELECT * FROM accounts', (err, rows) => {
         if (err) {
-          console.error(err);
+            console.error(err);
         } else {
-          console.log(rows);
+            console.log(rows);
         }
-      });
+    });
     const refreshToken = await new Promise((resolve, reject) => {
         console.log(req.session.userId)
         if (!req.session.userId) {
@@ -61,21 +61,21 @@ const authenticateToken = async (req, res, next) => {
         else {
             db.get(`SELECT refreshToken FROM accounts WHERE id = ?`, req.session.userId, (err, row) => {
                 if (err) {
-                  reject(err);
+                    reject(err);
                 } else if (row && row.refreshToken) {
-                  resolve(row.refreshToken);
+                    resolve(row.refreshToken);
                 } else {
-                  // Handle the case where no row is found or refreshToken is null
-                  resolve(null);
+                    // Handle the case where no row is found or refreshToken is null
+                    resolve(null);
                 }
-              });
+            });
         }
     });
     if (!refreshToken) {
-        console.log("failed2")
         req.session.isAuthenticated = false; // Set session state
         return res.sendStatus(401);// Unauthorized if no token
     }
+    console.log("``````````Checking tokens")
     // Check if both tokens are valid
     jwt.verify(refreshToken, jwtSecret, async (err, user) => {
         if (err) {
@@ -91,10 +91,13 @@ const authenticateToken = async (req, res, next) => {
                     const newAccessToken = await generateAccessToken(user);
                     accessToken = newAccessToken
                     return res.json({ accessToken: accessToken });
-                } 
-                else next();
+                }
+                else {
+                    console.log("tokens is valid")
+                    next();
+                }
                 // Access token is valid
-                
+
             });
 
         }
@@ -115,7 +118,6 @@ app.get('/api/authenticateToken', authenticateToken, (req, res) => {
 });
 
 app.get('/login', (req, res) => {
-    console.log(req.query);
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/login.html'));
     //db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
     //if (err) return console.error('Error fetching tables:', err.message);
@@ -134,17 +136,17 @@ app.post('/logout', (req, res) => {
         if (err) {
             return res.redirect('/dashboard'); // Redirect back if there's an error
         }
-        db.run(`UPDATE accounts SET refresh_tokens = NULL WHERE id = ?`, [userId], err => {
+        db.run(`UPDATE accounts SET refreshToken = NULL WHERE id = ?`, [userId], err => {
             if (err) {
-              return res.status(500).json({ error: 'Failed to delete refresh token' });
+                console.log(err)
+                return res.status(500).json({ error: 'Failed to delete refresh token' });
             }
             res.redirect('/login'); // Redirect to login page after logout
-          });
+        });
     });
 });
 
 async function generateAccessToken(user) {
-    console.log(user)
     return jwt.sign(
         {
             accountId: user.id,
@@ -153,7 +155,6 @@ async function generateAccessToken(user) {
         jwtSecret, { expiresIn: '30s' }
     );//1h
 }
-
 async function generateTokens(user) {
     const accessToken = await generateAccessToken(user);
     const refreshToken = jwt.sign(
@@ -162,8 +163,7 @@ async function generateTokens(user) {
         },
         jwtSecret, { expiresIn: '2m' }
     );//1h
-    console.log(refreshToken)
-    await storeRefreshToken(user.id, refreshToken, 2*60);
+    await storeRefreshToken(user.id, refreshToken, 2 * 60);
 
     return accessToken //TODO prevent refresh token reuse
 }
@@ -180,20 +180,20 @@ async function storeRefreshToken(userId, refreshToken, expiresIn) {
     return new Promise((resolve, reject) => {
         console.log("Updating refreshToken:", refreshToken, "for userId:", userId);
         statement.run(refreshToken, expiresAt, userId, (err) => {
-          if (err) {
-            reject(err);
-          } else {
-            console.log("finished")
-            statement.finalize();
-            resolve();
-          }
+            if (err) {
+                reject(err);
+            } else {
+                console.log("finished")
+                statement.finalize();
+                resolve();
+            }
         });
-      });
+    });
 }
 
 app.post('/login', limiter, async (req, res) => {
     const { name, password } = req.body;
-    await new Promise(resolve => setTimeout(resolve, 3000));//Remove this later
+    await new Promise(resolve => setTimeout(resolve, 500));//Remove this later
     //Username and password must be > 3 and > 8 characters. This is checked on client-side but should be checked again to maintain security
     if (!(name.length >= 3 && name.length <= 15,
         password.length >= 8 && password.length <= 32)) return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
@@ -278,7 +278,7 @@ app.post('/signup', limiter, async (req, res) => {
     }
 });
 
-app.post('/get_tasks', async (req, res) => {
+app.post('/get_tasks', isAuthenticated, async (req, res) => {
     const account_id = req.session.userId
     getTasksByAccountId(account_id, (err, tasks) => {
         if (err) {
@@ -299,7 +299,7 @@ function getTasksByAccountId(accountId, callback) {
     });
 }
 
-app.post('/create_expresstask', async (req, res) => {
+app.post('/create_expresstask', isAuthenticated, async (req, res) => {
     const account_id = req.session.userId
     createTask("test", account_id, (err, result) => {
         if (err) {
@@ -312,7 +312,7 @@ app.post('/create_expresstask', async (req, res) => {
     })
 });
 
-app.delete('/delete_task/:id', (req, res) => {
+app.delete('/delete_task/:id', isAuthenticated, (req, res) => {
     const taskId = req.params.id;
 
     db.run(`DELETE FROM tasks WHERE id = ?`, [taskId], function (err) {
@@ -327,7 +327,7 @@ app.delete('/delete_task/:id', (req, res) => {
     });
 });
 
-app.put('/update_task/:id', (req, res) => {
+app.put('/update_task/:id', isAuthenticated, (req, res) => {
     const taskId = req.params.id;
     const { name } = req.body; // Get the new name from the request body
 
@@ -343,6 +343,57 @@ app.put('/update_task/:id', (req, res) => {
     });
 });
 
+app.put('/api/changePassword', limiter, isAuthenticated, async (req, res) => {
+    try {
+        const { currentPassword, newPassword, confirmNewPassword } = req.body;
+        const userId = req.session.userId
+        console.log(userId)
+        const user = await new Promise((resolve, reject) => {
+            db.get(`SELECT * FROM accounts WHERE id = ?`, userId, (err, row) => {
+                if (err) {
+                    return reject(err);
+                }
+                resolve(row);
+            });
+        });
+        console.log(user, user.password, currentPassword, "lol")
+        const passwordValid = await verifyPassword(user.password, currentPassword);
+        console.log(passwordValid);
+        if (!passwordValid) {
+            return res.status(401).json({ feedback: "Incorrect password" });
+        }
+
+        if (newPassword !== confirmNewPassword) {
+            return res.status(401).json({ feedback: "New password and confirm new password do not match" });
+        }
+
+        const hashedPassword = await hashPassword(newPassword);
+        await new Promise((resolve, reject) => {
+            db.run(`UPDATE accounts SET password = ? WHERE id = ?`, [hashedPassword, user.id], (err) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+        req.session.destroy(err => {
+            if (err) {
+                return res.redirect('/dashboard'); // Redirect back if there's an error
+            }
+            db.run(`UPDATE accounts SET refreshToken = NULL WHERE id = ?`, [userId], err => {
+                if (err) {
+                    console.log(err)
+                    return res.status(500).json({ feedback: 'Failed to delete refresh token' });
+                }
+                res.json({test:""}); // Redirect to login page after logout
+            });
+        });
+    } catch (error) {
+        console.error("Error:", error);
+        return res.status(500).json({ feedback: "Error changing password" });
+    }
+});
 
 // Start the server
 app.listen(PORT, () => {
@@ -355,7 +406,39 @@ const rl = readline.createInterface({
 });
 
 // Create a table
-db.serialize(() => {//username UNIQUE NOT NULL,
+db.serialize(() => {
+    db.run(`
+        CREATE TABLE IF NOT EXISTS accounts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            refreshToken TEXT,
+            tokenExpiresAt INTEGER
+        )
+    `);
+    db.run(`
+        CREATE TABLE IF NOT EXISTS tasks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            description TEXT,
+            priority INTEGER DEFAULT 0,
+            due_date TEXT DEFAULT NULL,
+            created_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            status INTEGER DEFAULT 0,
+            recurring INTEGER DEFAULT 0,
+            account_id INTEGER NOT NULL,
+            FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+        )
+    `);
+    createUser(db, "admin", "password")
+        .then(() => createTask(db, "test", 1))
+        .then(result => console.log('Task created with ID:', result.id))
+        .catch(err => console.error('Could not create task:', err));
+    createTask(db, "realtask", 1)
+        .then(result => console.log('Task created with ID:', result.id))
+        .catch(err => console.error('Could not create task:', err));
+});
+/**db.serialize(() => {//username UNIQUE NOT NULL,
     db.run(`CREATE TABLE IF NOT EXISTS accounts (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		username UNIQUE NOT NULL,
@@ -390,8 +473,7 @@ db.serialize(() => {//username UNIQUE NOT NULL,
             console.log('Task created with ID:', result.id);
         }
     })
-});
-
+}); */
 function createTask(name, account_id, callback) {
     const sql = `INSERT INTO tasks (name, account_id)
                  VALUES (?, ?)`;
@@ -412,19 +494,3 @@ function createTask(name, account_id, callback) {
   }
   console.log('Closed the database.');
 }) */
-
-
-
-
-/**
-app.get('/api/:filename', (req, res) => {
-const filename = req.params.filename; // Get the filename from the URL
-const filePath = path.join(__dirname, 'views', `${filename}.html`); // Construct the full path
-
-res.sendFile(filePath, (err) => {
-    if (err) {
-        res.status(err.status).send('File not found');
-    }
-});
-});
-}); */

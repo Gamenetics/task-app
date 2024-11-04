@@ -1,4 +1,5 @@
-document.getElementById("signup").addEventListener("submit", async function (event) {
+const signUpForm = document.getElementById("signup");
+signUpForm.addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
     if (!checkform(true)) {
         return;//Client-side validation
@@ -26,9 +27,6 @@ document.getElementById("signup").addEventListener("submit", async function (eve
     }
 });
 
-const nameInput = document.getElementById("name");
-const passwordInput = document.getElementById("password");
-const passwordInput2 = document.getElementById("confirm_password");
 
 /**
  * Delay function
@@ -49,18 +47,14 @@ function debounce(func, delay) {
 
 const debouncedCheckForm = debounce(checkform, 300);
 
-nameInput.addEventListener('input', function() {
+signUpForm.addEventListener('input', function() {
     debouncedCheckForm()});
-passwordInput.addEventListener('input', function() {
-    debouncedCheckForm()});
-passwordInput2.addEventListener('input', function() {
-    debouncedCheckForm()});
-
 function checkform(bypass=false) {
-    const untrimmed_password = passwordInput.value;
+    const formData = new FormData(signUpForm);
+    const name = formData.get('name').trim();
+    const confirmPassword = formData.get('confirm_password').trim();
+    const untrimmed_password = formData.get('password');
     const password = untrimmed_password.trim()
-    const confirmpassword = passwordInput2.value.trim();
-    const name = nameInput.value.trim();
     //passwordInput.value = password.trim()
     let errors = [];
     if (name.length < 3 || name.length > 15) errors.push("Name must be 3-15 characters");
@@ -72,8 +66,8 @@ function checkform(bypass=false) {
         if (!/[0-9]/.test(password)) errors.push("Atleast 1 Number");
         if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(password)) errors.push("Atleast 1 Special character");
     }
-    if (untrimmed_password !== password.trim()) errors.push("Leading and trailing are not allowed")
-    if (errors.length == 0 && confirmpassword !== password) errors.push("Passwords do not match")
+    if (untrimmed_password !== password) errors.push("Leading and trailing are not allowed")
+    if (errors.length == 0 && confirmPassword !== password) errors.push("Passwords do not match")
     if (errors.length) {
         invalidmessage.innerHTML = errors.join("<br>");
         animate_error()
@@ -83,5 +77,4 @@ function checkform(bypass=false) {
         if (!bypass) invalidmessage.classList.remove('visible')
         return true;//Valid submission
     }
-
 }

@@ -15,7 +15,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%); /* Center the content */
-    background: #ffffff; /* White background for contrast */
+    background: var(--background-color);; /* White background for contrast */
     padding: 30px;
     border-radius: 10px;
     text-align: center;
@@ -42,7 +42,7 @@ button:hover, .close:hover {
 
 .close {
     float: right;
-    color: white;
+    color: red;
     background-color: transparent;
     font-size: 24px;
     margin-right: -10px;

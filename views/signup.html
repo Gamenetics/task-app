@@ -16,14 +16,17 @@
     <div class="main">
         <div class="form">
             <h2>Sign up</h2><br>
-            <form id="signup" action="/signup" method="POST">
+            <form id="signup">
+                <label for="name">Username</label>
                 <input type="text" id="name" name="name" placeholder="Username"><br>
+                <label for="password">Password</label>
                 <input type="password" class="passwordinput" id="password" name="password" placeholder="Password"><br>
-                <input type="password" class="passwordinput" id="confirm_password" name="confirm_password" placeholder="Confirm Password"
-                    onpaste="return false;">
+                <label for="confirm_password">Confirm password</label>
+                <input type="password" class="passwordinput" id="confirm_password" name="confirm_password"
+                    placeholder="Confirm Password" onpaste="return false;">
 
                 <label>
-                    <input type="checkbox" id="togglePassword"> Show Password
+                    <input type="checkbox" id="togglePassword"> Reveal Password
                 </label>
                 <h4 id="invalid"></h4>
                 <h3>Already have an account? <a href="/login" id="hyperlink">Login</a></h3>
@@ -31,8 +34,8 @@
             </form>
         </div>
     </div>
-<script src="/js/account/main.js"></script>
-<script src="/js/account/signup.js"></script>
+    <script src="/js/account/main.js"></script>
+    <script src="/js/account/signup.js"></script>
 </body>
 
 </html>

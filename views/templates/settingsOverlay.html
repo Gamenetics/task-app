@@ -32,9 +32,10 @@
             </div>
             <div>
                 <label for="confirmNewPassword">Confirm New Password:</label>
-                <input type="password" id="confirmNewPassword" name="confirmNewPassword" required>
+                <input type="password" id="confirmNewPassword" name="confirmNewPassword" required onpaste="return false;">
             </div>
-            <button type="submit">Submit</button>
+            <h4 id="invalid"></h4>
+            <button type="submit">Change</button>
         </form>
     </div>
 </div>
@@ -42,8 +43,8 @@
 <div id="addSecurityQuestionOverlay" class="overlay" style="display: none;">
     <div class="overlay-content">
         <span id="closeAddSecurityQuestionOverlay" class="close">&times;</span>
-        <h2>Add Security Question</h2>
-        <form id="addSecurityQuestionForm">
+        <h2>Set Security Question</h2>
+        <form id="setSecurityQuestion">
             <div>
                 <label for="securityQuestion">Security Question:</label>
                 <input type="text" id="securityQuestion" name="securityQuestion" required>
@@ -52,8 +53,8 @@
                 <label for="securityAnswer">Security Answer:</label>
                 <input type="text" id="securityAnswer" name="securityAnswer" required>
             </div>
-            <button type="submit">Submit</button>
+            <h4 id="invalid"></h4>
+            <button type="submit">Set Security Question</button>
         </form>
     </div>
 </div>
-

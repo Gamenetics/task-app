@@ -16,6 +16,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 });
 
+/**TODO Fix theme (save to db)
+forget password
+>>security question
+
+change password
+
+change login form to put? */
+
+
 /**document.addEventListener('DOMContentLoaded', async () => {
     const settings = await getSettings();
     //console.log("onload, settings found:", settings)
@@ -112,7 +121,19 @@ function applySettings(settings) {
     else document.documentElement.setAttribute('data-theme', newTheme);
     // Set volume and font size as needed
 }
+function debounce(func, delay) {
+    let timeout;
+    return function (...args) {
+        if (timeout) {
+            clearTimeout(timeout);
+        }
+        timeout = setTimeout(() => {
+            func.apply(null, args);
+        }, delay);
+    };
+}
 
+const debouncedCheckForm = debounce(checkform, 300);
 async function loadSettings() {
     try {
         const response = await fetch('/api/settingsOverlay');
@@ -147,36 +168,42 @@ async function loadSettings() {
         document.getElementById('closePasswordOverlay').addEventListener('click', () => {
             document.getElementById('changePasswordOverlay').style.display = 'none';
         });
-
-        document.getElementById('changePasswordForm').addEventListener('submit', async (event) => {
+        const changePasswordForm = document.getElementById('changePasswordForm');
+        changePasswordForm.addEventListener('input', function(event) {
+            //if (event.target.id === "currentPassword") return;
+            debouncedCheckForm()}
+        );
+        changePasswordForm.addEventListener('submit', (event) => {
             event.preventDefault();
-            const form = event.target;
-            const currentPassword = form.currentPassword.value;
-            const newPassword = form.newPassword.value;
-            const confirmPassword = form.confirmNewPassword.value;
-            console.log(currentPassword,newPassword,confirmPassword)
-            if (newPassword !== confirmPassword) {
-                alert('Passwords do not match');
-                return;
+            if (!checkform(true)) {
+                return;//Client-side validation
             }
-            try {
-                const response = await fetch('/api/changePassword', {
-                    method: 'POST',
+            const form = new FormData(event.target);
+            const data = Object.fromEntries(form.entries());
+            fetch('/api/changePassword', {
+                    method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ currentPassword, newPassword })
+                    body: JSON.stringify(data)
+                }).then(response => {
+                    console.log("logging out")
+                    if (response.ok) {
+                        // Delete token from IndexedDB
+                        deleteToken().then(() => {
+                            // Redirect to login page after deleting the token
+                            window.location.href = '/login';
+                        });
+                    } else {
+                        response.json().then(response => {
+                            animate_error(response.feedback)
+                        });
+                    
+                    }
+                })
+                .catch(error => {
+                    console.error("Error during logout: ", error);
                 });
-                if (response.ok) {
-                    alert('Password changed');
-                    form.reset();
-                    document.getElementById('changePasswordOverlay').style.display = 'none';
-                } else {
-                    alert('Error changing password');
-                }
-            } catch (error) {
-                console.error(error);
-            }
         });
         // Code to handle the Add Security Question button and overlay
         document.getElementById('addSecurityQuestionButton').addEventListener('click', () => {
@@ -238,4 +265,45 @@ themeSelect.addEventListener('change', () => {
 });
 const themeSelect = document.getElementById('themeSelect');
 */
+function checkform(bypass=false) {
+    const formData = new FormData(document.getElementById('changePasswordForm'));
+    const invalidmessage = document.getElementById('invalid')
+    const untrimmed_newPassword = formData.get('newPassword');
+    const newPassword = untrimmed_newPassword.trim();
+    const confirmNewPassword = formData.get('confirmNewPassword').trim();
+    const currentPassword = formData.get('currentPassword').trim();
+    console.log(newPassword, confirmNewPassword)
+    //passwordInput.value = password.trim()
+    let errors = [];
+    if (currentPassword.length < 8 || currentPassword.length > 32) errors.push("Invalid Password");
+    if (newPassword.length < 8 || newPassword.length > 32) errors.push("Password must be 8-32 characters");
+    //if-else because we don't want to show both errors at the same time
+    else {
+        if (!/[A-Z]/.test(newPassword)) errors.push("Atleast 1 Uppercase letter");
+        if (!/[a-z]/.test(newPassword)) errors.push("Atleast 1 Lowercase letter");
+        if (!/[0-9]/.test(newPassword)) errors.push("Atleast 1 Number");
+        if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(newPassword)) errors.push("Atleast 1 Special character");
+    }
+    if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
+    if (errors.length == 0 && confirmNewPassword !== newPassword) errors.push("Passwords do not match")
+    if (errors.length) {
+        invalidmessage.innerHTML = errors.join("<br>");
+        animate_error()
+        return false;//Invalid
+    }
+    else {
+        if (!bypass) invalidmessage.classList.remove('visible')
+        return true;//Valid submission
+    }
+}
 
+function animate_error(text=null) {
+    const invalidmessage = document.getElementById('invalid')
+    /*Animate error message with specified text**/
+    if (!invalidmessage.classList.contains('visible')) invalidmessage.classList.add('visible');
+    if (text) invalidmessage.textContent = text
+    invalidmessage.classList.add('shake');
+    setTimeout(() => {// Remove shake class after animation ends
+        invalidmessage.classList.remove('shake');
+        }, 300);
+}   
