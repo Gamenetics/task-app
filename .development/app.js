@@ -134,12 +134,12 @@ app.post('/logout', (req, res) => {
         if (err) {
             return res.redirect('/dashboard'); // Redirect back if there's an error
         }
-        db.run(`DELETE FROM accounts WHERE id = ?`, [userId], err => {
+        db.run(`UPDATE accounts SET refresh_tokens = NULL WHERE id = ?`, [userId], err => {
             if (err) {
-                return res.status(500).json({ error: 'Failed to delete refresh token' });
+              return res.status(500).json({ error: 'Failed to delete refresh token' });
             }
             res.redirect('/login'); // Redirect to login page after logout
-        });
+          });
     });
 });
 
@@ -150,7 +150,7 @@ async function generateAccessToken(user) {
             accountId: user.id,
             username: user.username
         },
-        jwtSecret, { expiresIn: '15s' }
+        jwtSecret, { expiresIn: '30s' }
     );//1h
 }
 
@@ -160,16 +160,16 @@ async function generateTokens(user) {
         {
             accountId: user.id
         },
-        jwtSecret, { expiresIn: '30s' }
+        jwtSecret, { expiresIn: '2m' }
     );//1h
     console.log(refreshToken)
-    await storeRefreshToken(user.id, refreshToken, 3);
+    await storeRefreshToken(user.id, refreshToken, 2*60);
 
     return accessToken //TODO prevent refresh token reuse
 }
 
 async function storeRefreshToken(userId, refreshToken, expiresIn) {
-    const expiresAt = Date.now() + expiresIn * 60 * 1000;
+    const expiresAt = Date.now() + expiresIn * 1000;
 
     const statement = db.prepare(`
         UPDATE accounts
@@ -383,7 +383,7 @@ db.serialize(() => {//username UNIQUE NOT NULL,
             console.log('Task created with ID:', result.id);
         }
     })
-    createTask("testtesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttesttest", 1, (err, result) => {
+    createTask("realtask", 1, (err, result) => {
         if (err) {
             console.error('Could not create task:', err);
         } else {
@@ -391,6 +391,7 @@ db.serialize(() => {//username UNIQUE NOT NULL,
         }
     })
 });
+
 function createTask(name, account_id, callback) {
     const sql = `INSERT INTO tasks (name, account_id)
                  VALUES (?, ?)`;

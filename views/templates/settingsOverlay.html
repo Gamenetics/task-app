@@ -12,5 +12,48 @@
                 <option value="green">Green</option>
             </select>
         </div>
+        <button id="changePasswordButton">Change Password</button>
+        <button id="addSecurityQuestionButton">Add Security Question</button>
     </div>
 </div>
+
+<div id="changePasswordOverlay" class="overlay" style="display: none;">
+    <div class="overlay-content">
+        <span id="closePasswordOverlay" class="close">&times;</span>
+        <h2>Change Password</h2>
+        <form id="changePasswordForm">
+            <div>
+                <label for="currentPassword">Current Password:</label>
+                <input type="password" id="currentPassword" name="currentPassword" required>
+            </div>
+            <div>
+                <label for="newPassword">New Password:</label>
+                <input type="password" id="newPassword" name="newPassword" required>
+            </div>
+            <div>
+                <label for="confirmNewPassword">Confirm New Password:</label>
+                <input type="password" id="confirmNewPassword" name="confirmNewPassword" required>
+            </div>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+</div>
+
+<div id="addSecurityQuestionOverlay" class="overlay" style="display: none;">
+    <div class="overlay-content">
+        <span id="closeAddSecurityQuestionOverlay" class="close">&times;</span>
+        <h2>Add Security Question</h2>
+        <form id="addSecurityQuestionForm">
+            <div>
+                <label for="securityQuestion">Security Question:</label>
+                <input type="text" id="securityQuestion" name="securityQuestion" required>
+            </div>
+            <div>
+                <label for="securityAnswer">Security Answer:</label>
+                <input type="text" id="securityAnswer" name="securityAnswer" required>
+            </div>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+</div>
+

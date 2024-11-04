@@ -5,15 +5,15 @@ const defaultSettings = { theme: 'default', volume: 75, fontSize: 16 };
 document.addEventListener('DOMContentLoaded', async () => {
     const settings = await getSettings();
     if (settings) {
-      console.log("settings found:", settings)
-      applySettings(settings);
+        console.log("settings found:", settings)
+        applySettings(settings);
     } else {
-      console.log("setting default ong")
-      // Load default settings if none are found
-      applySettings(defaultSettings);
+        console.log("setting default ong")
+        // Load default settings if none are found
+        applySettings(defaultSettings);
     }
     loadSettings()
-  
+
 });
 
 /**document.addEventListener('DOMContentLoaded', async () => {
@@ -52,20 +52,21 @@ fetch('/api/topNavOverlay')
             fetch('/logout', {
                 method: 'POST'
             })
-            .then(response => {
-                if (response.ok) {
-                    // Delete token from IndexedDB
-                    deleteToken().then(() => {
-                        // Redirect to login page after deleting the token
-                        window.location.href = '/login';
-                    });
-                } else {
-                    console.error('Logout request failed:', response.status);
-                }
-            })
-            .catch(error => {
-                console.error("Error during logout: ", error);
-            });
+                .then(response => {
+                    console.log("logging out")
+                    if (response.ok) {
+                        // Delete token from IndexedDB
+                        deleteToken().then(() => {
+                            // Redirect to login page after deleting the token
+                            window.location.href = '/login';
+                        });
+                    } else {
+                        console.error('Logout request failed:', response.status);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error during logout: ", error);
+                });
         });
     });
 
@@ -125,7 +126,6 @@ async function loadSettings() {
         const themeSelect = document.getElementById('themeSelect');
 
         const userSettings = await getSettings();
-        console.log("Why wont u wrok", userSettings)
         closeButton.addEventListener('click', () => {
             settingsOverlay.style.display = 'none';
         });
@@ -138,6 +138,81 @@ async function loadSettings() {
             applySettings(userSettings)
             updateSettings(userSettings)
         });
+
+        // Code to handle the Change Password button and overlay
+        document.getElementById('changePasswordButton').addEventListener('click', () => {
+            document.getElementById('changePasswordOverlay').style.display = 'block';
+        });
+
+        document.getElementById('closePasswordOverlay').addEventListener('click', () => {
+            document.getElementById('changePasswordOverlay').style.display = 'none';
+        });
+
+        document.getElementById('changePasswordForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const currentPassword = form.currentPassword.value;
+            const newPassword = form.newPassword.value;
+            const confirmPassword = form.confirmNewPassword.value;
+            console.log(currentPassword,newPassword,confirmPassword)
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            try {
+                const response = await fetch('/api/changePassword', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                if (response.ok) {
+                    alert('Password changed');
+                    form.reset();
+                    document.getElementById('changePasswordOverlay').style.display = 'none';
+                } else {
+                    alert('Error changing password');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+        // Code to handle the Add Security Question button and overlay
+        document.getElementById('addSecurityQuestionButton').addEventListener('click', () => {
+            document.getElementById('addSecurityQuestionOverlay').style.display = 'block';
+        });
+
+        document.getElementById('closeAddSecurityQuestionOverlay').addEventListener('click', () => {
+            document.getElementById('addSecurityQuestionOverlay').style.display = 'none';
+        });
+
+        document.getElementById('addSecurityQuestionForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const question = form.securityQuestion.value;
+            const answer = form.securityAnswer.value;
+            console.log(question, answer);
+            try {
+                const response = await fetch('/api/addSecurityQuestion', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question, answer })
+                });
+                if (response.ok) {
+                    alert('Security question added');
+                    form.reset();
+                    document.getElementById('addSecurityQuestionOverlay').style.display = 'none';
+                } else {
+                    alert('Error adding security question');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+
         // Close overlay when clicking outside of content
         settingsOverlay.addEventListener('click', (event) => {
             if (event.target === settingsOverlay) {
@@ -163,3 +238,4 @@ themeSelect.addEventListener('change', () => {
 });
 const themeSelect = document.getElementById('themeSelect');
 */
+

@@ -17,6 +17,6 @@ A brief description of your project, its purpose, and its key features.
    cd yourproject
 
 How to run:
-node development/app.js
+npm start
 
 License info
