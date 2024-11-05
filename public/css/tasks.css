@@ -1,91 +1,76 @@
 div#opencreate_task button {
-    color:red;
-    background-color: grey;
-    border: 2px solid blue;
+    color: white;
+    background-color: #007bff;
+    border: 2px solid #007bff;
     border-radius: 50px;
     flex: 1 1 auto;
     max-width: 45%;
+    margin: 10px auto;
 }
 
 #taskList {
-    width: 100%;
-    overflow-x: visible;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px;
+    gap: 10px; /* Reduced space between widgets */
     overflow-y: auto;
-    list-style-type: none;
-    text-align: center;
-    /* Remove bullet points */
-    padding: 0;
-    /* Remove padding */
-    display: block;
-    /* Use flexbox for layout */
-    gap: 10px;
-    /* Space between items */
 }
 
 .widget-item {
-    width: 70%;
+    width: 300px;
     margin: 10px auto;
     white-space: normal;
     overflow-wrap: break-word;
     word-break: break-all;
     color: black;
-    background: #f0f0f0;
-    /* Background color */
+    background: white;
     border: 1px solid #ccc;
-    /* Border */
     border-radius: 8px;
-    /* Rounded corners */
     padding: 10px;
-    padding-top:22px;
-    display: flex;  
-    /* Padding */
+    padding-top: 22px;
+    display: flex;
+    flex-direction: column;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    /* Shadow for depth */
     transition: transform 0.2s;
-    /* Smooth scaling on hover */
-    position: relative; /* Allow positioning of child elements */
-    border: 1px solid #ccc;
-}
+    position: relative;
+    min-height: 100px; /* minimum height */
+    height: fit-content; /* allow height to expand to fit content */
+    max-height: 500px; /* maximum height */
+    overflow-y: auto;
+  }
 
 .widget-item:hover {
     transform: scale(1.05);
-    /* Scale effect on hover */
 }
 
 .widget-text {
     font-size: 16px;
-    /* Font size */
     color: #333;
-    /* Text color */
+    order: -1; /* Ensure title is above other elements */
 }
 
 .widget-delete {
     font-size:25px;
-    display: block;
-    color:red;
-    margin: right;
-}
-
-.widget-delete {
-    position: absolute; /* Position it absolutely within the list item */
-    top: 5px; /* Distance from the top */
-    right: 5px; /* Distance from the right */
-    background: transparent; /* Transparent background */
-    border: none; /* Remove default button border */
-    color: red; /* Color of the X */
-    font-size: 16px; /* Size of the X */
-    cursor: pointer; /* Change cursor to pointer */
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: transparent;
+    border: none;
+    color: red;
+    font-size: 16px;
+    cursor: pointer;
 }
 
 .widget-delete:hover {
-    color: darkred; /* Change color on hover for better UX */
+    color: darkred;
 }
 
 .editable-textarea {
     flex:1;
     height:max-content;
     width:20px;
-    background-color: grey;
+    background-color: white;
     border: none;
     outline: none;
 }
@@ -94,3 +79,4 @@ div#opencreate_task button {
     display:block;
     margin-top: 10px;
 }
+

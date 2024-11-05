@@ -1,13 +1,6 @@
-import { applySettings, loadSettings } from './load';
+import { loadSettings, applySettings } from './load.js';
 import { saveSettings, getSettings, updateSettings } from './edit';
 
-export default {
-    saveSettings,
-    getSettings,
-    updateSettings,
-    applySettings,
-    loadSettings
-  };
 window.onload = async () => {
     console.log("onload doing!")
     const settings = await getSettings();
@@ -20,21 +13,7 @@ window.onload = async () => {
         applySettings(defaultSettings);
     }
     loadSettings()
-  };
-/**document.addEventListener('DOMContentLoaded', async () => {
-    const settings = await getSettings();
-    //console.log("onload, settings found:", settings)
-    if (settings) {
-        applySettings(settings);
-    } else {
-        console.log("setting default ong")
-        // Load default settings if none are found
-        applySettings(defaultSettings);
-    }
-    loadSettings()
-}); */
-
-fetch('/api/topNavOverlay')
+    fetch('/api/topNavOverlay')
     .then(response => response.text())
     .then(data => {
         document.getElementById('topNavContainer').innerHTML = data;
@@ -73,5 +52,20 @@ fetch('/api/topNavOverlay')
             });
         });
     });
+  };
+/**document.addEventListener('DOMContentLoaded', async () => {
+    const settings = await getSettings();
+    //console.log("onload, settings found:", settings)
+    if (settings) {
+        applySettings(settings);
+    } else {
+        console.log("setting default ong")
+        // Load default settings if none are found
+        applySettings(defaultSettings);
+    }
+    loadSettings()
+}); */
+
+
 
     

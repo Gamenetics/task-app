@@ -1,0 +1,122 @@
+/*************  ✨ Codeium Command 🌟  *************/
+div#opencreate_task button {
+    color: white;
+    background-color: #007bff;
+    border: 2px solid #007bff;
+    color:red;
+    background-color: grey;
+    border: 2px solid blue;
+    border-radius: 50px;
+    flex: 1 1 auto;
+    max-width: 45%;
+    margin: 10px auto;
+}
+
+#taskList {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px;
+    gap: 20px;
+    width: 100%;
+    overflow-x: visible;
+    overflow-y: auto;
+    list-style-type: none;
+    text-align: center;
+    /* Remove bullet points */
+    padding: 0;
+    /* Remove padding */
+    display: block;
+    /* Use flexbox for layout */
+    gap: 10px;
+    /* Space between items */
+}
+
+.widget-item {
+    width: 300px;
+    width: 70%;
+    margin: 10px auto;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-all;
+    color: black;
+    background: white;
+    background: #f0f0f0;
+    /* Background color */
+    border: 1px solid #ccc;
+    /* Border */
+    border-radius: 8px;
+    /* Rounded corners */
+    padding: 10px;
+    padding-top:22px;
+    display: flex;
+    display: flex;  
+    /* Padding */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    /* Shadow for depth */
+    transition: transform 0.2s;
+    position: relative;
+    /* Smooth scaling on hover */
+    position: relative; /* Allow positioning of child elements */
+    border: 1px solid #ccc;
+}
+
+.widget-item:hover {
+    transform: scale(1.05);
+    /* Scale effect on hover */
+}
+
+.widget-text {
+    font-size: 16px;
+    /* Font size */
+    color: #333;
+    /* Text color */
+}
+
+.widget-delete {
+    font-size:25px;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: transparent;
+    border: none;
+    color: red;
+    font-size: 16px;
+    cursor: pointer;
+    display: block;
+    color:red;
+    margin: right;
+}
+
+.widget-delete {
+    position: absolute; /* Position it absolutely within the list item */
+    top: 5px; /* Distance from the top */
+    right: 5px; /* Distance from the right */
+    background: transparent; /* Transparent background */
+    border: none; /* Remove default button border */
+    color: red; /* Color of the X */
+    font-size: 16px; /* Size of the X */
+    cursor: pointer; /* Change cursor to pointer */
+}
+
+.widget-delete:hover {
+    color: darkred;
+    color: darkred; /* Change color on hover for better UX */
+}
+
+.editable-textarea {
+    flex:1;
+    height:max-content;
+    width:20px;
+    background-color: white;
+    background-color: grey;
+    border: none;
+    outline: none;
+}
+
+.task-attribute {
+    display:block;
+    margin-top: 10px;
+}
+
+/******  ab96f0ae-7137-4f2c-827a-9bce02e2f93b  *******/

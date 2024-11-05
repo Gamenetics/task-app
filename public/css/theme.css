@@ -5,25 +5,31 @@
     --text-color: white;
     --logo-text-color: white;
     --btn-bg-color: #272626;
-    transition: --primary-color 0.5s, --secondary-color 0.5s, --background-color 0.5s;
+    transition: 
+    --primary-color 1s, 
+    --secondary-color 1s, 
+    --background-color 1s, 
+    --text-color 1s, 
+    --logo-text-color 1, 
+    --btn-bg-color 1s;
 }
 
 /* Dark Theme */
 [data-theme="dark"] {
-    --primary-color: grey;
+    --primary-color: black;
     --secondary-color: rgb(37, 33, 33);
-    --background-color: #748D92;
-    --text-color: white;
-    --btn-bg-color: black;
+    --background-color: rgb(46, 52, 54);
+    --text-color: rgb(184, 187, 189);
+    --btn-bg-color: rgb(37, 33, 33);
 }
 
 /* Light Theme */
 [data-theme="light"] {
-    --primary-color: white;
-    --secondary-color: grey;
-    --background-color: #3498db;
-    --text-color: black;
-    --btn-bg-color: grey;
+    --primary-color: #ffffff;
+    --secondary-color: #d3d3d3;
+    --background-color: #f0f0f0;
+    --text-color: #000000;
+    --btn-bg-color: #e0e0e0;
 }
 
 [data-theme="green"] {
@@ -35,9 +41,9 @@
 }
 
 [data-theme="highContrast"] {
-    --primary-color: rgb(39, 37, 37);
-    --secondary-color: black;
-    --background-color: rgb(146, 137, 137);
-    --text-color: rgb(146, 137, 137);/* separate outside and inside colour with alternating*/
-    --btn-bg-color: grey;
+    --primary-color: black;
+    --secondary-color: white;
+    --background-color: white;
+    --text-color: black;
+    --btn-bg-color: black;/* separate outside and inside colour with alternating*/
 }

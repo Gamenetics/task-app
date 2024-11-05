@@ -99,33 +99,26 @@ input[type="checkbox"] {
   margin-right: 8px; /* Space between checkbox and label text */
 }
 
-
-
-
-
-
-
-
-
 input:not([type="checkbox"]) {
-    width: 350px;   /* Adjust width of input */
-    height: 40px;   /* Adjust height */
-    padding: 20px;  /* Add padding inside */
-    font-size: 25px; /* Adjust text size */
-    border: 2px solid black; /* Optional border styling */
-    border-radius: 10px;
-    margin-bottom: 10px;
-    box-sizing: border-box; /* Ensures padding is included in width */
-  }
+  width: 350px; /* Adjust width of input */
+  height: 40px; /* Adjust height */
+  padding: 20px; /* Add padding inside */
+  font-size: 25px; /* Adjust text size */
+  border: 2px solid black; /* Optional border styling */
+  border-radius: 10px;
+  margin-bottom: 10px;
+  box-sizing: border-box; /* Ensures padding is included in width */
+}
 
 h1 {
   color: white;
 }
+
 h2 {
-    height: auto;
-    color: white;
-    font-size: 40px;
-    text-align: center;
+  height: auto;
+  color: white;
+  font-size: 40px;
+  text-align: center;
 }
 
 h3 {
@@ -138,19 +131,19 @@ h3 {
 
 a#hyperlink {
   text-decoration: underline;
-  
 }
+
 a#hyperlink:hover {
   text-decoration-color: #46afff;
   color: #46afff;
   cursor: pointer;
 }
+
 a:visited {
   color: cyan;
 }
 
 h4#invalid {
-  /* position: absolute; */ 
   color: #cf1d1d;
   font-size: 13px;
   text-align: left;
@@ -161,7 +154,7 @@ h4#invalid {
 button {
   width: 350px; /* Match the width of the input fields */
   height: 40px; /* Match the height of the input fields */
-  background-color: #212A31 ; /* Background color for the button */
+  background-color: #212A31; /* Background color for the button */
   color: white; /* Text color */
   font-size: 18px; /* Font size */
   border: none; /* Remove default border */
@@ -175,23 +168,20 @@ button:hover {
 }
 
 body {
-    background-color: #748D92;
-    font-family: 'Libre Franklin', sans-serif;
-  }
+  background-color: #748D92;
+  font-family: 'Libre Franklin', sans-serif;
+}
 
 .main {
   display: flex;
   justify-content: center;
-  align-items:center;
+  align-items: center;
   height: max-content;
-  width: max;
-  text-align:center;
-  }
+  text-align: center;
+}
 
 .form {
-  /* position: relative; */
-  
-  border: 8px solid #212A31  ;
+  border: 8px solid #212A31;
   background-color: #2E3944;
   border-radius: 50px;
   margin-top: 100px;
@@ -199,20 +189,17 @@ body {
 }
 
 form {
-    margin:auto;/* nice thing of auto margin if display:flex; it center both horizontal and vertical :) */
-  }
+  margin: auto; /* Center form both horizontally and vertically */
+}
 
 /* =====================
    Global Styles
-   =====================
+   ===================== */
 
-     :root {
-    --primary-color: #007bff; 
+:root {
+  --primary-color: #007bff;
 }
-
 
 .btn {
-    background-color: #007bff; 
-    background-color: var(--primary-color);
+  background-color: var(--primary-color);
 }
-   */

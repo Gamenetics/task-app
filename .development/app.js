@@ -431,12 +431,20 @@ db.serialize(() => {
         )
     `);
     createUser(db, "admin", "password")
-        .then(() => createTask(db, "test", 1))
-        .then(result => console.log('Task created with ID:', result.id))
-        .catch(err => console.error('Could not create task:', err));
-    createTask(db, "realtask", 1)
-        .then(result => console.log('Task created with ID:', result.id))
-        .catch(err => console.error('Could not create task:', err));
+    createTask("test", 1, (err, result) => {
+        if (err) {
+            console.error('Could not create task:', err);
+        } else {
+            console.log('Task created with ID:', result.id);
+        }
+    })
+    createTask("realtask", 1, (err, result) => {
+        if (err) {
+            console.error('Could not create task:', err);
+        } else {
+            console.log('Task created with ID:', result.id);
+        }
+    });
 });
 /**db.serialize(() => {//username UNIQUE NOT NULL,
     db.run(`CREATE TABLE IF NOT EXISTS accounts (

@@ -43,6 +43,6 @@ async function loadSettings() {
 }
 
 export {
-    applySettings,
     loadSettings,
-};
+    applySettings
+  };

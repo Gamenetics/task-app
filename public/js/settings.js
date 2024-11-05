@@ -116,7 +116,6 @@ async function updateSettings(newSettings) {
 
 function applySettings(settings) {
     const newTheme = settings.theme;
-    console.log("set new theme", settings, settings.theme)
     if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', newTheme);
     // Set volume and font size as needed
@@ -249,22 +248,7 @@ async function loadSettings() {
     }
     catch { }
 }
-// theme.js
-/** function loadUserTheme() {
-    const userTheme = localStorage.getItem('userTheme') || 'default';
-    document.documentElement.setAttribute('data-theme', userTheme);
-    document.getElementById('themeSelect').value = userTheme; // Set current theme in the dropdown
-}
 
-window.onload = loadUserTheme;
-// Change theme based on selection
-themeSelect.addEventListener('change', () => {
-    const newTheme = themeSelect.value;
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('userTheme', newTheme);
-});
-const themeSelect = document.getElementById('themeSelect');
-*/
 function checkform(bypass=false) {
     const formData = new FormData(document.getElementById('changePasswordForm'));
     const invalidmessage = document.getElementById('invalid')
@@ -286,6 +270,7 @@ function checkform(bypass=false) {
     }
     if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
     if (errors.length == 0 && confirmNewPassword !== newPassword) errors.push("Passwords do not match")
+    else if (errors.length == 0 && currentPassword === newPassword) errors.push("Can't use the same password!")
     if (errors.length) {
         invalidmessage.innerHTML = errors.join("<br>");
         animate_error()
@@ -293,6 +278,7 @@ function checkform(bypass=false) {
     }
     else {
         if (!bypass) invalidmessage.classList.remove('visible')
+        console.log("removed",!bypass)
         return true;//Valid submission
     }
 }
