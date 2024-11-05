@@ -1,4 +1,4 @@
-<div id="settingsOverlay" class="overlay">
+<div id="settingsOverlay" class="overlay mainoverlay">
     <div class="overlay-content">
         <span id="closeButton" class="close">&times;</span>
         <h2>Settings</h2>
@@ -13,7 +13,7 @@
             </select>
         </div>
         <button id="changePasswordButton">Change Password</button>
-        <button id="addSecurityQuestionButton">Add Security Question</button>
+        <button id="securityQuestionButton">Add Security Question</button>
     </div>
 </div>
 
@@ -40,17 +40,22 @@
     </div>
 </div>
 
-<div id="addSecurityQuestionOverlay" class="overlay" style="display: none;">
+<div id="securityQuestionEditor" class="overlay" style="display: none;">
     <div class="overlay-content">
-        <span id="closeAddSecurityQuestionOverlay" class="close">&times;</span>
+        <span id="closeSecurityQuestionEditor" class="close">&times;</span>
         <h2>Set Security Question</h2>
         <form id="setSecurityQuestion">
             <div>
                 <label for="securityQuestion">Security Question</label>
-                <input type="text" id="securityQuestion" name="securityQuestion" required>
+                <select id="securityQuestion" name="securityQuestion" required>
+                    <option value="">Please select a security question</option>
+                    <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                    <option value="What is your favorite pet's name?">What is your favorite pet's name?</option>
+                    <option value="What is your favorite food?">What is your favorite food?</option>
+                    <option value="What is your favorite hobby?">What is your favorite hobby?</option>
+                </select>
             </div>
             <div>
-                <label for="securityAnswer">Security Answer</label>
                 <input type="text" id="securityAnswer" name="securityAnswer" required>
             </div>
             <h4 id="invalid"></h4>

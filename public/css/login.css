@@ -192,14 +192,55 @@ form {
   margin: auto; /* Center form both horizontally and vertically */
 }
 
-/* =====================
-   Global Styles
-   ===================== */
-
-:root {
-  --primary-color: #007bff;
-}
-
 .btn {
   background-color: var(--primary-color);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+#forgotPasswordOverlay {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  display: none;
+  display: flex;
+  justify-content: center;
+}
+
+#forgotPasswordOverlay .overlay-content {
+  background-color: #2E3944;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%;
+  margin: auto;
+}
+
+#forgotPasswordOverlay .close {
+  color: white;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+#forgotPasswordOverlay .close:hover,
+#forgotPasswordOverlay .close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+

@@ -41,19 +41,3 @@ export {
     updateSettings,
     defaultSettings
   };
-// theme.js
-/** function loadUserTheme() {
-    const userTheme = localStorage.getItem('userTheme') || 'default';
-    document.documentElement.setAttribute('data-theme', userTheme);
-    document.getElementById('themeSelect').value = userTheme; // Set current theme in the dropdown
-}
-
-window.onload = loadUserTheme;
-// Change theme based on selection
-themeSelect.addEventListener('change', () => {
-    const newTheme = themeSelect.value;
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('userTheme', newTheme);
-});
-const themeSelect = document.getElementById('themeSelect');
-*/

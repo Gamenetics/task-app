@@ -10,14 +10,13 @@ div#opencreate_task button {
 
 #taskList {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-direction: column; /* Change this line */
     padding: 10px;
     gap: 10px; /* Reduced space between widgets */
     overflow-y: auto;
-}
-
-.widget-item {
+  }
+  
+  .widget-item {
     width: 300px;
     margin: 10px auto;
     white-space: normal;
@@ -38,6 +37,7 @@ div#opencreate_task button {
     height: fit-content; /* allow height to expand to fit content */
     max-height: 500px; /* maximum height */
     overflow-y: auto;
+    flex-shrink: 0; /* Add this line */
   }
 
 .widget-item:hover {

@@ -1,10 +1,27 @@
+import { getSettings, updateSettings } from './settings.js';
+import { animate_error } from '../utils.js';
+
+let invalidmessage = null//Using a global variable makes it significantly easier as checkform is used in debouncedCheckForm
 function applySettings(settings) {
     const newTheme = settings.theme;
-    console.log("set new theme", settings, settings.theme)
     if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', newTheme);
     // Set volume and font size as needed
 }
+
+function debounce(func, delay) {
+    let timeout;
+    return function (...args) {
+        if (timeout) {
+            clearTimeout(timeout);
+        }
+        timeout = setTimeout(() => {
+            func.apply(null, args);
+        }, delay);
+    };
+}
+
+const debouncedCheckForm = debounce(checkform, 300);
 
 async function loadSettings() {
     try {
@@ -17,9 +34,18 @@ async function loadSettings() {
         const settingsOverlay = document.getElementById('settingsOverlay');
         const closeButton = document.getElementById('closeButton');
         const themeSelect = document.getElementById('themeSelect');
+        invalidmessage = document.getElementById('invalid')
 
         const userSettings = await getSettings();
-        console.log("Why wont u wrok", userSettings)
+
+        // Set the current theme as the selected option
+        for (const option of themeSelect.options) {
+            if (option.value === userSettings.theme) {
+                option.selected = true;
+                break;
+            }
+        }
+        
         closeButton.addEventListener('click', () => {
             settingsOverlay.style.display = 'none';
         });
@@ -32,6 +58,88 @@ async function loadSettings() {
             applySettings(userSettings)
             updateSettings(userSettings)
         });
+
+        // Code to handle the Change Password button and overlay
+        document.getElementById('changePasswordButton').addEventListener('click', () => {
+            document.getElementById('changePasswordOverlay').style.display = 'block';
+        });
+
+        document.getElementById('closePasswordOverlay').addEventListener('click', () => {
+            document.getElementById('changePasswordOverlay').style.display = 'none';
+        });
+        const changePasswordForm = document.getElementById('changePasswordForm');
+        changePasswordForm.addEventListener('input', function (event) {
+            //if (event.target.id === "currentPassword") return;
+            debouncedCheckForm()
+        }
+        );
+        changePasswordForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (!checkform(true)) {
+                return;//Client-side validation
+            }
+            const form = new FormData(event.target);
+            const data = Object.fromEntries(form.entries());
+            fetch('/api/changePassword', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            }).then(response => {
+                console.log("logging out")
+                if (response.ok) {
+                    // Delete token from IndexedDB
+                    deleteToken().then(() => {
+                        // Redirect to login page after deleting the token
+                        window.location.href = '/login';
+                    });
+                } else {
+                    response.json().then(response => {
+                        animate_error(invalidmessage,response.feedback)
+                    });
+
+                }
+            })
+                .catch(error => {
+                    console.error("Error during logout: ", error);
+                });
+        });
+        // Code to handle the Add Security Question button and overlay
+        document.getElementById('securityQuestionButton').addEventListener('click', () => {
+            document.getElementById('securityQuestionEditor').style.display = 'block';
+        });
+
+        document.getElementById('closeSecurityQuestionEditor').addEventListener('click', () => {
+            document.getElementById('securityQuestionEditor').style.display = 'none';
+        });
+
+        document.getElementById('securityQuestionEditor').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const question = form.securityQuestion.value;
+            const answer = form.securityAnswer.value;
+            console.log(question, answer);
+            try {
+                const response = await fetch('/api/closeSecurityQuestionEditor', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question, answer })
+                });
+                if (response.ok) {
+                    alert('Security question added');
+                    form.reset();
+                    document.getElementById('securityQuestionEditor').style.display = 'none';
+                } else {
+                    alert('Error adding security question');
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        });
+
         // Close overlay when clicking outside of content
         settingsOverlay.addEventListener('click', (event) => {
             if (event.target === settingsOverlay) {
@@ -39,10 +147,44 @@ async function loadSettings() {
             }
         });
     }
-    catch { }
+    catch (error) {
+        console.error("Error loading settings:", error);
+    }
+}
+
+function checkform(bypass = false) {
+    const formData = new FormData(document.getElementById('changePasswordForm'));
+    const untrimmed_newPassword = formData.get('newPassword');
+    const newPassword = untrimmed_newPassword.trim();
+    const confirmNewPassword = formData.get('confirmNewPassword').trim();
+    const currentPassword = formData.get('currentPassword').trim();
+
+    let errors = [];
+    if (currentPassword.length < 8 || currentPassword.length > 32) errors.push("Invalid Password");
+    if (newPassword.length < 8 || newPassword.length > 32) errors.push("Password must be 8-32 characters");
+    //if-else because we don't want to show both errors at the same time
+    else {
+        if (!/[A-Z]/.test(newPassword)) errors.push("Atleast 1 Uppercase letter");
+        if (!/[a-z]/.test(newPassword)) errors.push("Atleast 1 Lowercase letter");
+        if (!/[0-9]/.test(newPassword)) errors.push("Atleast 1 Number");
+        if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(newPassword)) errors.push("Atleast 1 Special character");
+    }
+    if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
+    if (errors.length == 0 && confirmNewPassword !== newPassword) errors.push("Passwords do not match")
+    else if (errors.length == 0 && currentPassword === newPassword) errors.push("Can't use the same password!")
+    if (errors.length) {
+        invalidmessage.innerHTML = errors.join("<br>");
+        animate_error(invalidmessage)
+        return false;//Invalid
+    }
+    else {
+        if (!bypass) invalidmessage.classList.remove('visible')
+        console.log("removed", !bypass)
+        return true;//Valid submission
+    }
 }
 
 export {
     loadSettings,
     applySettings
-  };
+};
