@@ -1,7 +1,0 @@
-
-// Check authentication status
-
-
-
-
-checkAuth()

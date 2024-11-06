@@ -13,6 +13,7 @@ div#opencreate_task button {
     flex-direction: column; /* Change this line */
     padding: 10px;
     gap: 10px; /* Reduced space between widgets */
+    overflow-x: hidden;
     overflow-y: auto;
   }
   

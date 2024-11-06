@@ -15,6 +15,20 @@
 <body>
     <div class="login_nav" style="width:100%;display:inline;"><h1>TaskSync</h1></div>
     
+    <div id="forgotPasswordOverlay" class="overlay" style="display: none;">
+        <div class="overlay-content">
+            <span id="closeForgotPasswordOverlay" class="close">&times;</span>
+            <h2>Reset Password</h2>
+            <form id="resetPasswordForm">
+                <div>
+                    <label for="resetEmail">Enter your credid card details:</label>
+                    <input type="email" id="resetEmail" name="resetEmail" required>
+                </div>
+                <button type="submit">Submit</button>
+            </form>
+        </div>
+    </div>
+
     <div id="toast" class="toast" style="display: none;">Account created successfully!</div>
     <div id="toast2" class="toast" style="display: none;background-color: red;">Session Expired!</div>
     <div class="main">
@@ -35,21 +49,9 @@
         </div>
     </div>
 
-    <div id="forgotPasswordOverlay" class="overlay" style="display: none;">
-        <div class="overlay-content">
-            <span id="closeForgotPasswordOverlay" class="close">&times;</span>
-            <h2>Reset Password</h2>
-            <form id="resetPasswordForm">
-                <div>
-                    <label for="resetEmail">Enter your credid card details:</label>
-                    <input type="email" id="resetEmail" name="resetEmail" required>
-                </div>
-                <button type="submit">Submit</button>
-            </form>
-        </div>
-    </div>
+   
 
-    <script type="module" src="/js/account/main.js"></script>
+    <script type="module" src="/js/account/index.js"></script>
     <script type="module" src="/js/auth/index.js"></script>
     <script type="module" src="/js/account/login.js"></script>
     <script>

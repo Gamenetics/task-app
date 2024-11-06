@@ -92,13 +92,13 @@ router.post('/logout', (req, res) => {
 });
 
 router.get('/login', (req, res) => {
-    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../../views/login.html'));
+    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../../views/auth/login.html'));
     db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
         if (err) return console.error('Error fetching tables:', err.message);
     });
 });
 router.get('/signup', (req, res) => {
-    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../../views/signup.html'));
+    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../../views/auth/signup.html'));
 });
 
 module.exports = router;

@@ -45,13 +45,6 @@ const authenticateToken = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     let accessToken = authHeader && authHeader.split(' ')[1]; // Get access token from "Bearer TOKEN"
     // Retrieve the refresh token from the SQLite database
-    db.all('SELECT * FROM accounts', (err, rows) => {
-        if (err) {
-            console.error(err);
-        } else {
-            console.log(rows);
-        }
-    });
     const refreshToken = await new Promise((resolve, reject) => {
         console.log(req.session.userId)
         if (!req.session.userId) {
@@ -95,7 +88,7 @@ const authenticateToken = async (req, res, next) => {
                 }
                 else {
                     console.log("tokens is valid")
-                    next();
+                    return next();
                 }
                 // Access token is valid
 
@@ -120,13 +113,13 @@ app.get('/api/authenticateToken', authenticateToken, (req, res) => {
 });
 
 app.get('/login', (req, res) => {
-    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/login.html'));
+    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/auth/login.html'));
     //db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
     //if (err) return console.error('Error fetching tables:', err.message);
     //});
 });
 app.get('/signup', (req, res) => {
-    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/signup.html'));
+    req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/auth/signup.html'));
 });
 app.get('*', (req, res) => {
     return res.redirect(req.session.isAuthenticated ? '/dashboard' : '/login')
@@ -199,7 +192,8 @@ app.post('/login', limiter, async (req, res) => {
     //Username and password must be > 3 and > 8 characters. This is checked on client-side but should be checked again to maintain security
     if (!(name.length >= 3 && name.length <= 15,
         password.length >= 8 && password.length <= 32)) return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
-    try {
+    if (name === password) return res.status(401).json({ feedback: "Password cannot be the same as your username" });
+        try {
         const rows = await new Promise((resolve, reject) => {//Get all accounts from database
             db.all(`SELECT * FROM accounts`, [], (err, rows) => {
                 if (err) {
@@ -280,7 +274,7 @@ app.post('/signup', limiter, async (req, res) => {
     }
 });
 
-app.post('/get_tasks', isAuthenticated, async (req, res) => {
+app.post('/fetchTasks', isAuthenticated, async (req, res) => {
     const account_id = req.session.userId
     getTasksByAccountId(account_id, (err, tasks) => {
         if (err) {
@@ -301,7 +295,7 @@ function getTasksByAccountId(accountId, callback) {
     });
 }
 
-app.post('/create_expresstask', isAuthenticated, async (req, res) => {
+app.post('/createExpressTask', isAuthenticated, async (req, res) => {
     const account_id = req.session.userId
     createTask("test", account_id, (err, result) => {
         if (err) {
@@ -314,7 +308,7 @@ app.post('/create_expresstask', isAuthenticated, async (req, res) => {
     })
 });
 
-app.delete('/delete_task/:id', isAuthenticated, (req, res) => {
+app.delete('/deleteTask/:id', isAuthenticated, (req, res) => {
     const taskId = req.params.id;
 
     db.run(`DELETE FROM tasks WHERE id = ?`, [taskId], function (err) {
@@ -329,7 +323,7 @@ app.delete('/delete_task/:id', isAuthenticated, (req, res) => {
     });
 });
 
-app.put('/update_task/:id', isAuthenticated, (req, res) => {
+app.put('/updateTask/:id', isAuthenticated, (req, res) => {
     const taskId = req.params.id;
     const { name } = req.body; // Get the new name from the request body
 

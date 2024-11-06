@@ -1,4 +1,4 @@
-import { openDatabase } from '../db/main.js';
+import { openDatabase } from '../db/index.js';
 // Save settings
 const defaultSettings = { theme: 'default', volume: 75, fontSize: 16 };
 

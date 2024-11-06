@@ -1,73 +1,55 @@
 // Save token to IndexedDB
-import { openDatabase } from '../db/main.js';
-async function storeToken(token) {
+import { openDatabase } from '../db/index.js';
+export async function storeToken(token) {
+    try {
+        const db = await openDatabase();
+        const transaction = db.transaction('userData', 'readwrite');
+        const store = transaction.objectStore('userData');
+    
+        await store.put({ id: 'jwt', token });
+    
+        console.log("Token stored successfully");
+      } catch (error) {
+        console.error("Error storing token: ", error);
+      }
+}
+
+/**
+ * Retrieves the user's token
+ */
+export async function getToken() {
+    try {
+        const db = await openDatabase();
+    const transaction = db.transaction('userData');
+    const userDataStore = transaction.objectStore('userData');
+    const request = userDataStore.get('jwt');
+    await new Promise((resolve, reject) => {
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+      request.onerror = () => {
+        reject(request.error);
+      };
+    });
+    return request.result?.token;
+    } catch (error) {
+        console.error("Error retrieving token: ", error);
+        return null;
+    }
+}
+/**
+ * Deletes the user's token 
+ */
+export async function deleteToken() {
     try {
         const db = await openDatabase();
         const transaction = db.transaction('userData', 'readwrite');
         const store = transaction.objectStore('userData');
 
-        // Store the token
-        const request = store.put({ id: 'jwt', token });
+        await store.delete('jwt');
 
-        request.onsuccess = () => {
-            console.log("Token stored successfully");
-        };
-
-        request.onerror = (event) => {
-            console.error("Error storing token: ", event.target.error);
-        };
-
-        // Listen for transaction completion
-        transaction.oncomplete = () => {
-            console.log("Transaction completed successfully(1)");
-        };
-
-        transaction.onerror = (event) => {
-            console.error("Transaction error: ", event.target.error);
-        };
-
-    } catch (error) {
-        console.error("Error saving token: ", error);
-    }
-}
-
-// Retrieve token from IndexedDB
-async function getToken() {
-    const db = await openDatabase();
-    const transaction = db.transaction('userData', 'readonly');
-    const store = transaction.objectStore('userData');
-    const request = store.get('jwt');
-
-    return new Promise((resolve, reject) => {
-        request.onsuccess = (event) => resolve(event.target.result ? event.target.result.token : null);
-        request.onerror = (event) => reject(event.target.error);
-    });
-}
-
-async function deleteToken() {
-    try {
-        const db = await openDatabase(); // Make sure you have an openDatabase function
-        const transaction = db.transaction("userData", 'readwrite');
-        const store = transaction.objectStore("userData");
-        
-        const deleteRequest = store.delete('jwt'); // Assuming 'jwt' is the key
-
-        deleteRequest.onsuccess = () => {
-            console.log("Token deleted successfully");
-        };
-
-        deleteRequest.onerror = (event) => {
-            console.error("Error deleting token: ", event.target.error);
-        };
-
-        await transaction.complete; // Ensure the transaction is complete
+        console.log("Token deleted successfully");
     } catch (error) {
         console.error("Error deleting token: ", error);
     }
-}
-
-export {
-    getToken,
-    storeToken,
-    deleteToken
 }

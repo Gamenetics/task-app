@@ -1,31 +1,33 @@
 const signUpForm = document.getElementById("signup");
 signUpForm.addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
-    if (!checkform(true)) {
-        return;//Client-side validation
-    }
-    const form = new FormData(event.target);
-    const data = Object.fromEntries(form.entries());
+    if (!checkform(true)) return; // Client-side validation
+
+    const formData = new FormData(event.target);
+    const data = Object.fromEntries(formData.entries());
+
     try {
         const response = await fetch('/signup', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
         });
 
         const result = await response.json();
-        console.log("testing reject feedback",result,!result)
-        if (result.feedback == "reject") return animate_error();
-        if (response.ok) window.location.href = result.redirect;
-        else {
-            animate_error(result.feedback)
+
+        if (response.ok) {
+            window.location.href = result.redirect;
+        } else if (result.feedback === "reject") {
+            animate_error();
+        } else {
+            animate_error(result.feedback);
         }
     } catch (error) {
         console.error('Error:', error);
     }
 });
+
+
 
 
 /**
@@ -66,8 +68,10 @@ function checkform(bypass=false) {
         if (!/[0-9]/.test(password)) errors.push("Atleast 1 Number");
         if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(password)) errors.push("Atleast 1 Special character");
     }
-    if (untrimmed_password !== password) errors.push("Leading and trailing are not allowed")
-    if (errors.length == 0 && confirmPassword !== password) errors.push("Passwords do not match")
+    
+    if (untrimmed_password !== password) errors.push("Remove spaces before and after the password")//Leading and trailing whitespaceare not allowed
+    else if (errors.length == 0 && name === password) errors.push("Password cannot be the same as your username")
+    else if (errors.length == 0 && confirmPassword !== password) errors.push("Passwords do not match")
     if (errors.length) {
         invalidmessage.innerHTML = errors.join("<br>");
         animate_error()
