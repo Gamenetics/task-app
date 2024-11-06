@@ -1,3 +1,4 @@
+import { openDatabase } from '../db/main.js';
 // Save settings
 const defaultSettings = { theme: 'default', volume: 75, fontSize: 16 };
 
@@ -8,7 +9,6 @@ async function saveSettings(settings) {
     console.log("Saving setting:", settings)
     store.put({ id: 'userSettings', settings });
 }
-
 // Get settings
 async function getSettings() {
     const db = await openDatabase();

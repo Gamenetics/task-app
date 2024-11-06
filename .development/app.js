@@ -73,6 +73,7 @@ const authenticateToken = async (req, res, next) => {
     });
     if (!refreshToken) {
         req.session.isAuthenticated = false; // Set session state
+        console.log("session invalid ong")
         return res.sendStatus(401);// Unauthorized if no token
     }
     console.log("``````````Checking tokens")
@@ -114,6 +115,7 @@ app.get('/api/topNavOverlay', isAuthenticated, (req, res) => {
 app.get('/api/authenticateToken', authenticateToken, (req, res) => {
     req.session.isAuthenticated = true;
     req.session.userId = req.user.accountId;//save user id
+    console.log("authenticated ong")
     res.sendStatus(204);
 });
 

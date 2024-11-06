@@ -1,14 +1,17 @@
+import { storeToken } from '../auth/tokens.js';
+import { animate_error } from '../utils.js';
+
 document.getElementById("login").addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
-
+const invalidmessage = document.getElementById('invalid');
     const form = new FormData(event.target);
     const data = Object.fromEntries(form.entries());
 
     if (data.name.length === 0 || data.password.length === 0) {
-        return animate_error("All fields are required!");
+        return animate_error(invalidmessage,"All fields are required!");
     }
     if (data.name.length < 3 || data.name.length > 15 || data.password.length < 8 || data.password.length > 32) {
-        return animate_error("Invalid username or password. Please try again.");
+        return animate_error(invalidmessage,"Invalid username or password. Please try again.");
     }
     const loadingIndicator = document.createElement('div');
     loadingIndicator.classList.add('loading-indicator');
@@ -30,18 +33,21 @@ document.getElementById("login").addEventListener("submit", async function (even
             },
             body: JSON.stringify(data),
         });
-        // Hide loading indicator
-        document.body.removeChild(loadingIndicator);
+        if (loadingIndicator && loadingIndicator.parentNode) {
+            loadingIndicator.parentNode.removeChild(loadingIndicator);
+        }
         const result = await response.json();
         console.log(result)
         if (response.ok) {
             await storeToken(result.accessToken); // Await for token storage
             window.location.href = result.redirect; // Redirect to dashboard
         } else {
-            return animate_error(result.feedback || "An error occurred!");
+            return animate_error(invalidmessage,result.feedback || "An error occurred!");
         }
     } catch (error) {
-        document.body.removeChild(loadingIndicator);
+        if (loadingIndicator && loadingIndicator.parentNode) {
+            loadingIndicator.parentNode.removeChild(loadingIndicator);
+        }
         console.error("An error occurred: ", error); // Log the error
         return animate_error("An error occurred!");
     }

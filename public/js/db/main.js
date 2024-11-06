@@ -62,4 +62,8 @@ async function getStoredData() {
             reject('Transaction error: ' + event.target.error);
         };
     });
+};
+
+export {
+    openDatabase
 }

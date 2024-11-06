@@ -129,11 +129,12 @@ h3 {
   text-align: center;
 }
 
-a#hyperlink {
+a.hyperlink {
+  color: cyan;
   text-decoration: underline;
 }
 
-a#hyperlink:hover {
+a.hyperlink:hover {
   text-decoration-color: #46afff;
   color: #46afff;
   cursor: pointer;
@@ -242,5 +243,3 @@ form {
   text-decoration: none;
   cursor: pointer;
 }
-
-

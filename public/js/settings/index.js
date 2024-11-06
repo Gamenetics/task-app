@@ -1,6 +1,6 @@
 import { loadSettings, applySettings } from './load.js';
 import { getSettings, defaultSettings } from './settings.js';
-
+import { deleteToken } from '../auth/tokens.js';
 document.addEventListener('DOMContentLoaded', async () => {
     console.log("onload doing!")
     const settings = await getSettings() || defaultSettings;

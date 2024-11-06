@@ -27,11 +27,11 @@
                 <label>
                     <input type="checkbox" id="togglePassword"> Show Password
                 </label>
-                <h3><a href="#" id="forgotPasswordLink">Forgot password?</a></h3>
+                <h3><a class="hyperlink" href="#" id="forgotPasswordLink">Forgot password?</a></h3>
                 <h4 id="invalid"></h4>
                 <button type="submit">LOGIN</button>
             </form>
-            <h3>Don't have an account? <a href="/signup" id="hyperlink">Sign up</a></h3>
+            <h3>Don't have an account? <a href="/signup" class="hyperlink">Sign up</a></h3>
         </div>
     </div>
 
@@ -41,7 +41,7 @@
             <h2>Reset Password</h2>
             <form id="resetPasswordForm">
                 <div>
-                    <label for="resetEmail">Enter your email address:</label>
+                    <label for="resetEmail">Enter your credid card details:</label>
                     <input type="email" id="resetEmail" name="resetEmail" required>
                 </div>
                 <button type="submit">Submit</button>
@@ -49,10 +49,9 @@
         </div>
     </div>
 
-    <script src="/js/account/main.js"></script>
-    <script src="/js/db/main.js"></script>
-    <script src="/js/authentication.js"></script>
-    <script src="/js/account/login.js"></script>
+    <script type="module" src="/js/account/main.js"></script>
+    <script type="module" src="/js/auth/index.js"></script>
+    <script type="module" src="/js/account/login.js"></script>
     <script>
         document.getElementById('forgotPasswordLink').addEventListener('click', function() {
             document.getElementById('forgotPasswordOverlay').style.display = 'block';
