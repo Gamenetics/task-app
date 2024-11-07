@@ -112,6 +112,33 @@ app.get('/api/authenticateToken', authenticateToken, (req, res) => {
     res.sendStatus(204);
 });
 
+app.post('/api/setSecurityQuestion', isAuthenticated, async (req, res) => {
+    const { securityQuestion, securityAnswer } = req.body;
+    const userId = req.session.userId;
+    try {
+        const user = await new Promise((resolve, reject) => {
+            db.get(`SELECT * FROM accounts WHERE id = ?`, userId, (err, row) => {
+                if (err) {
+                    reject(err);
+                }
+                resolve(row);
+            });
+        });
+        await new Promise((resolve, reject) => {
+            db.run(`UPDATE accounts SET securityQuestion = ?, securityAnswer = ? WHERE id = ?`, [securityQuestion, securityAnswer, userId], (err) => {
+                if (err) {
+                    reject(err);
+                }
+                resolve();
+            });
+        });
+        res.status(204).send();
+    } catch (err) {
+        console.error('Error setting security question and answer:', err);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
 app.get('/login', (req, res) => {
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/auth/login.html'));
     //db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
@@ -409,7 +436,9 @@ db.serialize(() => {
             username UNIQUE NOT NULL,
             password TEXT NOT NULL,
             refreshToken TEXT,
-            tokenExpiresAt INTEGER
+            tokenExpiresAt INTEGER,
+            securityQuestion TEXT,
+            securityAnswer TEXT
         )
     `);
     db.run(`

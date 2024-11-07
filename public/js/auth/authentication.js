@@ -11,7 +11,7 @@ async function checkAuth() {
       });
     
       if (!response.ok) {
-        if (window.location.pathname !== "/login") window.location.href = "/login?invalid=true";
+        if (window.location.pathname !== "/login" && window.location.pathname !== "/signup") window.location.href = "/login?invalid=true";
           return 
       }
       if (response.status === 204) {

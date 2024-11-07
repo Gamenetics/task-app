@@ -34,7 +34,7 @@
     <div class="main">
         <div class="form">
             <h2>Login</h2><br>
-            <form id="login" action="/login" method="POST">
+            <form id="login">
                 <input type="text" id="name" name="name" placeholder="Username"><br>
                 <input type="password" class="passwordinput" id="password" name="password" placeholder="Password">
                 
@@ -61,6 +61,37 @@
 
         document.getElementById('closeForgotPasswordOverlay').addEventListener('click', function() {
             document.getElementById('forgotPasswordOverlay').style.display = 'none';
+        });
+        document.getElementById('forgotPasswordForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const resetEmail = document.getElementById('resetEmail').value;
+            fetch('/api/forgotpassword', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({resetEmail})
+            })
+            .then(function(response) {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Network response was not ok.');
+            })
+            .then(function(data) {
+                if (data.message === 'success') {
+                    document.getElementById('forgotPasswordOverlay').style.display = 'none';
+                    document.getElementById('toast').style.display = 'block';
+                    setTimeout(function() {
+                        document.getElementById('toast').style.display = 'none';
+                    }, 3000);
+                } else {
+                    document.getElementById('invalid').textContent = data.message;
+                }
+            })
+            .catch(function(error) {
+                console.error('There has been a problem with your fetch operation:', error.message);
+            });
         });
     </script>
 </body>

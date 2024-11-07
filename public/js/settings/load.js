@@ -1,5 +1,6 @@
 import { getSettings, updateSettings } from './settings.js';
 import { animate_error } from '../utils.js';
+import { deleteToken } from '../auth/tokens.js';
 
 let invalidmessage = null//Using a global variable makes it significantly easier as checkform is used in debouncedCheckForm
 function applySettings(settings) {
@@ -121,7 +122,7 @@ async function loadSettings() {
             const answer = form.securityAnswer.value;
             console.log(question, answer);
             try {
-                const response = await fetch('/api/closeSecurityQuestionEditor', {
+                const response = await fetch('/api/setSecurityQuestion', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -160,8 +161,8 @@ function checkform(bypass = false) {
     const currentPassword = formData.get('currentPassword').trim();
 
     let errors = [];
-    if (currentPassword.length < 8 || currentPassword.length > 32) errors.push("Invalid Password");
-    if (newPassword.length < 8 || newPassword.length > 32) errors.push("Password must be 8-32 characters");
+    if (bypass && currentPassword.length < 8 || currentPassword.length > 32) errors.push("Invalid password");
+    else if (newPassword.length < 8 || newPassword.length > 32) errors.push("Password must be 8-32 characters");
     //if-else because we don't want to show both errors at the same time
     else {
         if (!/[A-Z]/.test(newPassword)) errors.push("Atleast 1 Uppercase letter");
@@ -172,7 +173,7 @@ function checkform(bypass = false) {
     if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
     if (errors.length == 0 && confirmNewPassword !== newPassword) errors.push("Passwords do not match")
     else if (errors.length == 0 && currentPassword === newPassword) errors.push("Can't use the same password!")
-    if (errors.length) {
+    if (errors.length && newPassword.length > 0) {
         invalidmessage.innerHTML = errors.join("<br>");
         animate_error(invalidmessage)
         return false;//Invalid
