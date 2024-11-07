@@ -428,6 +428,29 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
+
+app.post('/api/searchName', async (req, res) => {
+    const { username } = req.body;
+
+    db.get(`SELECT 1 FROM accounts WHERE username = ?`, [username], (err, row) => {
+        if (err) {
+            console.error('Database error:', err);
+            return res.status(500).json({ error: 'Internal Server Error' });
+        }
+        return res.json({ exists: row });
+    });
+});
+
+function generateRandomPassword() {
+    const length = 16;
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>/?';
+    let password = '';
+    for (let i = 0; i < length; i++) {
+        password += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return password;
+}
+
 // Create a table
 db.serialize(() => {
     db.run(`
@@ -470,60 +493,4 @@ db.serialize(() => {
             console.log('Task created with ID:', result.id);
         }
     });
-});
-/**db.serialize(() => {//username UNIQUE NOT NULL,
-    db.run(`CREATE TABLE IF NOT EXISTS accounts (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		username UNIQUE NOT NULL,
-		password TEXT NOT NULL,
-        refreshToken TEXT,
-        tokenExpiresAt INTEGER
-    )`);
-    db.run(`CREATE TABLE IF NOT EXISTS tasks (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        description TEXT,
-        priority INTEGER DEFAULT 0,
-        due_date TEXT DEFAULT NULL,
-        created_date TEXT DEFAULT CURRENT_TIMESTAMP,
-        status INTEGER DEFAULT 0,
-        recurring INTEGER DEFAULT 0,
-        account_id INTEGER NOT NULL, --Ensures every task is linked to an account id
-        FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
-    )`);
-    createUser(db, "admin", "password")
-    createTask("test", 1, (err, result) => {
-        if (err) {
-            console.error('Could not create task:', err);
-        } else {
-            console.log('Task created with ID:', result.id);
-        }
-    })
-    createTask("realtask", 1, (err, result) => {
-        if (err) {
-            console.error('Could not create task:', err);
-        } else {
-            console.log('Task created with ID:', result.id);
-        }
-    })
-}); */
-function createTask(name, account_id, callback) {
-    const sql = `INSERT INTO tasks (name, account_id)
-                 VALUES (?, ?)`;
-
-    db.run(sql, [name, account_id], function (err) {
-        if (err) {
-            console.error('Error creating task:', err);
-            callback(err, null);
-            return;
-        }
-        callback(null, { id: this.lastID }); // Return the ID of the newly created task
-    });
-}
-// Close the database
-/**db.close((err) => {
-  if (err) {
-    console.error(err.message);
-  }
-  console.log('Closed the database.');
-}) */
+}); 
