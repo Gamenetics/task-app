@@ -112,20 +112,21 @@ app.get('/api/authenticateToken', authenticateToken, (req, res) => {
     res.sendStatus(204);
 });
 
-app.get('/api/getSecurityQuestion', async (req, res) => {
-    const userId = req.session.userId;
+app.post('/api/getSecurityQuestion', async (req, res) => {
+    const { name } = req.body;
     try {
         const data = await new Promise((resolve, reject) => {
-            db.get(`SELECT securityQuestion FROM accounts WHERE id = ?`, userId, (err, row) => {
+            db.get(`SELECT securityQuestion FROM accounts WHERE username = ?`, name, (err, row) => {
                 if (err) {
                     reject(err);
                 } else if (!row || !row.securityQuestion) {
-                    res.status(401).json({ feedback: 'No security question set' });
+                    res.status(401).json({ feedback: 'No security question set, contact support' });
                 } else {
                     resolve(row.securityQuestion);
                 }
             });
         });
+        console.log("getting sq;",data)
         res.json({ question: data });
     } catch (error) {
         console.error('Error getting security question:', error);
@@ -134,22 +135,24 @@ app.get('/api/getSecurityQuestion', async (req, res) => {
 });
 
 app.post('/api/verifySecurityQuestion', async (req, res) => {
-    const { answer } = req.body;
-    const userId = req.session.userId;
+    const { name,userAnswer } = req.body;
     try {
         const data = await new Promise((resolve, reject) => {
-            db.get(`SELECT securityQuestionAnswer FROM accounts WHERE id = ?`, userId, (err, row) => {
+            db.get(`SELECT securityQuestion FROM accounts WHERE username = ?`, [name], (err, row) => {
                 if (err) {
                     reject(err);
                 }
-                resolve(row.securityQuestionAnswer);
+                if (!row || !row.securityQuestion) {
+                    return res.status(401).json({ result: 'No security question set, contact support' });
+                } else {
+                    resolve(row.securityQuestion);
+                }
             });
         });
-
-        if (data === answer) {
-            res.json({ result: 'success' });
+        if (data.split(":")[1] === userAnswer) {
+            return res.json({ result: 'success' });
         } else {
-            res.status(401).json({ result: 'Incorrect answer' });
+            return res.status(401).json({ result: 'Incorrect answer' });
         }
     } catch (error) {
         console.error('Error verifying security question answer:', error);
@@ -161,8 +164,9 @@ app.post('/api/setSecurityQuestion', isAuthenticated, async (req, res) => {
     const { data } = req.body;
     const userId = req.session.userId;
     try {
+        console.log(data)
         await new Promise((resolve, reject) => {
-            db.run(`UPDATE accounts SET securityQuestion = ?, WHERE id = ?`, [data, userId], (err) => {
+            db.run(`UPDATE accounts SET securityQuestion = ? WHERE id = ?`, [data, userId], (err) => {
                 if (err) {
                     reject(err);
                 }
@@ -237,7 +241,6 @@ async function storeRefreshToken(userId, refreshToken, expiresIn) {
     `);
     console.log("Updating refreshToken:", refreshToken, "for userId:", userId);
     return new Promise((resolve, reject) => {
-        console.log("Updating refreshToken:", refreshToken, "for userId:", userId);
         statement.run(refreshToken, expiresAt, userId, (err) => {
             if (err) {
                 reject(err);
@@ -252,7 +255,7 @@ async function storeRefreshToken(userId, refreshToken, expiresIn) {
 
 app.post('/login', limiter, async (req, res) => {
     const { name, password } = req.body;
-    await new Promise(resolve => setTimeout(resolve, 500));//Remove this later
+    
     //Username and password must be > 3 and > 8 characters. This is checked on client-side but should be checked again to maintain security
     if (!(name.length >= 3 && name.length <= 15,
         password.length >= 8 && password.length <= 32)) return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
@@ -272,6 +275,7 @@ app.post('/login', limiter, async (req, res) => {
             return res.status(401).json({ feedback: "Account doesn't exist!" });
         }//Check password separately as Argon2 can be demanding.
         else if (await verifyPassword(user.password, password)) {//password is valid for the account
+            await new Promise(resolve => setTimeout(resolve, 500));//Remove this later
             req.session.isAuthenticated = true;
             req.session.userId = user.id;// TODO remove this and convert to JWT
             const accessToken = await generateTokens(user)
@@ -455,6 +459,43 @@ app.put('/api/changePassword', limiter, isAuthenticated, async (req, res) => {
     }
 });
 
+app.put('/api/ResetPassword', limiter, async (req, res) => {
+    try {
+        const { newPassword, confirmNewPassword,name } = req.body;
+        const user = await new Promise((resolve, reject) => {
+            db.get(`SELECT * FROM accounts WHERE username = ?`, [name], (err, row) => {
+                if (err) {
+                    return reject(err);
+                }
+                resolve(row);
+            });
+        });
+        const samePassword = await verifyPassword(user.password, newPassword);
+        if (samePassword) {
+            return res.status(401).json({ feedback: "Can't use the same password" });
+        }
+
+        if (newPassword !== confirmNewPassword) {
+            return res.status(401).json({ feedback: "New password and confirm new password do not match" });
+        }
+
+        const hashedPassword = await hashPassword(newPassword);
+        await new Promise((resolve, reject) => {
+            db.run(`UPDATE accounts SET password = ? WHERE id = ?`, [hashedPassword, user.id], (err) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve();
+                }
+            });
+        });
+        res.json({placeholder:"success"});
+    } catch (error) {
+        console.error("Error:", error);
+        return res.status(500).json({ feedback: "Error changing password" });
+    }
+});
+
 // Start the server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
@@ -480,6 +521,32 @@ app.post('/api/searchName', async (req, res) => {
     
 });
 
+app.post('/api/updateTheme', async (req, res) => {
+    const { theme } = req.body;
+
+    db.run(`UPDATE accounts SET theme = ? WHERE id = ?`, [theme, req.session.userId], (err) => {
+        if (err) {
+            console.error('Database error:', err);
+            return res.status(500).json({ feedback: 'Internal Server Error' });
+        }
+        res.json({placeholder:"success"});
+    });
+});
+
+app.post('/api/fetchSettings', isAuthenticated, async (req, res) => {
+    const userId = req.session.userId;
+    if (!userId) {
+        return res.status(401).json({ feedback: 'Unauthorized' });
+    }
+    db.get(`SELECT theme, fontsize FROM accounts WHERE id = ?`, [userId], (err, row) => {
+        if (err) {
+            console.error('Database error:', err);
+            return res.status(500).json({ feedback: 'Internal Server Error' });
+        }
+        res.json(row);
+    });
+});
+
 function generateRandomPassword() {
     const length = 16;
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>/?';
@@ -499,7 +566,9 @@ db.serialize(() => {
             password TEXT NOT NULL,
             refreshToken TEXT,
             tokenExpiresAt INTEGER,
-            securityQuestion TEXT
+            securityQuestion TEXT,
+            theme TEXT DEFAULT 'default',
+            fontsize INTEGER DEFAULT 0
         )
     `);
     db.run(`
@@ -516,7 +585,12 @@ db.serialize(() => {
             FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
         )
     `);
-    createUser(db, "admin", "password")
+    createUser(db, "admin", "password").then(() => {
+        db.run(`
+            UPDATE accounts SET securityQuestion = 'test:test' WHERE id = 1
+        `)
+    })
+    
     createTask("test", 1, (err, result) => {
         if (err) {
             console.error('Could not create task:', err);

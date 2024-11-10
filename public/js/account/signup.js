@@ -1,3 +1,4 @@
+import { animate_error } from '../utils.js';
 const signUpForm = document.getElementById("signup");
 signUpForm.addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
@@ -48,6 +49,7 @@ function debounce(func, delay) {
 }
 
 const debouncedCheckForm = debounce(checkform, 300);
+const invalidmessage = document.getElementById('invalid');
 
 signUpForm.addEventListener('input', function() {
     debouncedCheckForm()});
@@ -74,7 +76,7 @@ function checkform(bypass=false) {
     else if (errors.length == 0 && confirmPassword !== password) errors.push("Passwords do not match")
     if (errors.length) {
         invalidmessage.innerHTML = errors.join("<br>");
-        animate_error()
+        animate_error(invalidmessage)
         return false;//Invalid
     }
     else {

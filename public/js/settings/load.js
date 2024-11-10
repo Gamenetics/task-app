@@ -59,6 +59,7 @@ async function loadSettings() {
             console.log("set themes", userSettings)
             applySettings(userSettings)
             updateSettings(userSettings)
+            
         });
 
         // Code to handle the Change Password button and overlay
