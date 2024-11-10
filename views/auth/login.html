@@ -30,63 +30,77 @@
                     <input type="checkbox" id="togglePassword"> Show Password
                 </label>
                 <h3><a class="hyperlink" href="#" id="forgotPasswordLink">Forgot password?</a></h3>
-                <h4 id="invalid"></h4>
+                <h4 id="invalid" class="invalid"></h4>
                 <button type="submit">LOGIN</button>
             </form>
             <h3>Don't have an account? <a href="/signup" class="hyperlink">Sign up</a></h3>
         </div>
     </div>
 
-    <div id="forgotPasswordOverlay" class="overlay" style="display: none;">
+    <div id="forgotPasswordOverlay" class="overlay">
         <div class="overlay-content">
             <span id="closeForgotPasswordOverlay" class="close">&times;</span>
             <h2>Reset Password</h2>
             <form id="forgotPasswordForm">
                 <div>
-                    <label for="username">Enter your username</label>
+                    <label for="username">Enter username</label>
                     <input type="text" id="username" name="username" placeholder="Username" required>
                 </div>
-                <h4 id="nameInvalid"></h4>
+                <h4 id="nameInvalid" class="invalid"></h4>
                 <button type="submit">Reset</button>
             </form>
         </div>
     </div>
 
+    <div id="securityQuestionOverlay" class="overlay">
+        <div class="overlay-content">
+            <span id="closeSecurityQuestionOverlay" class="close">&times;</span>
+            <h2>Security Question</h2>
+            <form id="securityQuestionForm">
+                <p id="securityQuestionDisplay"></p>
+                <div>
+                    <label for="securityQuestionAnswer">Answer</label>
+                    <input type="text" id="securityQuestionAnswer" name="securityQuestionAnswer" placeholder="Answer" required>
+                </div>
+                <h4 id="answerInvalid" class="invalid"></h4>
+                <button type="submit">Next</button>
+            </form>
+            <div id="resultOverlay" class="overlay">
+                <div class="overlay-content">
+                    <h2 id="result"></h2>
+                    <button id="closeResultOverlay">Okay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="changePasswordOverlay" class="overlay" style="display: none;">
+        <div class="overlay-content">
+            <span id="closePasswordOverlay" class="close">&times;</span>
+            <h2>Change Password</h2>
+            <form id="changePasswordForm">
+                <div>
+                    <label for="currentPassword">Current Password:</label>
+                    <input type="password" id="currentPassword" name="currentPassword">
+                </div>
+                <div>
+                    <label for="newPassword">New Password:</label>
+                    <input type="password" id="newPassword" name="newPassword">
+                </div>
+                <div>
+                    <label for="confirmNewPassword">Confirm New Password:</label>
+                    <input type="password" id="confirmNewPassword" name="confirmNewPassword" onpaste="return false;">
+                </div>
+                <h4 id="invalidChangePassword" class="invalid"></h4>
+                <button type="submit">Change</button>
+            </form>
+        </div>
+    </div>
+    
     <script type="module" src="/js/account/index.js"></script>
     <script type="module" src="/js/auth/index.js"></script>
     <script type="module" src="/js/account/login.js"></script>
-    <script>
-        document.getElementById('forgotPasswordLink').addEventListener('click', function () {
-            document.getElementById('forgotPasswordOverlay').style.display = 'block';
-        });
-
-        document.getElementById('closeForgotPasswordOverlay').addEventListener('click', function () {
-            document.getElementById('forgotPasswordOverlay').style.display = 'none';
-        });
-        document.getElementById('forgotPasswordForm').addEventListener('submit', async function (event) {
-            event.preventDefault();
-            const name = document.getElementById('username').value;
-            try {
-                const response = await fetch('/api/searchName', {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ name })
-                });
-                const data = await response.json();
-                if (data.message === 'success') {
-                    document.getElementById('forgotPasswordOverlay').style.display = 'none';
-                    document.getElementById('verifyOverlay').style.display = 'block';
-                } else {
-                    document.getElementById('invalid').textContent = data.message;
-                }
-            }
-            catch (error) {
-                console.error('There has been a problem with your fetch operation:', error.message);
-            };
-        });
-    </script>
+    <script type="module" src="/js/account/forgetPassword/index.js"></script>
 </body>
 
 </html>

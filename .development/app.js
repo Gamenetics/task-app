@@ -112,20 +112,57 @@ app.get('/api/authenticateToken', authenticateToken, (req, res) => {
     res.sendStatus(204);
 });
 
-app.post('/api/setSecurityQuestion', isAuthenticated, async (req, res) => {
-    const { securityQuestion, securityAnswer } = req.body;
+app.get('/api/getSecurityQuestion', async (req, res) => {
     const userId = req.session.userId;
     try {
-        const user = await new Promise((resolve, reject) => {
-            db.get(`SELECT * FROM accounts WHERE id = ?`, userId, (err, row) => {
+        const data = await new Promise((resolve, reject) => {
+            db.get(`SELECT securityQuestion FROM accounts WHERE id = ?`, userId, (err, row) => {
+                if (err) {
+                    reject(err);
+                } else if (!row || !row.securityQuestion) {
+                    res.status(401).json({ feedback: 'No security question set' });
+                } else {
+                    resolve(row.securityQuestion);
+                }
+            });
+        });
+        res.json({ question: data });
+    } catch (error) {
+        console.error('Error getting security question:', error);
+        res.status(500).json({ feedback: 'Internal Server Error' });
+    }
+});
+
+app.post('/api/verifySecurityQuestion', async (req, res) => {
+    const { answer } = req.body;
+    const userId = req.session.userId;
+    try {
+        const data = await new Promise((resolve, reject) => {
+            db.get(`SELECT securityQuestionAnswer FROM accounts WHERE id = ?`, userId, (err, row) => {
                 if (err) {
                     reject(err);
                 }
-                resolve(row);
+                resolve(row.securityQuestionAnswer);
             });
         });
+
+        if (data === answer) {
+            res.json({ result: 'success' });
+        } else {
+            res.status(401).json({ result: 'Incorrect answer' });
+        }
+    } catch (error) {
+        console.error('Error verifying security question answer:', error);
+        res.status(500).json({ result: 'Internal Server Error' });
+    }
+});
+
+app.post('/api/setSecurityQuestion', isAuthenticated, async (req, res) => {
+    const { data } = req.body;
+    const userId = req.session.userId;
+    try {
         await new Promise((resolve, reject) => {
-            db.run(`UPDATE accounts SET securityQuestion = ?, securityAnswer = ? WHERE id = ?`, [securityQuestion, securityAnswer, userId], (err) => {
+            db.run(`UPDATE accounts SET securityQuestion = ?, WHERE id = ?`, [data, userId], (err) => {
                 if (err) {
                     reject(err);
                 }
@@ -430,15 +467,17 @@ const rl = readline.createInterface({
 
 
 app.post('/api/searchName', async (req, res) => {
-    const { username } = req.body;
+    const { name: username } = req.body;
 
     db.get(`SELECT 1 FROM accounts WHERE username = ?`, [username], (err, row) => {
         if (err) {
             console.error('Database error:', err);
-            return res.status(500).json({ error: 'Internal Server Error' });
+            return res.status(500).json({ feedback: 'Internal Server Error' });
         }
-        return res.json({ exists: row });
+        console.log(row)
+        return res.json({ result: row });
     });
+    
 });
 
 function generateRandomPassword() {
@@ -460,8 +499,7 @@ db.serialize(() => {
             password TEXT NOT NULL,
             refreshToken TEXT,
             tokenExpiresAt INTEGER,
-            securityQuestion TEXT,
-            securityAnswer TEXT
+            securityQuestion TEXT
         )
     `);
     db.run(`
@@ -494,3 +532,17 @@ db.serialize(() => {
         }
     });
 }); 
+
+function createTask(name, account_id, callback) {
+    const sql = `INSERT INTO tasks (name, account_id)
+                 VALUES (?, ?)`;
+
+    db.run(sql, [name, account_id], function (err) {
+        if (err) {
+            console.error('Error creating task:', err);
+            callback(err, null);
+            return;
+        }
+        callback(null, { id: this.lastID }); // Return the ID of the newly created task
+    });
+}

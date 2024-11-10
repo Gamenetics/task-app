@@ -78,7 +78,7 @@ button:hover, .close:hover {
     color: #333;
 }
 
-#invalid {
+.invalid {
     color: red;
     opacity: 0; /* Start hidden */
     transform: translateY(-10px); /* Start slightly higher */
@@ -87,13 +87,13 @@ button:hover, .close:hover {
   }
   
   
-  #invalid.visible {
+  .invalid.visible {
     display: block; /* Show when needed */
     opacity: 1; /* Fully visible */
     transform: translateY(0); /* Reset position */
   }
   
-  #invalid.shake {
+  .invalid.shake {
     animation: shake 0.3s ease; /* Trigger shake animation */
   }
 

@@ -36,6 +36,7 @@ async function loadSettings() {
         const closeButton = document.getElementById('closeButton');
         const themeSelect = document.getElementById('themeSelect');
         invalidmessage = document.getElementById('invalid')
+        const invalidSecurityQuestion = document.getElementById('invalidSecurityQuestion')
 
         const userSettings = await getSettings();
 
@@ -119,22 +120,27 @@ async function loadSettings() {
             event.preventDefault();
             const form = event.target;
             const question = form.securityQuestion.value;
-            const answer = form.securityAnswer.value;
+            const answer = form.securityAnswer.value.trim();
             console.log(question, answer);
+            if (answer.length < 1) {
+                return animate_error(invalidmessage,"Answer cannot be empty");}
+            else if (!/^[a-zA-Z0-9]+$/.test(answer)) {
+                return animate_error(invalidmessage,"Answer can only contain letters and numbers");
+            }
+            const data = `${question}:${answer}`;
             try {
                 const response = await fetch('/api/setSecurityQuestion', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ question, answer })
+                    body: JSON.stringify({ data })
                 });
                 if (response.ok) {
                     alert('Security question added');
-                    form.reset();
                     document.getElementById('securityQuestionEditor').style.display = 'none';
                 } else {
-                    alert('Error adding security question');
+                    return animate_error(invalidSecurityQuestion,'Error adding security question');
                 }
             } catch (error) {
                 console.error(error);

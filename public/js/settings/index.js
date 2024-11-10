@@ -5,7 +5,7 @@ import { deleteToken } from '../auth/tokens.js';
 const apiOverlayURL = '/api/topNavOverlay';
 const apiLogoutURL = '/logout';
 
-async function importTopNavOverlay() {
+async function loadNavOverlay() {
     try {
         const response = await fetch(apiOverlayURL);
         const overlay = await response.text();
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const userSettings = await getSettings() || defaultSettings;
     applySettings(userSettings);
     await loadSettings();
-    await importTopNavOverlay();
+    await loadNavOverlay();
 
     const settingsButton = document.getElementById('settingsButton');
     settingsButton.addEventListener('click', () => {

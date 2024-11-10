@@ -24,17 +24,17 @@
         <form id="changePasswordForm">
             <div>
                 <label for="currentPassword">Current Password:</label>
-                <input type="password" id="currentPassword" name="currentPassword" required>
+                <input type="password" id="currentPassword" name="currentPassword">
             </div>
             <div>
                 <label for="newPassword">New Password:</label>
-                <input type="password" id="newPassword" name="newPassword" required>
+                <input type="password" id="newPassword" name="newPassword">
             </div>
             <div>
                 <label for="confirmNewPassword">Confirm New Password:</label>
-                <input type="password" id="confirmNewPassword" name="confirmNewPassword" required onpaste="return false;">
+                <input type="password" id="confirmNewPassword" name="confirmNewPassword" onpaste="return false;">
             </div>
-            <h4 id="invalid"></h4>
+            <h4 id="invalid" class="invalid"></h4>
             <button type="submit">Change</button>
         </form>
     </div>
@@ -47,8 +47,7 @@
         <form id="setSecurityQuestion">
             <div>
                 <label for="securityQuestion">Security Question</label>
-                <select id="securityQuestion" name="securityQuestion" required>
-                    <option value="">Please select a security question</option>
+                <select id="securityQuestion" name="securityQuestion">
                     <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
                     <option value="What is your favorite pet's name?">What is your favorite pet's name?</option>
                     <option value="What is your favorite food?">What is your favorite food?</option>
@@ -56,9 +55,9 @@
                 </select>
             </div>
             <div>
-                <input type="text" id="securityAnswer" name="securityAnswer" required>
+                <input type="text" id="securityAnswer" name="securityAnswer">
             </div>
-            <h4 id="invalid"></h4>
+            <h4 id="invalidSecurityQuestion" class="invalid"></h4>
             <button type="submit">Set Security Question</button>
         </form>
     </div>

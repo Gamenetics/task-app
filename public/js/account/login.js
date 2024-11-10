@@ -8,7 +8,7 @@ document.getElementById("login").addEventListener("submit", async function (even
     const data = Object.fromEntries(form.entries());
 
     const invalidmessage = document.getElementById('invalid');
-
+    
     if (data.name.length === 0 || data.password.length === 0) {
         return animate_error(invalidmessage, "All fields are required!");
     }
@@ -30,8 +30,6 @@ document.getElementById("login").addEventListener("submit", async function (even
 
     document.body.appendChild(loadingIndicator);
 
-
-    
     try {
         const response = await fetch('/login', {
             method: 'POST',
@@ -58,8 +56,6 @@ document.getElementById("login").addEventListener("submit", async function (even
         return animate_error("An error occurred!");
     }
 });
-
-
 
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('success') === 'true') {
