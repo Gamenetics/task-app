@@ -96,7 +96,7 @@ changePasswordForm.addEventListener('input', function (event) {
 });
 
 async function checkSecurityAnswer(name) {
-    const userAnswer = document.getElementById('securityQuestionAnswer').value;
+    const userAnswer = document.getElementById('securityQuestionAnswer').value.trim().toLowerCase();
     console.log(userAnswer)
     try {
         const response = await fetch('/api/verifySecurityQuestion', {

@@ -7,8 +7,7 @@ function applySettings(settings) {
     const newTheme = settings.theme;
     if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', newTheme);
-    console.log(settings.fontSize, "a87wyh9")
-    document.body.style.fontSize = `${settings.fontSize}px`;
+    document.documentElement.style.setProperty('--font-size', `${settings.fontSize}px`);
     // Set volume and font size as needed
 }
 
@@ -25,7 +24,7 @@ function debounce(func, delay) {
 }
 
 const debouncedCheckForm = debounce(checkform, 300);
-  
+
 async function loadSettings() {
     try {
         const response = await fetch('/api/settingsOverlay');
@@ -152,13 +151,13 @@ async function loadSettings() {
             event.preventDefault();
             const form = event.target;
             const question = form.securityQuestion.value;
-            const answer = form.securityAnswer.value.trim();
+            const answer = form.securityAnswer.value.trim().toLowerCase();
             console.log(question, answer);
             if (answer.length < 1) {
-                return animate_error(invalidmessage, "Answer cannot be empty");
+                return animate_error(invalidSecurityQuestion, "Answer cannot be empty");
             }
-            else if (!/^[a-zA-Z0-9]+$/.test(answer)) {
-                return animate_error(invalidmessage, "Answer can only contain letters and numbers");
+            else if (!/[a-zA-Z0-9 ]+/.test(answer)) {
+                return animate_error(invalidSecurityQuestion, "Answer can only contain letters and numbers");
             }
             const data = `${question}:${answer}`;
             try {

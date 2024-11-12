@@ -43,11 +43,13 @@ function createTaskDetails(task) {
     const taskDetails = document.createElement('div');
     taskDetails.classList.add('task-attribute');
 
-    const attributes = document.createElement('span');
-    attributes.textContent = "Priority: " + ["None", "Low", "High"][task.priority] + " Status: " + ["Pending", "Completed"][task.status];
-    attributes.classList.add('task-attribute');
+    const priority = document.createElement('div');
+    priority.textContent = "Priority: " + (task.priority === 0 ? "None" : task.priority === 1 ? "Low" : "High");
+    taskDetails.appendChild(priority);
 
-    taskDetails.appendChild(attributes);
+    const status = document.createElement('div');
+    status.textContent = "Status: " + (task.status === 0 ? "Pending" : "Completed");
+    taskDetails.appendChild(status);
 
     return taskDetails;
 }
