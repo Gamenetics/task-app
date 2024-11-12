@@ -3,7 +3,8 @@ import { deleteTask } from './delete.js';
 export function createTaskListItem(task) {
     const li = document.createElement('li');
     li.classList.add('widget-item');
-
+    li.dataset.taskId = task.id;
+    
     const taskName = createTaskName(task);
     const deleteBtn = createDeleteButton(task);
     const taskDetails = createTaskDetails(task);

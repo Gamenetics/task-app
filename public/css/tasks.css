@@ -75,7 +75,7 @@ div#opencreate_task button {
     background-color: white;
     border: none;
     outline: none;
-    resize: vertical;
+    resize: none;
     font-weight: bold;
     font-size: 18px;
     text-align: center;
@@ -93,3 +93,36 @@ div#opencreate_task button {
     padding-right: 40px; /* Subtract space for delete button */
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+.hover-button {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background-color: var(--btn-bg-color);
+    border: none;
+    cursor: pointer;
+    fill: var(--text-color);
+    opacity: 0.9;
+    transition: opacity 0.2s ease-in-out;
+  }
+  .hover-button:hover {
+    opacity: 1;
+    fill: var(--btn-bg-color);
+    background-color: var(--text-color);
+  }

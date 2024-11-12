@@ -1,7 +1,6 @@
 import { getSettings, updateSettings } from './settings.js';
 import { animate_error } from '../utils.js';
 import { deleteToken } from '../auth/tokens.js';
-
 let invalidmessage = null//Using a global variable makes it significantly easier as checkform is used in debouncedCheckForm
 function applySettings(settings) {
     const newTheme = settings.theme;
@@ -25,7 +24,7 @@ function debounce(func, delay) {
 
 const debouncedCheckForm = debounce(checkform, 300);
 
-async function loadSettings() {
+async function loadSettingsUI() {
     try {
         const response = await fetch('/api/settingsOverlay');
         const data = await response.text()
@@ -224,6 +223,6 @@ function checkform(bypass = false) {
 }
 
 export {
-    loadSettings,
+    loadSettingsUI,
     applySettings
 };

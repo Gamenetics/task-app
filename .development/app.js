@@ -514,7 +514,6 @@ app.post('/api/searchName', async (req, res) => {
             console.error('Database error:', err);
             return res.status(500).json({ feedback: 'Internal Server Error' });
         }
-        console.log(row)
         return res.json({ result: row });
     });
     

@@ -1,5 +1,5 @@
-import { loadSettings, applySettings } from './load.js';
-import { getSettings, defaultSettings } from './settings.js';
+import { loadSettingsUI, applySettings } from './load.js';
+import { getSettings, defaultSettings, saveSettings } from './settings.js';
 import { getToken, deleteToken } from '../auth/tokens.js';
 
 const apiOverlayURL = '/api/topNavOverlay';
@@ -39,7 +39,6 @@ async function fetchSettings() {
             },
         });
         const userSettings = await response.json();
-        console.log(userSettings)
         return userSettings;
     } catch (error) {
         console.error('Error fetching settings:', error);
@@ -50,7 +49,7 @@ async function fetchSettings() {
 document.addEventListener('DOMContentLoaded', async () => {
     const userSettings = await (navigator.onLine ? fetchSettings() : getSettings()) || defaultSettings;
     applySettings(userSettings);
-    await loadSettings();
+    await loadSettingsUI();//Ensure that the settings UI is loaded before saving the settings to improve ux
     await loadNavOverlay();
 
     const settingsButton = document.getElementById('settingsButton');
@@ -61,4 +60,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const logoutButton = document.getElementById('logoutButton');
     logoutButton.addEventListener('click', Logout);
     console.log("buttons",settingsButton,logoutButton)
+    if (navigator.onLine) {
+        await saveSettings(userSettings);//Save settings in the background after loading the settings UI and nav overlay
+    }
 });

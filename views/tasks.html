@@ -23,20 +23,35 @@
 
         <div style="display: grid; grid-template-columns: 4fr 6fr; gap: 10px; max-height: 600px;">
             <div
-                style="display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
-                <div
-                    style="display: flex; width: 100%; margin: 0; padding: 0; justify-content: space-between; align-items: center;">
-                    <button id="createExpressTask" name="action" value="express" style="margin-right: 5px;">Express
-                        Task</button>
-                    <button name="action" value="custom" style=" margin-left: 5px;">Custom Task</button>
-                </div>
+                style="position:relative;display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
+                <button name="action" value="custom">Custom Task</button>
                 <ul id="taskList" style="margin: 0; height: 470px; padding: 0;">
                 </ul>
+                <button class="hover-button" id="createExpressTask" title="Add Task">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                        <path
+                            d="M12 2c5.5 0 10 4.5 10 10s-4.5 10-10 10-10-4.5-10-10 4.5-10 10-10zm0-2c-6.6 0-12 5.4-12 12s5.4 12 12 12 12-5.4 12-12-5.4-12-12-12zm6 13h-5v5h-2v-5h-5v-2h5v-5h2v5h5v2z" />
+                    </svg>
+                </button>
             </div>
-            <div style="text-align: center; height: 100%; overflow: auto;">
-                <h1 style="font-size: 50px;">Taskname</h1>
+
+            <!-- Task Details Section -->
+            <div id="task-details" style="text-align: center; height: 100%; overflow: auto;">
+                <h2 id="task-name"></h2><br>
+                <h1 style="font-size: 50px;">Taskname</h1><br>
+
+                <textarea id="task-description"></textarea><br>
+                <label for="due-date">Due Date:</label><br>
+                <input type="date" id="due-date" /><br>
+                <label for="completed">Completed:</label><br>
+                <input type="checkbox" id="completed" /><br><br><br>
+
                 <a style="font-size:50px;" href="/dashboard" id="hyperlink">Dashboard</a>
             </div>
+
+            
+            
+
         </div>
     </div>
     <script type="module" src="/js/auth/index.js"></script>
