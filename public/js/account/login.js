@@ -16,7 +16,6 @@ document.getElementById("login").addEventListener("submit", async function (even
         return animate_error(invalidmessage, "Invalid username or password. Please try again.");
     }
 
-
     const loadingIndicator = document.createElement('div');
     loadingIndicator.classList.add('loading-indicator');
 
@@ -44,7 +43,8 @@ document.getElementById("login").addEventListener("submit", async function (even
         const result = await response.json();
         if (response.ok) {
             await storeToken(result.accessToken); // Await for token storage
-            window.location.href = result.redirect; // Redirect to dashboard
+            location.replace(result.redirect); // Redirect to dashboard
+            //window.location.href 
         } else {
             return animate_error(invalidmessage, result.feedback || "An error occurred!");
         }

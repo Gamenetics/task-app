@@ -112,3 +112,56 @@ button:hover, .close:hover {
     border-radius: 5px;
     box-sizing: border-box;
   }
+
+
+
+
+
+
+  
+
+
+  .font-size-slider {
+    width: 200px;
+    margin: 20px;
+  }
+  
+  #font-size-slider {
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background-color: #ccc;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  
+  #font-size-slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #666;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  
+  #font-size-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #666;
+  }
+  
+  #font-size-value {
+    font-size: 16px;
+    font-weight: bold;
+    margin-left: 10px;
+  }

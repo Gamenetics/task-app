@@ -7,6 +7,8 @@ function applySettings(settings) {
     const newTheme = settings.theme;
     if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', newTheme);
+    console.log(settings.fontSize, "a87wyh9")
+    document.body.style.fontSize = `${settings.fontSize}px`;
     // Set volume and font size as needed
 }
 
@@ -23,7 +25,7 @@ function debounce(func, delay) {
 }
 
 const debouncedCheckForm = debounce(checkform, 300);
-
+  
 async function loadSettings() {
     try {
         const response = await fetch('/api/settingsOverlay');
@@ -38,28 +40,56 @@ async function loadSettings() {
         invalidmessage = document.getElementById('invalid')
         const invalidSecurityQuestion = document.getElementById('invalidSecurityQuestion')
 
-        const userSettings = await getSettings();
+        const fontSizeSlider = document.getElementById('font-size-slider');
+        const fontSizeValue = document.getElementById('font-size-value');
 
-        // Set the current theme as the selected option
-        for (const option of themeSelect.options) {
-            if (option.value === userSettings.theme) {
-                option.selected = true;
-                break;
+        const userSettings = await getSettings();
+        async function handleSettingChange(type, value) {
+            try {
+                userSettings[type] = value;
+                console.log("set themes", userSettings);
+                applySettings(userSettings);
+                await updateSettings(userSettings);
+            } catch (error) {
+                console.error("Error updating setting:", error);
             }
         }
-        
+
+        // Set the current theme as the selected option
+        themeSelect.value = userSettings.theme;
+        console.log("value" + userSettings.fontSize)
+        fontSizeSlider.value = userSettings.fontSize
+        fontSizeValue.textContent = `${fontSizeSlider.value}px`;
+
         closeButton.addEventListener('click', () => {
             settingsOverlay.style.display = 'none';
         });
 
+
+
+
+
+
+
+
+        fontSizeSlider.addEventListener('input', (event) => {
+            const fontSize = event.target.value;
+            console.log(fontSize)
+            fontSizeValue.textContent = `${fontSize}px`;
+            document.body.style.fontSize = `${fontSize}px`;
+        });
+
+        fontSizeSlider.addEventListener('change', (event) => {
+            const fontSize = event.target.value;
+            handleSettingChange('fontSize', fontSize)
+        });
+
+
+
+
         themeSelect.addEventListener('change', () => {
             const newTheme = themeSelect.value;
-            console.log("selected theme", newTheme)
-            userSettings.theme = newTheme
-            console.log("set themes", userSettings)
-            applySettings(userSettings)
-            updateSettings(userSettings)
-            
+            handleSettingChange('theme', newTheme)
         });
 
         // Code to handle the Change Password button and overlay
@@ -79,7 +109,7 @@ async function loadSettings() {
         changePasswordForm.addEventListener('submit', (event) => {
             event.preventDefault();
             if (!checkform(true)) {
-                return;//Client-side validation
+                return null;//Client-side validation
             }
             const form = new FormData(event.target);
             const data = Object.fromEntries(form.entries());
@@ -99,7 +129,7 @@ async function loadSettings() {
                     });
                 } else {
                     response.json().then(response => {
-                        animate_error(invalidmessage,response.feedback)
+                        animate_error(invalidmessage, response.feedback)
                     });
 
                 }
@@ -109,24 +139,26 @@ async function loadSettings() {
                 });
         });
         // Code to handle the Add Security Question button and overlay
+        const securityQuestionEditor = document.getElementById('securityQuestionEditor')
         document.getElementById('securityQuestionButton').addEventListener('click', () => {
-            document.getElementById('securityQuestionEditor').style.display = 'block';
+            securityQuestionEditor.style.display = 'block';
         });
 
         document.getElementById('closeSecurityQuestionEditor').addEventListener('click', () => {
-            document.getElementById('securityQuestionEditor').style.display = 'none';
+            securityQuestionEditor.style.display = 'none';
         });
 
-        document.getElementById('securityQuestionEditor').addEventListener('submit', async (event) => {
+        securityQuestionEditor.addEventListener('submit', async (event) => {
             event.preventDefault();
             const form = event.target;
             const question = form.securityQuestion.value;
             const answer = form.securityAnswer.value.trim();
             console.log(question, answer);
             if (answer.length < 1) {
-                return animate_error(invalidmessage,"Answer cannot be empty");}
+                return animate_error(invalidmessage, "Answer cannot be empty");
+            }
             else if (!/^[a-zA-Z0-9]+$/.test(answer)) {
-                return animate_error(invalidmessage,"Answer can only contain letters and numbers");
+                return animate_error(invalidmessage, "Answer can only contain letters and numbers");
             }
             const data = `${question}:${answer}`;
             try {
@@ -141,7 +173,7 @@ async function loadSettings() {
                     alert('Security question added');
                     document.getElementById('securityQuestionEditor').style.display = 'none';
                 } else {
-                    return animate_error(invalidSecurityQuestion,'Error adding security question');
+                    return animate_error(invalidSecurityQuestion, 'Error adding security question');
                 }
             } catch (error) {
                 console.error(error);

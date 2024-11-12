@@ -506,7 +506,6 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
-
 app.post('/api/searchName', async (req, res) => {
     const { name: username } = req.body;
 
@@ -521,15 +520,15 @@ app.post('/api/searchName', async (req, res) => {
     
 });
 
-app.post('/api/updateTheme', async (req, res) => {
-    const { theme } = req.body;
-
-    db.run(`UPDATE accounts SET theme = ? WHERE id = ?`, [theme, req.session.userId], (err) => {
+app.post('/api/updateSettings', async (req, res) => {
+    const { theme,fontSize } = req.body;
+    const userId = req.session.userId;
+    db.run(`UPDATE accounts SET fontSize = ?, theme = ? WHERE id = ?`, [fontSize, theme, userId], (err) => {
         if (err) {
             console.error('Database error:', err);
             return res.status(500).json({ feedback: 'Internal Server Error' });
         }
-        res.json({placeholder:"success"});
+        return res.json({});
     });
 });
 
@@ -538,7 +537,7 @@ app.post('/api/fetchSettings', isAuthenticated, async (req, res) => {
     if (!userId) {
         return res.status(401).json({ feedback: 'Unauthorized' });
     }
-    db.get(`SELECT theme, fontsize FROM accounts WHERE id = ?`, [userId], (err, row) => {
+    db.get(`SELECT theme, fontSize FROM accounts WHERE id = ?`, [userId], (err, row) => {
         if (err) {
             console.error('Database error:', err);
             return res.status(500).json({ feedback: 'Internal Server Error' });
@@ -567,8 +566,8 @@ db.serialize(() => {
             refreshToken TEXT,
             tokenExpiresAt INTEGER,
             securityQuestion TEXT,
-            theme TEXT DEFAULT 'default',
-            fontsize INTEGER DEFAULT 0
+            theme TEXT DEFAULT 'default', --setings
+            fontSize INTEGER DEFAULT 0
         )
     `);
     db.run(`

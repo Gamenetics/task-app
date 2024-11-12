@@ -28,11 +28,16 @@ async function updateSettings(newSettings) {
     await saveSettings(newSettings);
 
     // Sync with backend (assuming you have an API endpoint)
-    await fetch('/api/updateTheme', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newSettings)
-    });
+    
+    try {
+        await fetch('/api/updateSettings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newSettings)
+        });
+    } catch (error) {
+        console.error('Error during font size change:', error);
+    }
 }
 
 export {

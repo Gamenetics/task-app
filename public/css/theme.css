@@ -12,7 +12,22 @@
     --text-color 1s, 
     --logo-text-color 1, 
     --btn-bg-color 1s;
+    --font-size: 16px; /* default font size */
 }
+  
+/* @media (max-width: 768px) {
+        :root {
+          font-size: 14px; 
+        }
+      } 
+        @media (max-width: 480px) {
+    :root {
+      font-size: 12px;
+    }
+  }
+  
+      */
+  
 
 /* Dark Theme */
 [data-theme="dark"] {
