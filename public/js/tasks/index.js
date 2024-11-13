@@ -72,16 +72,33 @@ taskList.addEventListener('click', async (event) => {
 
 // Populate the Task Details Section with data from the selected task
 async function handleTaskClick(event) {
-    console.log("clicked")
-    const taskId = event.target.closest('.widget-item').dataset.taskId;
-    console.log(taskId)
+    const widgetItem = event.target.closest('.widget-item');
+    if (!widgetItem) return;
+    const taskId = widgetItem.dataset.taskId;
     const task = await getTaskData(taskId);
     console.log(task)
     if (task) {
-      console.log(task)
-      document.getElementById('task-name').textContent = task.name;
-      document.getElementById('task-description').value = task.description;
-      document.getElementById('due-date').value = task.dueDate;
-      document.getElementById('completed').checked = task.completed;
+      console.log(Object.entries(task).map(([key, value]) => `${key}: ${value}`).join(', '));
+      document.getElementById('taskName').textContent = task.name;
+      document.getElementById('taskDescription').value = task.description;
+      if (task.due_date) {
+        document.getElementById('dueDate').value = new Date(task.due_date).toISOString().slice(0, 10);
+      }
+      document.getElementById('createDate').textContent = formatDate(task.created_date);
+      document.getElementById('status').value = task.status;
+      document.getElementById('priority').value = task.priority;
     }
+  }
+  function formatDate(dateString) {
+    const date = new Date(dateString);
+    const options = {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hour12: false,
+    };
+    return new Intl.DateTimeFormat('en-US', options).format(date);
   }

@@ -36,15 +36,29 @@
             </div>
 
             <!-- Task Details Section -->
-            <div id="task-details" style="text-align: center; height: 100%; overflow: auto;">
-                <h2 id="task-name"></h2><br>
-                <h1 style="font-size: 50px;">Taskname</h1><br>
+            <div id="taskDetails" style="text-align: center; height: 100%; overflow: auto;">
+                <h1 id="taskName" style="font-size: 50px;">Taskname</h1><br>
 
-                <textarea id="task-description"></textarea><br>
-                <label for="due-date">Due Date:</label><br>
-                <input type="date" id="due-date" /><br>
-                <label for="completed">Completed:</label><br>
-                <input type="checkbox" id="completed" /><br><br><br>
+                <textarea id="taskDescription"></textarea><br>
+                <label for="dueDate">Due Date:</label><br>
+                <input type="date" id="dueDate" /><br>
+
+                <label for="priority">Priority:</label><br>
+                <select id="priority">
+                    <option value="0">No Priority</option>
+                    <option value="1">Low</option>
+                    <option value="2">Medium</option>
+                    <option value="3">High</option>
+                </select><br>
+                <select id="status">
+                    <option value="0">Pending</option>
+                    <option value="1">In Progress</option>
+                    <option value="2">On Hold</option>
+                    <option value="3">Completed</option>
+                    <option value="4">Cancelled</option>
+                </select><br>
+                <h2 id="createDate">Placeholder</h2>
+                <br><br>
 
                 <a style="font-size:50px;" href="/dashboard" id="hyperlink">Dashboard</a>
             </div>

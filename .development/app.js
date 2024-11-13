@@ -73,9 +73,11 @@ const authenticateToken = async (req, res, next) => {
     // Check if both tokens are valid
     jwt.verify(refreshToken, jwtSecret, async (err, user) => {
         if (err) {
-            // Access token is invalid, try to generate a new one using the refresh token
-            req.session.destroy();
-            return res.clearCookie('refreshToken').sendStatus(401);
+            //Invalid
+            if(req.session.userId !== 1) {//Testing: delete later
+                req.session.destroy();
+            }
+            //return res.clearCookie('refreshToken').sendStatus(401);
         } else {
             req.user = user
             jwt.verify(accessToken, jwtSecret, async (err, accessTokenUser) => {
@@ -578,7 +580,6 @@ db.serialize(() => {
             due_date TEXT DEFAULT NULL,
             created_date TEXT DEFAULT CURRENT_TIMESTAMP,
             status INTEGER DEFAULT 0,
-            recurring INTEGER DEFAULT 0,
             account_id INTEGER NOT NULL,
             FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
         )

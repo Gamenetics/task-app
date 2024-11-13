@@ -102,7 +102,34 @@ div#opencreate_task button {
 
 
 
+#taskDetails {
+    text-align: center;
+    height: 100%;
+    overflow: auto;
+}
 
+#taskName {
+    font-size: 50px;
+}
+
+#taskDescription {
+    width: 90%;
+    height: auto; /* Allow the textarea to resize automatically */
+    max-height: 200px; /* Set a maximum height */
+    overflow: auto; /* Allow scrolling when content exceeds the maximum height */
+  }
+
+#dueDate {
+    width: 90%;
+}
+
+#completed {
+    width: 90%;
+}
+
+#hyperlink {
+    font-size: 50px;
+}
 
 
 

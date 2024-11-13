@@ -6,7 +6,7 @@
 export const openDatabase = () =>
   new Promise((resolve, reject) => {
     try {
-      const request = indexedDB.open('appDB', 1);
+      const request = indexedDB.open('appDB', 2);
 
       /**
        * Handle database upgrades. This function is called if the database needs
@@ -16,7 +16,9 @@ export const openDatabase = () =>
         const db = event.target.result;
         db.createObjectStore('userData', { keyPath: 'id' });
         db.createObjectStore('settings', { keyPath: 'id' });
-        db.createObjectStore('tasksData', { keyPath: 'id' }); // Create a new object store for the exported data
+        const taskStore = db.createObjectStore('tasksData', { keyPath: 'id' });
+         //id index
+        taskStore.createIndex('id', 'id', { unique: true });
       };
 
       request.onsuccess = () => resolve(request.result);
@@ -37,7 +39,8 @@ export async function syncTasksWithDB(tasks) {
 
     // Add the new tasks to the database
     tasks.forEach((task) => {
-      store.add(task,task.id);
+      store.add(task);
+      console.log('Task added to database:', task); // Add this line to verify that the data is being stored correctly
     });
 
     console.log('Tasks synced with database successfully!');
@@ -56,63 +59,20 @@ export async function syncTasksWithDB(tasks) {
       console.error('Error fetching task data:', error);
     }
   } */
-
-export async function getTaskData(taskId) {
-  try {
-    const db = await openDatabase();
-    const transaction = db.transaction('tasksData', 'readonly');
-    const store = transaction.objectStore('tasksData');
-    const request = store.getAll();
-request.onsuccess = () => {
-  const records = request.result;
-  console.log(records.map(record => record.id));
-};
-    return new Promise((resolve, reject) => {
-      const request = store.get(taskId.toString());
-      request.onsuccess = () => {
-        console.log('Task data fetched successfully:', request.result);
-        if (request.result === undefined) {
-          console.log('No record found with taskId:', taskId);
-          resolve(null); // or reject with an error
-        } else {
-          resolve(request.result);
-        }
-      };
-      request.onerror = () => {
-        console.log('Error fetching task data:', request.error);
-        reject(request.error);
-      };
-    });
-  } catch (error) {
-    console.error('Error fetching task data:', error);
-    throw error;
-  }
-}
-
-export async function getUserData() {
-  try {
-    const db = await openDatabase();
-    const transaction = db.transaction('userData');
-    const store = transaction.objectStore('userData');
-    return await store.get('auth');
-  } catch (error) {
-    throw new Error('Database error: ' + error);
-  }
-}
-
-/**
- * Retrieve the stored data 
- */
-export async function init() {
-  try {
-    const userData = await getUserData();
-    if (userData) {
-      const { token, userDetails } = userData;
-      console.log('Retrieved token:', token);
-      console.log('User details:', userDetails);
-      // Use the token and user details as needed
+    export async function getTaskData(taskId) {
+      try {
+        const db = await openDatabase();
+        const transaction = db.transaction('tasksData', 'readonly');
+        const store = transaction.objectStore('tasksData');
+        const request = store.get(parseInt(taskId), { index: 'id' });
+        const result = await new Promise((resolve, reject) => {
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = (event) => reject(event.target.error);
+        });
+        console.log(`Task ID: ${taskId}, Result: ${result}`);
+        return result;
+      } catch (error) {
+        console.error('Error fetching task data:', error);
+        throw error;
+      }
     }
-  } catch (error) {
-    console.error('Error initializing the application:', error);
-  }
-}
