@@ -79,6 +79,7 @@ div#opencreate_task button {
     font-weight: bold;
     font-size: 18px;
     text-align: center;
+    font-family: 'Libre Franklin', sans-serif;
 }
 .task-attribute {
     display: block;

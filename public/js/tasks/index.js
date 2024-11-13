@@ -76,6 +76,7 @@ async function handleTaskClick(event) {
     const taskId = event.target.closest('.widget-item').dataset.taskId;
     console.log(taskId)
     const task = await getTaskData(taskId);
+    console.log(task)
     if (task) {
       console.log(task)
       document.getElementById('task-name').textContent = task.name;

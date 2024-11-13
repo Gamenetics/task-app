@@ -3,7 +3,22 @@ export async function makeTaskNameEditable(task, taskName) {
     textarea.value = taskName.textContent;
     textarea.classList.add('editable-textarea');
 
-    textarea.addEventListener('blur', async () => {
+    textarea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault(); // Prevent the newline
+          return textarea.blur();
+          // Finish editing the field
+          // You can add code here to handle the field being finished
+        }
+        const maxLength = 50; // Set the maximum length
+        const currentLength = textarea.value.length;
+      
+        if (currentLength >= maxLength) {
+            textarea.value = textarea.value.substring(0, maxLength);
+          e.preventDefault(); // Prevent the user from typing more characters
+        }
+      });
+    textarea.addEventListener('blur', async () => {//on loss of focus (click away)
         const newTaskName = textarea.value.trim();
         if (newTaskName === '') return taskName.textContent = task.name;
         try {
