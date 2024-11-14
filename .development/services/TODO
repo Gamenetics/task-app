@@ -36,7 +36,7 @@ export async function makeTaskNameEditable(task, taskName) {
     const newTaskName = input.value.trim();
     if (newTaskName === '') return taskName.textContent = task.name;
     try {
-      await fetch(`/updateTask/${task.id}`, {
+      await fetch(`/updateTaskName/${task.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

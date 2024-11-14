@@ -1,28 +1,28 @@
 export async function makeTaskNameEditable(task, taskName) {
-    const textarea = document.createElement('textarea');
-    textarea.value = taskName.textContent;
-    textarea.classList.add('editable-textarea');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = taskName.textContent;
+    input.classList.add('editable-textarea');
 
-    textarea.addEventListener('keydown', (e) => {
+    input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
-          e.preventDefault(); // Prevent the newline
-          return textarea.blur();
-          // Finish editing the field
-          // You can add code here to handle the field being finished
+          e.preventDefault();
+          return input.blur();
         }
-        const maxLength = 50; // Set the maximum length
-        const currentLength = textarea.value.length;
+        const maxLength = 50;
+        const currentLength = input.value.length;
       
         if (currentLength >= maxLength) {
-            textarea.value = textarea.value.substring(0, maxLength);
-          e.preventDefault(); // Prevent the user from typing more characters
+            input.value = input.value.substring(0, maxLength);
+            e.preventDefault();
         }
-      });
-    textarea.addEventListener('blur', async () => {//on loss of focus (click away)
-        const newTaskName = textarea.value.trim();
+    });
+
+    input.addEventListener('blur', async () => {
+        const newTaskName = input.value.trim();
         if (newTaskName === '') return taskName.textContent = task.name;
         try {
-            await fetch(`/updateTask/${task.id}`, {
+            await fetch(`/updateTaskName/${task.id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -34,9 +34,9 @@ export async function makeTaskNameEditable(task, taskName) {
         } catch (error) {
             console.error('Error:', error);
         }
-        textarea.replaceWith(taskName);
+        input.replaceWith(taskName);
     });
 
-    taskName.replaceWith(textarea);
-    textarea.focus();
+    taskName.replaceWith(input);
+    input.focus();
 }

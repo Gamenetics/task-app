@@ -15,3 +15,17 @@ export function animate_error(invalidmessage, text) {
         invalidmessage.classList.remove('shake');
     }, 300);
 }
+
+export function formatDate(dateString) {
+    const date = new Date(dateString);
+    const options = {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hour12: false,
+    };
+    return new Intl.DateTimeFormat('en-US', options).format(date);
+  }

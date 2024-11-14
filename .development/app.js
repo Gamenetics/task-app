@@ -12,7 +12,7 @@ const app = express();
 const PORT = 3000;
 
 const jwtSecret = process.env.JWT_SECRET;
-const sessionKey = process.env.SESSIONKEY; // Replace with a strong secret
+const sessionKey = process.env.SESSIONKEY;
 
 app.use(bodyParser.json());
 app.use(session({
@@ -393,7 +393,30 @@ app.delete('/deleteTask/:id', isAuthenticated, (req, res) => {
     });
 });
 
-app.put('/updateTask/:id', isAuthenticated, (req, res) => {
+app.put('/api/updateTask', isAuthenticated, (req, res) => {
+    const { taskId, updates: { name, description, due_date, priority, status } } = req.body;
+
+    db.run(`UPDATE tasks SET 
+            name = COALESCE(?, name), 
+            description = COALESCE(?, description), 
+            due_date = COALESCE(?, due_date), 
+            priority = COALESCE(?, priority), 
+            status = COALESCE(?, status) 
+            WHERE id = ?`, 
+            [name, description, due_date, priority, status, taskId], 
+            function (err) {
+        if (err) {
+            console.error('Error updating task:', err);
+            return res.status(500).json({ error: 'Internal Server Error' });
+        }
+        if (this.changes === 0) {
+            return res.status(404).json({ error: 'Task not found' });
+        }
+        res.status(204).send(); // No content response
+    });
+});
+
+app.put('/updateTaskName/:id', isAuthenticated, (req, res) => {
     const taskId = req.params.id;
     const { name } = req.body; // Get the new name from the request body
 
@@ -605,7 +628,7 @@ db.serialize(() => {
         }
     });
 }); 
-
+    
 function createTask(name, account_id, callback) {
     const sql = `INSERT INTO tasks (name, account_id)
                  VALUES (?, ?)`;

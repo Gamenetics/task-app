@@ -68,19 +68,6 @@ div#opencreate_task button {
     color: darkred;
 }
 
-.editable-textarea {
-    flex: 1;
-    height: auto; /* Adjust size to fit content */
-    width: calc(100% - 40px); /* Subtract space for delete button */
-    background-color: white;
-    border: none;
-    outline: none;
-    resize: none;
-    font-weight: bold;
-    font-size: 18px;
-    text-align: center;
-    font-family: 'Libre Franklin', sans-serif;
-}
 .task-attribute {
     display: block;
     margin-top: 10px;
@@ -91,40 +78,82 @@ div#opencreate_task button {
     font-size: 18px;
     text-align: center;
     margin-bottom: 10px;
-    padding-right: 40px; /* Subtract space for delete button */
+    padding-right: 40px;
+    flex: 1;
+    width: calc(100% - 40px);
+    background-color: white;
+    border: none;
+    outline: none;
+    font-family: 'Libre Franklin', sans-serif;
+    resize: none; /* remove the resize handle */
+    overflow: auto; /* add vertical scrolling */
+    height: fit-content; /* scale to fit the text */
 }
-
-
-
-
-
-
-
-
-
-#taskDetails {
-    text-align: center;
-    height: 100%;
-    overflow: auto;
-}
-
-#taskName {
-    font-size: 50px;
-}
-
-#taskDescription {
-    width: 90%;
-    height: auto; /* Allow the textarea to resize automatically */
-    max-height: 200px; /* Set a maximum height */
-    overflow: auto; /* Allow scrolling when content exceeds the maximum height */
+.task-name::after {
+    content: "\f040"; /* Font Awesome pencil icon */
+    font-family: "Font Awesome 5 Free";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: #666;
   }
 
-#dueDate {
+
+
+
+
+
+
+#task-details-name {
+    font-size: 50px;
+    font-weight: bold;
+    text-align: center;
     width: 90%;
+    height: auto;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    outline: none;
 }
 
-#completed {
+#task-description {
     width: 90%;
+    height: auto;
+    max-height: 200px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    overflow: auto;
+    resize: none;
+    outline: none;
+}
+
+#due-date,
+#priority,
+#status {
+    width: 90%;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23ccc" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px top 50%;
+    background-size: 10px 10px;
 }
 
 #hyperlink {
@@ -154,3 +183,7 @@ div#opencreate_task button {
     fill: var(--btn-bg-color);
     background-color: var(--text-color);
   }
+
+#task-details {
+    border: 1px solid red; /* Debug border */
+}
