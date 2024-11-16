@@ -23,7 +23,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-right: 10px;
+    padding: 10px 16px; /* Adjusted padding for better button fit */
 }
 
 /* Task List Styles */
@@ -118,32 +118,7 @@
     z-index: 2;
 }
 
-.hover-button {
-    position: relative; /* Changed from static */
-    margin-left: auto;
-    background-color: var(--primary-color);
-    border: none;
-    border-radius: 50%;
-    width: 36px; /* Slightly larger */
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.hover-button:hover {
-    transform: scale(1.1);
-    background-color: var(--secondary-color);
-    border: 2px solid var(--primary-color);
-}
-
-.hover-button svg {
-    width: 20px;
-    height: 20px;
-    fill: var(--text-color);
-}
+/* Remove or comment out the .hover-button styles since we're not using them anymore */
 
 /* Task Details Form */
 .details-form {
@@ -174,7 +149,7 @@
     font-size: 0.8em;
     opacity: 0.8;
     text-align: center;
-    margin-top: 16px;
+    margin-top: 6px;
 }
 
 #create-date {

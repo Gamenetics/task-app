@@ -1,108 +1,100 @@
+/* Default Theme - Make it distinct from dark mode */
 :root {
-    /* Base theme variables */
-    --font-size-modifier: 16px; 
-    --primary-color: #2E3944;
-    --secondary-color: #212A31;
-    --background-color: #748D92;
-    --text-color: white;
-    --btn-bg-color: #2E3944;
-    --btn-text-color: white;
-    --btn-hover-bg: #4A5D6B;
-    --btn-hover-text: white;
-    --border-color: #ccc;
-    --widget-bg: white;
-    --widget-text: black;
-    /* Typography variables - will be applied globally */
-    --font-family: 'Libre Franklin', sans-serif;  
+    --font-family: 'Libre Franklin', sans-serif;
+    --letter-spacing: 0.3px;
+    --line-height: 1.6;
     
-    transition: 
-        --primary-color 1s, 
-        --secondary-color 1s,
-        --background-color 1s,
-        --text-color 1s,
-        --btn-bg-color 1s,
-        --btn-text-color 1s,
-        --btn-hover-bg 1s,
-        --btn-hover-text 1s,
-        --border-color 1s,
-        --widget-bg 1s,
-        --widget-text 1s;
+    /* Core Colors - Slate-blue medium theme */
+    --background-color: #2d3340;
+    --primary-color: #3a4152;
+    --secondary-color: #454d61;
+    --text-color: #e8eaf0;
+    
+    /* Button Colors */
+    --btn-bg-color: #454d61;
+    --btn-text-color: #e8eaf0;
+    --btn-hover-bg: #515b73;
+    --btn-hover-text: #ffffff;
 }
 
-/* Theme variations using data attributes */
-[data-theme="dark"] {
-    --primary-color: black;
-    --secondary-color: rgb(37, 33, 33);
-    --background-color: rgb(46, 52, 54);
-    --text-color: #FFFFFF;
-    --btn-bg-color: #444;
-    --btn-text-color: white;
-    --btn-hover-bg: #666;
-    --btn-hover-text: white;
-    --border-color: #444;
-    --widget-bg: #1A1A1A;
-    --widget-text: #FFFFFF;
-    --select-text: white;      /* Add contrast for select menus */
-    --select-bg: #333;        /* Darker background for select menus */
-}
-
+/* Light Theme (Flashbang) */
 [data-theme="light"] {
-    /* Light theme colors */
-    --primary-color: #ffffff;
-    --secondary-color: #d3d3d3;
-    --background-color: #f0f0f0;
-    --text-color: #000000;
-    --btn-bg-color: #666;
-    --btn-text-color: white;
-    --btn-hover-bg: #888;
-    --btn-hover-text: white;
-    --border-color: #ccc;
-    --widget-bg: white;
-    --widget-text: black;
-}
-
-[data-theme="green"] {
-    /* Green theme colors */
-    --primary-color: #006400;      /* Darker green for primary */
-    --secondary-color: #98FB98;    /* Light green for secondary */
-    --background-color: #228B22;   /* Forest green for background */
-    --text-color: white;           /* White text for better contrast */
-    --btn-bg-color: #006400;       /* Dark green for buttons */
-    --btn-text-color: white;       /* White text on buttons */
-    --btn-hover-bg: #98FB98;       /* Light green on hover */
-    --btn-hover-text: #006400;     /* Dark green text on hover */
-    --border-color: #98FB98;       /* Light green borders */
-    --widget-bg: #F0FFF0;          /* Honeydew background for widgets */
-    --widget-text: #006400;        /* Dark green text in widgets */
-}
-
-[data-theme="highContrast"] {
-    /* High contrast theme colors */
-    --primary-color: black;
-    --secondary-color: white;
-    --background-color: white;
-    --text-color: black;
-    --btn-bg-color: black;
-    --btn-text-color: white;
-    --btn-hover-bg: white;
-    --btn-hover-text: black;
-    --border-color: black;
-    --widget-bg: white;
-    --widget-text: black;
-}
-
-/* Add new accessible theme */
-[data-theme="dyslexic"] {
-    --font-family: 'Lexend', sans-serif;
-    --letter-spacing: 0.15em;
-    --line-height: 2;
-    --background-color: #F8F4E5;
+    --background-color: #ffffff;
+    --primary-color: #f0f0f0;
+    --secondary-color: #e6e6e6;
     --text-color: #333333;
-    --widget-bg: #FFFFFF;
-    --widget-text: #333333;
-    --btn-bg-color: #2B7A78;
-    --btn-text-color: #FFFFFF;
-    --btn-hover-bg: #3AAFA9;
-    --btn-hover-text: #FFFFFF;
-    --border-color: #17252A;
+    
+    --btn-bg-color: #f0f0f0;
+    --btn-text-color: #333333;
+    --btn-hover-bg: #e6e6e6;
+    --btn-hover-text: #000000;
+}
+
+/* Dark Theme - Make it darker than default */
+[data-theme="dark"] {
+    --background-color: #121212;
+    --primary-color: #1a1a1a;
+    --secondary-color: #242424;
+    --text-color: #ffffff;
+    
+    --btn-bg-color: #1a1a1a;
+    --btn-text-color: #ffffff;
+    --btn-hover-bg: #242424;
+    --btn-hover-text: #ffffff;
+}
+
+/* High Contrast Theme */
+[data-theme="highContrast"] {
+    --background-color: #000000;
+    --primary-color: #ffffff;
+    --secondary-color: #0066ff;
+    --text-color: #ffffff;
+    
+    --btn-bg-color: #0066ff;
+    --btn-text-color: #ffffff;
+    --btn-hover-bg: #ffffff;
+    --btn-hover-text: #000000;
+}
+
+/* Dyslexic Theme - Adjusted for better UI compatibility */
+[data-theme="dyslexic"] {
+    --font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif;
+    --letter-spacing: 0.75px;
+    --line-height: 1.8;
+    
+    --background-color: #f5ebe1;
+    --primary-color: #e8d8c7;
+    --secondary-color: #dbc7b4;
+    --text-color: #333333;
+    
+    --btn-bg-color: #e8d8c7;
+    --btn-text-color: #333333;
+    --btn-hover-bg: #dbc7b4;
+    --btn-hover-text: #1a1a1a;
+}
+
+/* Green Theme */
+[data-theme="green"] {
+    --background-color: #1a2f1a;
+    --primary-color: #2d4a2d;
+    --secondary-color: #3c633c;
+    --text-color: #c0e0c0;
+    
+    --btn-bg-color: #2d4a2d;
+    --btn-text-color: #c0e0c0;
+    --btn-hover-bg: #3c633c;
+    --btn-hover-text: #ffffff;
+}
+
+/* Gray Theme */
+[data-theme="gray"] {
+    --background-color: #303030;
+    --primary-color: #404040;
+    --secondary-color: #4a4a4a;
+    --text-color: #ffffff;
+    
+    --btn-bg-color: #4a4a4a;
+    --btn-text-color: #ffffff;
+    --btn-hover-bg: #555555;
+    --btn-hover-text: #ffffff;
 }

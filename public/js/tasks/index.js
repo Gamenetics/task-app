@@ -105,25 +105,29 @@ function handleTaskModification() {
 async function handleDocumentClick(event) {
   const deleteButton = event.target.closest('.widget-delete');
   const clickedTask = event.target.closest('.widget-item');
-  
-  // If clicking delete button on the currently selected/modified task, skip save
-  if (deleteButton && clickedTask?.dataset.taskId === selectedTaskId) {
-      return;
+
+  // Handle delete button click separately
+  if (deleteButton) {
+    // If deleting currently selected task, clear the details panel
+    if (clickedTask?.dataset.taskId === selectedTaskId) {
+      taskDetailsOverlay.style.display = 'flex';
+      selectedTaskId = null;
+      taskModified = false;
+    }
+    return; // Let the delete button's own event handler handle the deletion
   }
 
   if (!taskDetails.contains(event.target)) {
-      // Save changes if there are modifications
-      if (taskModified) {
-          await saveTaskDetails();
-          console.log("saving", selectedTaskId);
-          taskModified = false;
-          modifiedTaskIds.push(selectedTaskId);
-      }
-      
-      // Only handle task click if we're not clicking a delete button
-      if (!deleteButton) {
-          await handleTaskClick(event);
-      }
+    // Save changes if there are modifications
+    if (taskModified) {
+      await saveTaskDetails();
+      console.log("saving", selectedTaskId);
+      taskModified = false;
+      modifiedTaskIds.push(selectedTaskId);
+    }
+    
+    // Handle task selection
+    await handleTaskClick(event);
   }
 }
 

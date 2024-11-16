@@ -88,7 +88,7 @@ function createDeleteButton(task) {
     
     // Change to mousedown to handle the event first
     deleteBtn.addEventListener('mousedown', async (e) => {
-        e.stopPropagation(); // Prevent task selection
+        
         e.preventDefault();  // Prevent default mousedown behavior
         await deleteTask(task.id, e.currentTarget);
     });
