@@ -1,10 +1,12 @@
 import { makeTaskNameEditable } from './edit.js';
 import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
-import { selectedTaskId,taskNameElement } from './index.js';
+import { selectedTaskId, taskNameElement } from './index.js';
 import { sanitiseInput } from '../utils.js';
 
 export function createTaskListItem(task) {
+    if (!task || !task.id) throw new Error('Invalid task data');
+
     const li = document.createElement('li');
     li.classList.add('widget-item');
     li.dataset.taskId = task.id;
@@ -25,6 +27,8 @@ function createTaskName(task) {
     taskName.value = sanitiseInput(task.name);
     taskName.classList.add('task-name');
 
+    let isUpdating = false;
+
     taskName.addEventListener('keydown', (e) => {
         const maxLength = 35;
         const currentLength = taskName.value.length;
@@ -39,28 +43,38 @@ function createTaskName(task) {
     });
 
     taskName.addEventListener('change', async () => {
-        console.log("changing")
-        const newTaskName = sanitiseInput(taskName.value);
-        if (newTaskName === '') return taskName.value = task.name;
-        else if (task.id === parseInt(selectedTaskId)) taskNameElement.value = newTaskName; 
-        try {
-            // Update the task name in the local DB
-            await updateTaskFields(task.id, { name: newTaskName });
-            // Update the task list using local data
-            //const tasks = await getTasksFromLocalDB();
-           // displayTasks(tasks);
+        if (isUpdating) return;
 
-            await fetch(`/updateTaskName/${task.id}`, {
+        try {
+            isUpdating = true;
+
+            const newTaskName = sanitiseInput(taskName.value);
+            if (!newTaskName) {
+                taskName.value = task.name;
+                return;
+            }
+
+            // Update local DB first
+            await updateTaskFields(task.id, { name: newTaskName });
+
+            // Then sync with server
+            const response = await fetch(`/updateTaskName/${task.id}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: newTaskName }),
             });
 
-            taskName.value = newTaskName;
+            if (!response.ok) throw new Error('Failed to update task name');
+
+            if (task.id === parseInt(selectedTaskId)) {
+                taskNameElement.value = newTaskName;
+            }
         } catch (error) {
             console.error('Error:', error);
+            taskName.value = task.name; // Revert on failure
+            alert('Failed to update task name');
+        } finally {
+            isUpdating = false;
         }
     });
 
@@ -71,9 +85,12 @@ function createDeleteButton(task) {
     const deleteBtn = document.createElement('button');
     deleteBtn.textContent = 'X';
     deleteBtn.classList.add('widget-delete');
-
-    deleteBtn.addEventListener('click', async () => {
-        deleteTask(task.id, deleteBtn)
+    
+    // Change to mousedown to handle the event first
+    deleteBtn.addEventListener('mousedown', async (e) => {
+        e.stopPropagation(); // Prevent task selection
+        e.preventDefault();  // Prevent default mousedown behavior
+        await deleteTask(task.id, e.currentTarget);
     });
 
     return deleteBtn;

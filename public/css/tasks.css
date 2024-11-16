@@ -1,212 +1,221 @@
-div#opencreate_task button {
-    color: white;
-    background-color: #007bff;
-    border: 2px solid #007bff;
-    border-radius: 50px;
-    flex: 1 1 auto;
-    max-width: 45%;
-    margin: 10px auto;
+@import 'dashboard.css';
+
+/* Task List Card sizing */
+
+.task-list-card {
+    flex: 2;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
+.task-details-card {
+    flex: 1;
+    min-width: 250px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 10px;
+}
+
+/* Task List Styles */
 #taskList {
     display: flex;
-    flex-direction: column; /* Change this line */
-    padding: 10px;
-    gap: 10px; /* Reduced space between widgets */
-    overflow-x: hidden;
-    overflow-y: auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 10px 20px 10px; /* Added bottom padding */
+    margin: 0;
+    height: auto; /* Remove fixed height */
+    overflow: visible; /* Remove scrolling */
+    list-style: none;
+    flex: 1;
 }
 
 .widget-item {
-    width: 300px;
-    margin: 10px auto;
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: break-all;
-    color: black;
-    background: white;
-    border: 1px solid #ccc;
+    width: 90%;
+    margin: 0 auto;
+    background-color: var(--background-color);
+    border: 1px solid var(--primary-color);
     border-radius: 8px;
-    padding: 10px;
-    padding-top: 22px;
+    padding: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s;
-    position: relative;
-    min-height: 100px; /* minimum height */
-    height: fit-content; /* allow height to expand to fit content */
-    max-height: 500px; /* maximum height */
-    overflow-y: auto;
-    flex-shrink: 0; /* Add this line */
+    margin-bottom: 8px;
 }
 
 .widget-item:hover {
-    transform: scale(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.widget-text {
-    font-size: 16px;
-    color: #333;
-    order: -1; /* Ensure title is above other elements */
-    width: 80%; /* Subtract space for delete button */
-    border: 2px dashed red;
-}
-
+/* Updated Delete Button */
 .widget-delete {
-    font-size: 25px;
     position: absolute;
-    top: 5px;
-    right: 5px;
-    background: transparent;
+    top: 8px; /* Changed from 50% */
+    right: 8px;
+    transform: none; /* Remove vertical centering */
+    background: var(--primary-color);
     border: none;
-    color: red;
+    color: var(--text-color);
+    opacity: 0.8;
     cursor: pointer;
+    padding: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s ease;
 }
 
 .widget-delete:hover {
-    color: darkred;
-}
-
-.task-attribute {
-    display: block;
-    margin-top: 10px;
+    opacity: 1;
+    background: #ff4444;
+    transform: scale(1.1); /* Only scale, no vertical adjustment */
 }
 
 .task-name {
-    font-weight: bold;
-    font-size: 18px;
-    text-align: center;
-    margin-bottom: 10px;
-    padding-right: 40px;
-    flex: 1;
-    width: calc(100% - 40px);
-    background-color: white;
-    border: none;
-    outline: none;
-    font-family: 'Libre Franklin', sans-serif;
-    resize: none; /* remove the resize handle */
-    overflow: auto; /* add vertical scrolling */
-    height: fit-content; /* scale to fit the text */
-}
-.task-name::after {
-    content: "\f040"; /* Font Awesome pencil icon */
-    font-family: "Font Awesome 5 Free";
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
     font-size: 16px;
-    color: #666;
-  }
-
-
-
-
-
-
-
-#task-details-name {
-    font-size: 50px;
     font-weight: bold;
-    text-align: center;
-    width: 90%;
-    height: auto;
-    margin-bottom: 10px;
-    padding: 10px;
-    border: 2px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-    outline: none;
-}
-
-#task-description {
-    width: 90%;
-    height: auto;
-    max-height: 200px;
-    margin-bottom: 10px;
-    padding: 10px;
-    border: 2px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-    overflow: auto;
-    resize: none;
-    outline: none;
-}
-
-#due-date,
-#priority,
-#status {
-    width: 90%;
-    margin-bottom: 10px;
-    padding: 10px;
-    border: 2px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-    outline: none;
-}
-
-select {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23ccc" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
-    background-repeat: no-repeat;
-    background-position: right 10px top 50%;
-    background-size: 10px 10px;
-}
-
-#hyperlink {
-    font-size: 50px;
-}
-
-
-
-
-
-
-
-  
-.hover-button {
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    background-color: var(--btn-bg-color);
+    width: calc(100% - 40px);
+    margin-bottom: 8px;
+    background: transparent;
     border: none;
-    cursor: pointer;
-    fill: var(--text-color);
-    opacity: 0.9;
-    transition: opacity 0.2s ease-in-out;
-  }
-  .hover-button:hover {
-    opacity: 1;
-    fill: var(--btn-bg-color);
-    background-color: var(--text-color);
-  }
-
-#task-details {
-    border: 1px solid red; /* Debug border */
+    outline: none;
+    color: var(--text-color);
+    resize: none;
+    padding-right: 25px; /* Adjust task name padding for new delete button position */
 }
 
-/* Style the scrollbar */
-::-webkit-scrollbar {
-    width: 10px; /* Set the width of the scrollbar */
-    height: 10px; /* Set the height of the scrollbar */
-  }
-  
-  /* Style the scrollbar track */
-  ::-webkit-scrollbar-track {
-    background-color: #f0f0f0; /* Set the background color of the scrollbar track */
-    border-radius: 10px; /* Set the border radius of the scrollbar track */
-  }
-  
-  /* Style the scrollbar thumb */
-  ::-webkit-scrollbar-thumb {
-    background-color: #333; /* Set the background color of the scrollbar thumb */
-    border-radius: 10px; /* Set the border radius of the scrollbar thumb */
-  }
-  
-  /* Style the scrollbar thumb when hovered */
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: #555; /* Set the background color of the scrollbar thumb when hovered */
-  }
+.task-attribute {
+    font-size: 14px;
+    color: var(--text-color);
+    opacity: 0.8;
+    margin-top: 8px;
+}
+
+.details-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--background-color);
+    opacity: 0.95;
+    z-index: 2;
+}
+
+.hover-button {
+    position: relative; /* Changed from static */
+    margin-left: auto;
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: 50%;
+    width: 36px; /* Slightly larger */
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.hover-button:hover {
+    transform: scale(1.1);
+    background-color: var(--secondary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.hover-button svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--text-color);
+}
+
+/* Task Details Form */
+.details-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    overflow-y: auto; /* Change from hidden to auto */
+    height: calc(100% - 40px); /* Remove duplicate height declaration */
+}
+
+/* Adjust the form fields container to be scrollable */
+.details-form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* Make text area more compact */
+.details-form textarea {
+    min-height: 80px; /* Reduce minimum height */
+    max-height: 150px; /* Add maximum height */
+}
+
+.save-notice {
+    font-size: 0.8em;
+    opacity: 0.8;
+    text-align: center;
+    margin-top: 16px;
+}
+
+#create-date {
+    font-size: 0.9em;
+    opacity: 0.8;
+    text-align: right;
+}
+
+/* Selected Task Highlight */
+.widget-item.selected {
+    border: 2px solid var(--primary-color);
+    background-color: var(--secondary-color);
+}
+
+.card-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.card-content::-webkit-scrollbar-track {
+    background: var(--background-color);
+    border-radius: 4px;
+}
+
+.card-content::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 4px;
+}
+
+.card-content::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color);
+}
+
+.dashboard-content {
+    padding: 0 20px 30px 20px; /* Add bottom padding */
+    height: calc(100% - 100px);
+    overflow: hidden;
+}
+
+/* Rest of the existing styles can be removed as they're either duplicates or handled by dashboard.css */
+
+/* Add any task-specific header modifications if needed */
+.dashboard-header h2 {
+    min-width: 120px; /* Slightly smaller for "Tasks" title */
+}

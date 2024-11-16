@@ -6,8 +6,38 @@ export let selectedTaskId;//selected task ID
 let taskModified = false;
 const modifiedTaskIds = [];
 
+// Initialize page elements
 export const taskNameElement = document.getElementById('task-details-name');
 const taskList = document.getElementById('taskList');
+const taskDetails = document.getElementById('task-details');
+const taskDetailsOverlay = document.getElementById('task-details-overlay');
+const taskDescriptionTextarea = document.getElementById('task-description');
+const dueDateInput = document.getElementById('due-date');
+const statusSelect = document.getElementById('status');
+const prioritySelect = document.getElementById('priority');
+const createDateElement = document.getElementById('create-date');
+
+const MAX_TASK_NAME_LENGTH = 30;
+const MAX_TASK_DESCRIPTION_LENGTH = 100;
+
+function addCharacterLimitListener(element, maxLength, alertMessage) {
+  element.addEventListener('input', () => {
+    if (element.value.length > maxLength) {
+      element.value = element.value.slice(0, maxLength);
+      alert(alertMessage);
+    }
+  });
+}
+
+addCharacterLimitListener(taskNameElement, MAX_TASK_NAME_LENGTH, `Task name cannot exceed ${MAX_TASK_NAME_LENGTH} characters.`);
+addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`);
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', initializePage);
+taskDetails.addEventListener('input', handleTaskModification);
+document.addEventListener('mousedown', handleDocumentClick);
+window.addEventListener('beforeunload', handleBeforeUnload);
+
 async function displayTasks(tasks) {
   taskList.innerHTML = '';
   tasks.forEach(task => {
@@ -28,7 +58,9 @@ async function fetchTasks() {
   }
 }
 
-window.onload = fetchTasks;
+async function initializePage() {
+    await fetchTasks();
+}
 
 document.getElementById('createExpressTask').addEventListener('click', async function (event) {
   event.preventDefault();
@@ -40,22 +72,16 @@ document.getElementById('createExpressTask').addEventListener('click', async fun
   }
 });
 
-// Get the elements outside of the function
-
-const taskDescriptionTextarea = document.getElementById('task-description');
-const dueDateInput = document.getElementById('due-date');
-const createDateElement = document.getElementById('create-date');
-const statusSelect = document.getElementById('status');
-const prioritySelect = document.getElementById('priority');
-
 // Populate the Task Details Section with data from the selected task
 async function handleTaskClick(event) {
   const widgetItem = event.target.closest('.widget-item');
   if (!widgetItem) return;
-  if (!selectedTaskId) document.getElementById('task-details-overlay').style.display = 'none';
-  const taskId = widgetItem.dataset.taskId;
-  console.log(taskId)
-  selectedTaskId = taskId
+  taskDetailsOverlay.style.display = 'none';
+  selectedTaskId = widgetItem.dataset.taskId;
+  await loadTaskDetails(selectedTaskId);
+}
+
+async function loadTaskDetails(taskId) {
   const task = await getTaskData(taskId);
   console.log(task)
   if (task) {
@@ -71,39 +97,43 @@ async function handleTaskClick(event) {
   }
 }
 
-const taskDetails = document.getElementById('task-details');
-taskDetails.addEventListener('input', () => {
+function handleTaskModification() {
   if (!taskModified) taskModified = true;
-  console.log("modified")
-});
-document.addEventListener('mousedown', async (event) => {
-  if (!taskDetails.contains(event.target)) {
-    // The click was outside of taskDetails, so trigger the blur event
-    if (taskModified) {
-      await saveTaskDetails();
-      console.log("saving", selectedTaskId)
-      // Save the task
+  console.log("modified");
+}
 
-      taskModified = false;
-      modifiedTaskIds.push(selectedTaskId);
-
-    }
-    await handleTaskClick(event);
+async function handleDocumentClick(event) {
+  const deleteButton = event.target.closest('.widget-delete');
+  const clickedTask = event.target.closest('.widget-item');
+  
+  // If clicking delete button on the currently selected/modified task, skip save
+  if (deleteButton && clickedTask?.dataset.taskId === selectedTaskId) {
+      return;
   }
-});
+
+  if (!taskDetails.contains(event.target)) {
+      // Save changes if there are modifications
+      if (taskModified) {
+          await saveTaskDetails();
+          console.log("saving", selectedTaskId);
+          taskModified = false;
+          modifiedTaskIds.push(selectedTaskId);
+      }
+      
+      // Only handle task click if we're not clicking a delete button
+      if (!deleteButton) {
+          await handleTaskClick(event);
+      }
+  }
+}
 
 let isSaving = false;
 let saveQueue = Promise.resolve(); // Initialize empty promise chain
-let activeOperations = 0;
 
 // Define the saveTaskDetails function
 async function saveTaskDetails() {
   saveQueue = saveQueue.then(async () => {
     try {
-      activeOperations++;
-      if (activeOperations === 1) { // Only add class on first operation
-        taskDetails.classList.add('saving');
-      }
       const updates = {};
 
       if (taskNameElement.value.trim()) updates.name = sanitiseInput(taskNameElement.value.trim());
@@ -137,10 +167,6 @@ async function saveTaskDetails() {
       console.error('Error saving task:', error);
       alert('Failed to save changes. Please try again.');
     } finally {
-      activeOperations--;
-      if (activeOperations === 0) { // Only remove class when all operations complete
-        taskDetails.classList.remove('saving');
-      }
       isSaving = false;
       taskModified = false;
     }
@@ -148,9 +174,9 @@ async function saveTaskDetails() {
   return saveQueue;
 }
 
-window.addEventListener('beforeunload', function (event) {
+function handleBeforeUnload(event) {
   if (taskModified) {
     event.preventDefault();
     return 'You have unsaved changes. Are you sure you want to leave this page?';
   }
-});
+}

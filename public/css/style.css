@@ -36,58 +36,78 @@ h1 {
     width: 100%;
     z-index: 1000;
   }
-div#dashboard {
+#dashboard {
     background-color: var(--primary-color);
     border: 8px solid var(--secondary-color);
     margin: auto;
     width: 70%;
     border-radius: 50px;
     margin-top: 100px;
-    padding: 40px;
-    height: 550px;
+    padding: 30px 40px 50px 40px; /* Increased bottom padding */
+    height: calc(100vh - 350px); /* Further reduced height */
+    min-height: 500px; /* Reduced minimum height */
+    overflow: hidden;
 }
 
 .dropdown button {
     background-color: var(--btn-bg-color);
     color: var(--btn-text-color);
-    padding: 16px;
-    font-size: 35px;
+    padding: 12px 20px;
+    font-size: 28px; /* Slightly smaller */
     border: none;
+    border-radius: 12px;
+    transition: all 0.3s ease;
 }
 
 .dropdown {
     position: relative;
     display: inline-block;
+    z-index: 1100; /* Ensure dropdown appears above other elements */
+    padding-bottom: 20px; /* Add padding to prevent gap between button and menu */
 }
 
 .dropdown div {
     display: none;
     position: absolute;
-    background-color: var(--btn-bg-color);
-    width: max-content;
-    z-index: 1;
+    right: 0; /* Align with right edge of button */
+    top: calc(100% - 15px); /* Position closer to button */
+    background-color: var(--secondary-color);
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    min-width: 200px;
+    margin-top: 5px;
 }
 
 .dropdown div#settings_dropdown button {
-    border: 1px solid var(--primary-color);
+    border: none;
+    border-bottom: 1px solid var(--primary-color);
     display: block;
-    font-size: 25px;
+    font-size: 16px;
     color: var(--text-color);
-    text-align: center;
+    text-align: left;
     padding: 12px 16px;
     text-decoration: none;
+    background: transparent;
+    transition: all 0.2s ease;
+}
+
+.dropdown div#settings_dropdown button:last-child {
+    border-bottom: none;
 }
 
 .dropdown:hover div {
     display: block;
+    animation: fadeIn 0.2s ease;
 }
 
 .dropdown div#settings_dropdown button:hover {
-    background: var(--btn-hover-bg);
-    color: var(--btn-hover-text);
-    text-decoration: underline;
-    font-size: 30px;
-    transition: 0.5s;
+    background: var(--primary-color);
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 16px;
+    padding-left: 24px; /* Indent on hover */
+    transition: all 0.2s ease;
 }
 
 .dropdown:hover button {
@@ -97,6 +117,29 @@ div#dashboard {
     transition: 0.3s;
 }
 
+/* Add hover state for the menu itself */
+.dropdown div#settings_dropdown:hover,
+.dropdown:hover div#settings_dropdown {
+    display: block;
+}
+
+/* Modify the hover animation */
+.dropdown div#settings_dropdown {
+    transform-origin: top center;
+    opacity: 0;
+    display: none;
+    transition: opacity 0.3s ease;
+}
+
+.dropdown:hover div#settings_dropdown {
+    opacity: 1;
+}
+
+/* Remove the old animation */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
 
 header#topNav {
     display: flex;

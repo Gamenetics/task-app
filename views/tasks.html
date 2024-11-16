@@ -1,80 +1,79 @@
 <html>
-
 <head>
     <link rel="stylesheet" href="/css/config.css">
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/tasks.css">
     <link rel="stylesheet" href="/css/settings.css">
-    <link rel="stylesheet" href="/css/fonts.css">
-
+    <link rel="stylesheet" href="/css/tasks.css">
     <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="/icons/192.png" type="image/png" sizes="192x192">
-    <link rel="manifest" href="/manifest.json">
     <title>TaskSync</title>
 </head>
-
 <body>
     <div id="topNavContainer"></div>
-
-    <!-- Overlay Menu -->
     <div id="settingsContainer"></div>
 
-
     <div id="dashboard">
-
-        <div style="display: grid; grid-template-columns: 4fr 6fr; gap: 10px; max-height: 600px;">
-            <div
-                style="position:relative;display: flex; flex-direction: column; gap: 0; border: 1px solid white;background-color: black ;border-radius: 15px; background-color: #212A31;">
-                <button name="action" value="custom"> N/A </button>
-                <ul id="taskList" style="margin: 0; height: 470px; padding: 0;">
-                </ul>
-                <button class="hover-button" id="createExpressTask" title="Add Task">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-                        <path
-                            d="M12 2c5.5 0 10 4.5 10 10s-4.5 10-10 10-10-4.5-10-10 4.5-10 10-10zm0-2c-6.6 0-12 5.4-12 12s5.4 12 12 12 12-5.4 12-12-5.4-12-12-12zm6 13h-5v5h-2v-5h-5v-2h5v-5h2v5h5v2z" />
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Task Details Section -->
-            <div id="task-details" style="text-align: center; position: relative;">
-                <div id="task-details-overlay"
-                  style="display:flex;position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255, 255, 255, 0.5); display: flex; justify-content: center; align-items: center; z-index: 1;">
-                  <p style="font-size: 24px; color: #333;">Select a task to view its details</p>
+        <header class="dashboard-header">
+            <h2>Tasks</h2>
+            <div class="header-section">
+                <div class="section-label">Navigation</div>
+                <div class="header-buttons">
+                    <button class="dashboard-btn primary" onclick="window.location.href='/'">Dashboard</button>
+                    <button class="dashboard-btn primary active">Tasks</button>
                 </div>
-                <!-- Task Details Content -->
-                <label for="task-details-name">Task name:</label><br>
-                <input id="task-details-name" class="task-name" style="font-size: 50px;" placeholder="Task Name"></input><br>
-                <label for="task-description">Description:</label><br>
-                <textarea id="task-description" placeholder="Description"></textarea><br>
-                <label for="due-date">Due Date:</label><br>
-                <input type="date" id="due-date" /><br>
+            </div>
+        </header>
 
-                <label for="priority">Priority:</label><br>
-                <select id="priority">
-                    <option value="0">No Priority</option>
-                    <option value="1">Low</option>
-                    <option value="2">Medium</option>
-                    <option value="3">High</option>
-                </select><br>
-                <select id="status">
-                    <option value="0">Pending</option>
-                    <option value="1">In Progress</option>
-                    <option value="2">On Hold</option>
-                    <option value="3">Completed</option>
-                    <option value="4">Cancelled</option>
-                </select><br>
-                <h2 id="create-date">Placeholder</h2>
-                <p style="color: gray; font-size: 12px;">Changes will be saved automatically when you click outside of
+        <div class="dashboard-content">
+            <div class="content-grid">
+                <div class="dashboard-card task-list-card">
+                    <div class="card-header">
+                        Task List
+                        <button class="hover-button" id="createExpressTask" title="Add Task">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                                <path d="M12 2c5.5 0 10 4.5 10 10s-4.5 10-10 10-10-4.5-10-10 4.5-10 10-10zm0-2c-6.6 0-12 5.4-12 12s5.4 12 12 12 12-5.4 12-12-5.4-12-12-12zm6 13h-5v5h-2v-5h-5v-2h5v-5h2v5h5v2z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-content">
+                        <ul id="taskList"></ul>
+                    </div>
+                </div>
+
+                <div class="dashboard-card task-details-card">
+                    <div class="card-header">Task Details</div>
+                    <div class="card-content" id="task-details">
+                        <div id="task-details-overlay" class="details-overlay">
+                            <p>Select a task to view details</p>
+                        </div>
+                        <div class="details-form">
+                            <input type="text" id="task-details-name" placeholder="Task Name">
+                            <textarea id="task-description" placeholder="Description"></textarea>
+                            <input type="date" id="due-date">
+                            <select id="priority">
+                                <option value="0">No Priority</option>
+                                <option value="1">Low</option>
+                                <option value="2">Medium</option>
+                                <option value="3">High</option>
+                            </select>
+                            <select id="status">
+                                <option value="0">Pending</option>
+                                <option value="1">In Progress</option>
+                                <option value="2">On Hold</option>
+                                <option value="3">Completed</option>
+                                <option value="4">Cancelled</option>
+                            </select>
+                            <div id="create-date"></div>
+                            <p class="save-notice">Changes will be saved automatically when you click outside of
                     this menu.</p>
-                <br><br>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <a style="font-size:50px;" href="/dashboard" id="hyperlink">Dashboard</a>
-        <script type="module" src="/js/auth/index.js"></script>
-        <script type="module" src="/js/settings/index.js"></script>
-        <script type="module" src="/js/tasks/index.js"></script>
+    </div>
+    <script type="module" src="/js/auth/index.js"></script>
+    <script type="module" src="/js/settings/index.js"></script>
+    <script type="module" src="/js/tasks/index.js"></script>
 </body>
-
 </html>

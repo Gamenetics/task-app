@@ -1,12 +1,20 @@
-export async function deleteTask(taskId,taskElement) {
+export async function deleteTask(taskId, taskElement) {
+    if (!confirm('Are you sure you want to delete this task?')) return;
+    
+    const originalDisplay = taskElement.parentNode.style.display;
+    taskElement.parentNode.style.opacity = '0.5'; // Visual feedback
+    
     try {
-        await fetch(`/deleteTask/${taskId}`, {
+        const response = await fetch(`/deleteTask/${taskId}`, {
             method: 'DELETE',
         });
 
+        if (!response.ok) throw new Error('Failed to delete task');
+        
         taskElement.parentNode.remove();
-        console.log('Task deleted successfully!');
     } catch (error) {
         console.error('Error:', error);
+        taskElement.parentNode.style.opacity = '1'; // Restore if failed
+        alert('Failed to delete task. Please try again.');
     }
 }
