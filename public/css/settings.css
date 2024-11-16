@@ -18,38 +18,47 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%); /* Center the content */
+    background: var(--widget-bg);
+    color: var(--widget-text);
+    border: 1px solid var(--border-color);
     background: var(--background-color);; /* White background for contrast */
-    padding: 30px;
+    padding: 1rem;
     border-radius: 10px;
     text-align: center;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add a shadow for depth */
-    width: 90%;
+    width: 95%;
     max-width: 500px; /* Limit the max width */
 }
 
 button, .close {
     cursor: pointer;
-    background-color: #007bff; /* Primary button color */
-    border: none;
-    color: white;
-    padding: 10px 20px;
+    background-color: var(--btn-bg-color);
+    color: var(--btn-text-color);
+    border: 1px solid var(--border-color);
+    padding: 0.75rem;
     font-size: 16px;
     border-radius: 5px;
     transition: background-color 0.3s ease;
     margin-top: 10px;
+    width: 100%;
+    max-width: 300px;
 }
 
 button:hover, .close:hover {
+    background-color: var(--btn-hover-bg);
+    color: var(--btn-hover-text);
     background-color: #0056b3; /* Darker shade on hover */
 }
 
 .close {
+    width: auto;  /* Override the full width from button styles */
+    max-width: none;
     float: right;
-    color: red;
+    color: var(--text-color); /* Use theme color instead of red */
     background-color: transparent;
-    font-size: 24px;
-    margin-right: -10px;
-    margin-top: -10px;
+    font-size: 18px; /* Smaller font size */
+    margin: -5px;
+    padding: 5px 10px;
 }
 
 .overlay-content form div {
@@ -108,21 +117,22 @@ button:hover, .close:hover {
   #themeSelect {
     width: 50%;
     padding: 8px;
-    border: 1px solid #ccc;
+    border: 1px solid #333;
     border-radius: 5px;
     box-sizing: border-box;
+    background-color: white !important;  /* Force white background */
+    color: black !important;             /* Force black text */
   }
 
-
-
-
-
-
-  
-
+#themeSelect option {
+    background-color: white !important;  /* Force white background */
+    color: black !important;             /* Force black text */
+    padding: 8px;
+}
 
   .font-size-slider {
-    width: 200px;
+    width: 100%;
+    max-width: 200px;
     margin: 20px;
   }
   
@@ -165,3 +175,13 @@ button:hover, .close:hover {
     font-weight: bold;
     margin-left: 10px;
   }
+
+@media (max-width: 480px) {
+    .overlay-content {
+        padding: 0.5rem;
+    }
+    
+    button, .close {
+        font-size: 0.875rem;
+    }
+}

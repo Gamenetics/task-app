@@ -1,65 +1,108 @@
 :root {
+    /* Base theme variables */
+    --font-size-modifier: 16px; 
     --primary-color: #2E3944;
     --secondary-color: #212A31;
     --background-color: #748D92;
     --text-color: white;
-    --logo-text-color: white;
-    --btn-bg-color: #272626;
-    --font-size: 16px; /* default font size */
-    transition: 
-    --primary-color 1s, 
-    --secondary-color 1s, 
-    --background-color 1s, 
-    --text-color 1s, 
-    --logo-text-color 1, 
-    --btn-bg-color 1s;
+    --btn-bg-color: #2E3944;
+    --btn-text-color: white;
+    --btn-hover-bg: #4A5D6B;
+    --btn-hover-text: white;
+    --border-color: #ccc;
+    --widget-bg: white;
+    --widget-text: black;
+    /* Typography variables - will be applied globally */
+    --font-family: 'Libre Franklin', sans-serif;  
     
+    transition: 
+        --primary-color 1s, 
+        --secondary-color 1s,
+        --background-color 1s,
+        --text-color 1s,
+        --btn-bg-color 1s,
+        --btn-text-color 1s,
+        --btn-hover-bg 1s,
+        --btn-hover-text 1s,
+        --border-color 1s,
+        --widget-bg 1s,
+        --widget-text 1s;
 }
-  
-/* @media (max-width: 768px) {
-        :root {
-          font-size: 14px; 
-        }
-      } 
-        @media (max-width: 480px) {
-    :root {
-      font-size: 12px;
-    }
-  }
-  
-      */
-  
 
-/* Dark Theme */
+/* Theme variations using data attributes */
 [data-theme="dark"] {
     --primary-color: black;
     --secondary-color: rgb(37, 33, 33);
     --background-color: rgb(46, 52, 54);
-    --text-color: rgb(184, 187, 189);
-    --btn-bg-color: rgb(37, 33, 33);
+    --text-color: #FFFFFF;
+    --btn-bg-color: #444;
+    --btn-text-color: white;
+    --btn-hover-bg: #666;
+    --btn-hover-text: white;
+    --border-color: #444;
+    --widget-bg: #1A1A1A;
+    --widget-text: #FFFFFF;
+    --select-text: white;      /* Add contrast for select menus */
+    --select-bg: #333;        /* Darker background for select menus */
 }
 
-/* Light Theme */
 [data-theme="light"] {
+    /* Light theme colors */
     --primary-color: #ffffff;
     --secondary-color: #d3d3d3;
     --background-color: #f0f0f0;
     --text-color: #000000;
-    --btn-bg-color: #e0e0e0;
+    --btn-bg-color: #666;
+    --btn-text-color: white;
+    --btn-hover-bg: #888;
+    --btn-hover-text: white;
+    --border-color: #ccc;
+    --widget-bg: white;
+    --widget-text: black;
 }
 
 [data-theme="green"] {
-    --primary-color: lime;
-    --secondary-color: rgb(0, 255, 76);
-    --background-color: rgb(62, 128, 0);
-    --text-color: rgb(0, 4, 255);
-    --btn-bg-color: green;
+    /* Green theme colors */
+    --primary-color: #006400;      /* Darker green for primary */
+    --secondary-color: #98FB98;    /* Light green for secondary */
+    --background-color: #228B22;   /* Forest green for background */
+    --text-color: white;           /* White text for better contrast */
+    --btn-bg-color: #006400;       /* Dark green for buttons */
+    --btn-text-color: white;       /* White text on buttons */
+    --btn-hover-bg: #98FB98;       /* Light green on hover */
+    --btn-hover-text: #006400;     /* Dark green text on hover */
+    --border-color: #98FB98;       /* Light green borders */
+    --widget-bg: #F0FFF0;          /* Honeydew background for widgets */
+    --widget-text: #006400;        /* Dark green text in widgets */
 }
 
 [data-theme="highContrast"] {
+    /* High contrast theme colors */
     --primary-color: black;
     --secondary-color: white;
     --background-color: white;
     --text-color: black;
-    --btn-bg-color: black;/* separate outside and inside colour with alternating*/
+    --btn-bg-color: black;
+    --btn-text-color: white;
+    --btn-hover-bg: white;
+    --btn-hover-text: black;
+    --border-color: black;
+    --widget-bg: white;
+    --widget-text: black;
+}
+
+/* Add new accessible theme */
+[data-theme="dyslexic"] {
+    --font-family: 'Lexend', sans-serif;
+    --letter-spacing: 0.15em;
+    --line-height: 2;
+    --background-color: #F8F4E5;
+    --text-color: #333333;
+    --widget-bg: #FFFFFF;
+    --widget-text: #333333;
+    --btn-bg-color: #2B7A78;
+    --btn-text-color: #FFFFFF;
+    --btn-hover-bg: #3AAFA9;
+    --btn-hover-text: #FFFFFF;
+    --border-color: #17252A;
 }

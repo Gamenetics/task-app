@@ -28,7 +28,6 @@ async function updateSettings(newSettings) {
     await saveSettings(newSettings);
 
     // Sync with backend (assuming you have an API endpoint)
-    
     try {
         await fetch('/api/updateSettings', {
             method: 'POST',

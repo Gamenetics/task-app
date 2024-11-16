@@ -1,7 +1,7 @@
 import { createTaskListItem } from './create.js';
 import { getTaskData } from '../db/index.js';
-import {formatDate, sanitiseInput} from '../utils.js';
-import { syncTasksWithDB, updateTaskFields,getAllTasks } from '../db/index.js';
+import { formatDate, sanitiseInput } from '../utils.js';
+import { syncTasksWithDB, updateTaskFields, getAllTasks } from '../db/index.js';
 export let selectedTaskId;//selected task ID
 let taskModified = false;
 const modifiedTaskIds = [];
@@ -86,43 +86,66 @@ document.addEventListener('mousedown', async (event) => {
 
       taskModified = false;
       modifiedTaskIds.push(selectedTaskId);
-      
+
     }
     await handleTaskClick(event);
   }
 });
 
+let isSaving = false;
+let saveQueue = Promise.resolve(); // Initialize empty promise chain
+let activeOperations = 0;
+
 // Define the saveTaskDetails function
 async function saveTaskDetails() {
-  // Get the task details from the input fields and textarea
-  const updates = {};
-  if (taskNameElement.value.trim() !== '') updates.name = sanitizeInput(taskNameElement.value.trim());
-  if (taskDescriptionTextarea.value.trim() !== '') updates.description = sanitizeInput(taskDescriptionTextarea.value.trim());
-  if (dueDateInput.value) updates.due_date = new Date(dueDateInput.value).toISOString();
-  if (statusSelect.value !== '') updates.status = parseInt(statusSelect.value, 10);
-  if (prioritySelect.value !== '') updates.priority = parseInt(prioritySelect.value, 10);
-  if (Object.keys(updates).length > 0) {
-    await updateTaskFields(selectedTaskId, updates);
-    await displayTasks(await getAllTasks());
+  saveQueue = saveQueue.then(async () => {
     try {
-      // Make a POST request to the server
-      await fetch('/api/updateTask', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(
-          {
-            updates,
-            taskId:selectedTaskId
-          }
-        )
-      });
+      activeOperations++;
+      if (activeOperations === 1) { // Only add class on first operation
+        taskDetails.classList.add('saving');
+      }
+      const updates = {};
+
+      if (taskNameElement.value.trim()) updates.name = sanitiseInput(taskNameElement.value.trim());
+      if (taskDescriptionTextarea.value.trim()) updates.description = sanitiseInput(taskDescriptionTextarea.value.trim());
+      if (dueDateInput.value) updates.due_date = new Date(dueDateInput.value).toISOString();
+      if (statusSelect.value) updates.status = parseInt(statusSelect.value, 10);
+      if (prioritySelect.value) updates.priority = parseInt(prioritySelect.value, 10);
+
+      // Filter out undefined values
+      const filteredUpdates = Object.fromEntries(
+        Object.entries(updates).filter(([_, v]) => v !== undefined)
+      );
+
+      if (Object.keys(filteredUpdates).length > 0) {
+        // Update local DB first
+        await updateTaskFields(selectedTaskId, filteredUpdates);
+
+        // Then sync with server
+        const response = await fetch('/api/updateTask', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ updates: filteredUpdates, taskId: selectedTaskId })
+        });
+
+        if (!response.ok) throw new Error('Failed to update task');
+
+        // Refresh display only after successful save
+        await displayTasks(await getAllTasks());
+      }
     } catch (error) {
       console.error('Error saving task:', error);
+      alert('Failed to save changes. Please try again.');
+    } finally {
+      activeOperations--;
+      if (activeOperations === 0) { // Only remove class when all operations complete
+        taskDetails.classList.remove('saving');
+      }
+      isSaving = false;
+      taskModified = false;
     }
-  }
-  console.log(`Saving task ${selectedTaskId}:${updates}`);
+  });
+  return saveQueue;
 }
 
 window.addEventListener('beforeunload', function (event) {
