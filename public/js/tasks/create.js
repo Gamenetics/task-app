@@ -2,6 +2,8 @@ import { makeTaskNameEditable } from './edit.js';
 import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
 import { selectedTaskId,taskNameElement } from './index.js';
+import { sanitiseInput } from '../utils.js';
+
 export function createTaskListItem(task) {
     const li = document.createElement('li');
     li.classList.add('widget-item');
@@ -20,7 +22,7 @@ export function createTaskListItem(task) {
 
 function createTaskName(task) {
     const taskName = document.createElement('textarea');
-    taskName.value = task.name;
+    taskName.value = sanitiseInput(task.name);
     taskName.classList.add('task-name');
 
     taskName.addEventListener('keydown', (e) => {
@@ -38,7 +40,7 @@ function createTaskName(task) {
 
     taskName.addEventListener('change', async () => {
         console.log("changing")
-        const newTaskName = taskName.value.trim();
+        const newTaskName = sanitiseInput(taskName.value);
         if (newTaskName === '') return taskName.value = task.name;
         else if (task.id === parseInt(selectedTaskId)) taskNameElement.value = newTaskName; 
         try {

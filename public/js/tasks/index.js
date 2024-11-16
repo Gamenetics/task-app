@@ -1,6 +1,6 @@
 import { createTaskListItem } from './create.js';
 import { getTaskData } from '../db/index.js';
-import {formatDate} from '../utils.js';
+import {formatDate, sanitiseInput} from '../utils.js';
 import { syncTasksWithDB, updateTaskFields,getAllTasks } from '../db/index.js';
 export let selectedTaskId;//selected task ID
 let taskModified = false;
@@ -60,8 +60,8 @@ async function handleTaskClick(event) {
   console.log(task)
   if (task) {
     console.log(Object.entries(task).map(([key, value]) => `${key}: ${value}`).join(', '));
-    taskNameElement.value = task.name;
-    taskDescriptionTextarea.value = task.description;
+    taskNameElement.value = sanitiseInput(task.name);
+    taskDescriptionTextarea.value = sanitiseInput(task.description);
     if (task.due_date) {
       dueDateInput.value = new Date(task.due_date).toISOString().slice(0, 10);
     } else dueDateInput.value = null
@@ -96,8 +96,8 @@ document.addEventListener('mousedown', async (event) => {
 async function saveTaskDetails() {
   // Get the task details from the input fields and textarea
   const updates = {};
-  if (taskNameElement.value.trim() !== '') updates.name = taskNameElement.value.trim();
-  if (taskDescriptionTextarea.value.trim() !== '') updates.description = taskDescriptionTextarea.value.trim();
+  if (taskNameElement.value.trim() !== '') updates.name = sanitizeInput(taskNameElement.value.trim());
+  if (taskDescriptionTextarea.value.trim() !== '') updates.description = sanitizeInput(taskDescriptionTextarea.value.trim());
   if (dueDateInput.value) updates.due_date = new Date(dueDateInput.value).toISOString();
   if (statusSelect.value !== '') updates.status = parseInt(statusSelect.value, 10);
   if (prioritySelect.value !== '') updates.priority = parseInt(prioritySelect.value, 10);

@@ -28,4 +28,27 @@ export function formatDate(dateString) {
       hour12: false,
     };
     return new Intl.DateTimeFormat('en-US', options).format(date);
-  }
+}
+
+export function sanitiseInput(input) {
+    // Type validation
+    if (typeof input !== 'string') {
+        input = String(input || '');
+    }
+    
+    return input
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#x27;')
+        .replace(/`/g, '&#x60;')
+        .trim();
+}
+
+export function sanitizeServerInput(input) {
+    if (!input) return '';
+    return input
+        .replace(/[^\w\s@.-]/g, '') // Only allow letters, numbers, @, dots, hyphens
+        .trim();
+}
