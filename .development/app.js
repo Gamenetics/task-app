@@ -521,8 +521,8 @@ app.put('/api/ResetPassword', limiter, async (req, res) => {
 });
 
 // Start the server
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+app.listen(80, '0.0.0.0', () => {
+    console.log(`Server running at new unknown http://localhost:${PORT}`);
 });
 
 const rl = readline.createInterface({
