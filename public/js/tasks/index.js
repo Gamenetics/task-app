@@ -7,7 +7,7 @@ let taskModified = false;
 const modifiedTaskIds = [];
 
 // Initialize page elements
-export const taskNameElement = document.getElementById('task-details-name');
+const taskNameElement = document.getElementById('task-details-name');
 const taskList = document.getElementById('taskList');
 const taskDetails = document.getElementById('task-details');
 const taskDetailsOverlay = document.getElementById('task-details-overlay');
@@ -32,8 +32,17 @@ function addCharacterLimitListener(element, maxLength, alertMessage) {
 addCharacterLimitListener(taskNameElement, MAX_TASK_NAME_LENGTH, `Task name cannot exceed ${MAX_TASK_NAME_LENGTH} characters.`);
 addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`);
 
-// Event listeners
-document.addEventListener('DOMContentLoaded', initializePage);
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize with error handling
+  initializePage().catch(error => {
+      console.error('Failed to initialize:', error);
+  });
+
+  document.getElementById('dashBoardBtn').addEventListener('click', function() {
+      window.location.href = '/dashboard';
+  });
+});
+
 taskDetails.addEventListener('input', handleTaskModification);
 document.addEventListener('mousedown', handleDocumentClick);
 window.addEventListener('beforeunload', handleBeforeUnload);
@@ -49,17 +58,29 @@ async function displayTasks(tasks) {
 // Fetch tasks when the page loads
 async function fetchTasks() {
   try {
-    const response = await fetch('/fetchTasks', { method: 'POST' });
+    const response = await fetch('/api/tasks');
     const tasks = await response.json();
     displayTasks(tasks.data);
     await syncTasksWithDB(tasks.data);
   } catch (error) {
+    //displayTasks([{"id":1,"name":"ERROR 1","description":"Description 1","due_date":"2021-08-01T00:00:00.000Z","status":0,"priority":0,"created_date":"2021-07-31T00:00:00.000Z"}]);
     console.error('Error fetching tasks:', error);
+    
   }
 }
 
 async function initializePage() {
-    await fetchTasks();
+  try {
+      // Show loading state
+      document.getElementById('dashboard-content')?.classList.add('loading');
+      
+      await fetchTasks();
+  } catch (error) {
+      throw error; // Propagate to main error handler
+  } finally {
+      // Remove loading state
+      document.getElementById('dashboard-content')?.classList.remove('loading');
+  }
 }
 
 document.getElementById('createExpressTask').addEventListener('click', async function (event) {

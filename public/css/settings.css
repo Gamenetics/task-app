@@ -47,7 +47,6 @@ button, .close {
 button:hover, .close:hover {
     background-color: var(--btn-hover-bg);
     color: var(--btn-hover-text);
-    background-color: #0056b3; /* Darker shade on hover */
 }
 
 .close {
@@ -84,7 +83,7 @@ button:hover, .close:hover {
 .overlay-content h2 {
     margin-bottom: 20px;
     font-size: 24px;
-    color: #333;
+    color: var(--text-color);
 }
 
 .invalid {

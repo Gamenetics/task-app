@@ -19,9 +19,9 @@ signUpForm.addEventListener("submit", async function (event) {
         if (response.ok) {
             window.location.href = result.redirect;
         } else if (result.feedback === "reject") {
-            animate_error();
+            animate_error(invalidmessage,result.feedback);
         } else {
-            animate_error(result.feedback);
+            animate_error(invalidmessage,result.feedback);
         }
     } catch (error) {
         console.error('Error:', error);

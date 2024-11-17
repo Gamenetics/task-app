@@ -52,14 +52,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadSettingsUI();//Ensure that the settings UI is loaded before saving the settings to improve ux
     await loadNavOverlay();
 
-    const settingsButton = document.getElementById('settingsButton');
-    settingsButton.addEventListener('click', () => {
-        settingsOverlay.style.display = 'block';
+    const settingsOverlay = document.getElementById('settingsOverlay');
+    document.addEventListener('click', (event) => {
+        if (event.target.id === 'settingsButton') {
+            settingsOverlay.style.display = 'block';
+        } else if (event.target.id === 'logoutButton') {
+            Logout();
+        }
     });
-
-    const logoutButton = document.getElementById('logoutButton');
-    logoutButton.addEventListener('click', Logout);
-    console.log("buttons",settingsButton,logoutButton)
     if (navigator.onLine) {
         await saveSettings(userSettings);//Save settings in the background after loading the settings UI and nav overlay
     }

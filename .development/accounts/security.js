@@ -8,14 +8,10 @@ module.exports = {
 
 function isAuthenticated(req, res, next) {
     if (req.session.isAuthenticated) {
-        // Redirect only if the user is authenticated and trying to access the login page
-        if (req.path === '/login' || req.path === '/register') {
-        }
         return next(); // User is authenticated, proceed to the next middleware
     }
     console.log("unauthorised, sending to login")
     return res.redirect('/login?invalid=true'); // Redirect unauthenticated users trying to access protected routes
-    //next();
 }
 
 async function hashPassword(password) {

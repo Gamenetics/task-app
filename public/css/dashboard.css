@@ -39,7 +39,7 @@
 .dashboard-card {
     background-color: var(--secondary-color);
     border-radius: 15px;
-    padding: 20px;
+    padding: 20px 20px 20px 20px; /* Equal padding on all sides */
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     height: 90%;
     display: flex;
@@ -54,7 +54,7 @@
 }
 
 .card-content {
-    height: calc(100% - 50px); /* Account for header */
+    height: calc(100% - 30px); /* Account for header */
     overflow-y: auto;
     flex: 1;
 }
@@ -78,15 +78,9 @@
     transform: translateY(-2px);
 }
 
-.dashboard-btn.primary {
+.dashboard-btn {
     background-color: var(--primary-color);
     color: var(--text-color);
-}
-
-.dashboard-btn.secondary {
-    background-color: var(--secondary-color);
-    color: var(--text-color);
-    border: 1px solid var(--primary-color);
 }
 
 .dashboard-btn.active {
@@ -94,13 +88,13 @@
     border: 2px solid var(--primary-color);
 }
 
-.dashboard-btn.primary.active {
-    background-color: var(--primary-color);
+.dashboard-btn.active {
+    background-color: var(--background-color);
     border: none;
     color: var(--text-color);
 }
 
-.dashboard-btn.primary:not(.active) {
+.dashboard-btn:not(.active) {
     background-color: var(--secondary-color);
     border: 2px solid var(--primary-color);
     color: var(--text-color);
@@ -116,18 +110,6 @@
     color: var(--text-color);
     border: 1px solid var(--primary-color);
     resize: none;
-}
-
-#tasks-summary {
-    margin-bottom: 20px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--primary-color);
-}
-
-#recent-activity {
-    margin-top: 20px;
-    max-height: 300px;
-    overflow-y: auto;
 }
 
 .activity-item {
@@ -192,10 +174,28 @@
     border-radius: 8px;
     margin-bottom: 20px;
     border: 1px solid var(--primary-color);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    text-align: left; /* Keep text alignment left within each notification */
+    width: 95%; 
+    margin-left: auto; /* Center the notification items */
+    margin-right: auto;
+}
+
+.notification-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.8); /* Increased shadow size and opacity */
+    border-color: var(--primary-color);
+    background-color: var(--secondary-color);
 }
 
 .notification-icon {
     font-size: 24px;
+    transition: transform 0.2s ease;
+}
+
+.notification-item:hover .notification-icon {
+    transform: scale(1.1);
 }
 
 .notification-content {
@@ -210,4 +210,10 @@
 .notification-text {
     font-size: 0.9em;
     opacity: 0.9;
+}
+
+#notification-container {
+    list-style: none;
+    padding: 10px 0 0 0;
+    text-align: center; /* Center the notifications */
 }

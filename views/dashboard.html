@@ -24,8 +24,8 @@
             <div class="header-section">
                 <div class="section-label">Navigation</div>
                 <div class="header-buttons">
-                    <button class="dashboard-btn primary active">Dashboard</button>
-                    <button class="dashboard-btn primary" id="tasksBtn">Tasks</button>
+                    <button class="dashboard-btn active">Dashboard</button>
+                    <button class="dashboard-btn" id="tasksBtn">Tasks</button>
                 </div>
             </div>
         </header>
@@ -34,24 +34,7 @@
             <div class="content-grid">
                 <div class="dashboard-card">
                     <div class="card-header">Notifications</div>
-                    <div class="card-content">
-                        <div class="notification-item">
-                            <div class="notification-icon">📢</div>
-                            <div class="notification-content">
-                                <div class="notification-title">Welcome to TaskSync!</div>
-                                <div class="notification-text">Start by creating your first task using the quick task form.</div>
-                            </div>
-                        </div>
-                        <div class="notification-item">
-                            <div class="notification-icon">⚠️</div>
-                            <div class="notification-content">
-                                <div class="notification-title">Set Up Account Recovery</div>
-                                <div class="notification-text">Protect your account by setting up a security question in your account settings.</div>
-                            </div>
-                        </div>
-                        <div id="tasks-summary"></div>
-                        <div id="recent-activity"></div>
-                    </div>
+                    <ul class="card-content" id="notification-container"></ul>
                 </div>
                 
                 <div class="dashboard-card">
@@ -60,7 +43,7 @@
                         <form id="quick-task-form">
                             <input type="text" id="quick-task-name" placeholder="Task name" maxlength="50">
                             <textarea id="quick-task-description" placeholder="Task description"></textarea>
-                            <button type="submit" class="dashboard-btn primary">Create Task</button>
+                            <button type="submit" class="dashboard-btn">Create Task</button>
                         </form>
                     </div>
                 </div>

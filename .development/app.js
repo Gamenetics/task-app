@@ -46,7 +46,6 @@ const authenticateToken = async (req, res, next) => {
     let accessToken = authHeader && authHeader.split(' ')[1]; // Get access token from "Bearer TOKEN"
     // Retrieve the refresh token from the SQLite database
     const refreshToken = await new Promise((resolve, reject) => {
-        console.log(req.session.userId)
         if (!req.session.userId) {
             req.session.isAuthenticated = false; // Set session state
             resolve(null); // Unauthorized if no token
@@ -66,10 +65,8 @@ const authenticateToken = async (req, res, next) => {
     });
     if (!refreshToken) {
         req.session.isAuthenticated = false; // Set session state
-        console.log("session invalid ong")
         return res.sendStatus(401);// Unauthorized if no token
     }
-    console.log("``````````Checking tokens")
     // Check if both tokens are valid
     jwt.verify(refreshToken, jwtSecret, async (err, user) => {
         if (err) {
@@ -110,7 +107,6 @@ app.get('/api/topNavOverlay', isAuthenticated, (req, res) => {
 app.get('/api/authenticateToken', authenticateToken, (req, res) => {
     req.session.isAuthenticated = true;
     req.session.userId = req.user.accountId;//save user id
-    console.log("authenticated ong")
     res.sendStatus(204);
 });
 
@@ -166,7 +162,6 @@ app.post('/api/setSecurityQuestion', isAuthenticated, async (req, res) => {
     const { data } = req.body;
     const userId = req.session.userId;
     try {
-        console.log(data)
         await new Promise((resolve, reject) => {
             db.run(`UPDATE accounts SET securityQuestion = ? WHERE id = ?`, [data, userId], (err) => {
                 if (err) {
@@ -190,9 +185,6 @@ app.get('/login', (req, res) => {
 });
 app.get('/signup', (req, res) => {
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/auth/signup.html'));
-});
-app.get('*', (req, res) => {
-    return res.redirect(req.session.isAuthenticated ? '/dashboard' : '/login')
 });
 
 app.post('/logout', (req, res) => {
@@ -344,7 +336,7 @@ app.post('/signup', limiter, async (req, res) => {
     }
 });
 
-app.post('/fetchTasks', isAuthenticated, async (req, res) => {
+app.get('/api/tasks', isAuthenticated, async (req, res) => {
     const account_id = req.session.userId
     getTasksByAccountId(account_id, (err, tasks) => {
         if (err) {
@@ -353,6 +345,16 @@ app.post('/fetchTasks', isAuthenticated, async (req, res) => {
         } else {
             return res.json({ data: tasks });
         }
+    });
+});
+
+app.get('/api/hasSecurityQuestion', isAuthenticated, async (req, res) => {
+    const account_id = req.session.userId;
+    db.get('SELECT 1 FROM accounts WHERE id = ? AND securityQuestion IS NOT NULL', [account_id], (err, row) => {
+        if (err) {
+            return res.status(500).json({ error: 'Internal Server Error' });
+        }
+        return res.json({ hasSecurityQuestion: !!row });
     });
 });
 
@@ -436,7 +438,6 @@ app.put('/api/changePassword', limiter, isAuthenticated, async (req, res) => {
     try {
         const { currentPassword, newPassword, confirmNewPassword } = req.body;
         const userId = req.session.userId
-        console.log(userId)
         const user = await new Promise((resolve, reject) => {
             db.get(`SELECT * FROM accounts WHERE id = ?`, userId, (err, row) => {
                 if (err) {
@@ -445,9 +446,7 @@ app.put('/api/changePassword', limiter, isAuthenticated, async (req, res) => {
                 resolve(row);
             });
         });
-        console.log(user, user.password, currentPassword, "lol")
         const passwordValid = await verifyPassword(user.password, currentPassword);
-        console.log(passwordValid);
         if (!passwordValid) {
             return res.status(401).json({ feedback: "Incorrect password" });
         }
@@ -568,6 +567,10 @@ app.post('/api/fetchSettings', isAuthenticated, async (req, res) => {
         }
         res.json(row);
     });
+});
+
+app.get('*', (req, res) => {
+    return res.redirect(req.session.isAuthenticated ? '/dashboard' : '/login')
 });
 
 function generateRandomPassword() {

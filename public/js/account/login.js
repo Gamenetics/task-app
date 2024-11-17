@@ -53,7 +53,7 @@ document.getElementById("login").addEventListener("submit", async function (even
             loadingIndicator.parentNode.removeChild(loadingIndicator);
         }
         console.error("An error occurred: ", error); // Log the error
-        return animate_error("An error occurred!");
+        return animate_error(invalidmessage,"An error occurred!");
     }
 });
 

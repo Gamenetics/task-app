@@ -1,49 +1,10 @@
+import { createNotificationItem } from './create.js';
+
+const notificationsContainerEl = document.getElementById('notification-container');
+
 async function loadDashboardData() {
     await loadTasksSummary();
     await loadRecentActivity();
-}
-
-async function loadTasksSummary() {
-    const tasksContainer = document.getElementById('tasks-summary');
-    try {
-        const response = await fetch('/api/tasks/summary');
-        const data = await response.json();
-        tasksContainer.innerHTML = `
-            <p>Total Tasks: ${data.total}</p>
-            <p>Completed: ${data.completed}</p>
-        `;
-    } catch (error) {
-        console.error('Error loading tasks summary:', error);
-    }
-}
-
-async function loadRecentActivity() {
-    const activityContainer = document.getElementById('recent-activity');
-    try {
-        const response = await fetch('/api/activity/recent');
-        const activities = await response.json();
-        activityContainer.innerHTML = activities
-            .map(activity => `<div class="activity-item">${activity.description}</div>`)
-            .join('');
-    } catch (error) {
-        console.error('Error loading recent activity:', error);
-    }
-}
-
-async function initQuickNotes() {
-    const notesArea = document.getElementById('quick-notes');
-    const saveButton = document.getElementById('save-notes');
-    
-    // Load saved notes
-    const savedNotes = localStorage.getItem('quickNotes');
-    if (savedNotes) {
-        notesArea.value = savedNotes;
-    }
-
-    saveButton.addEventListener('click', () => {
-        localStorage.setItem('quickNotes', notesArea.value);
-        alert('Notes saved!');
-    });
 }
 
 async function initQuickTaskForm() {
@@ -81,11 +42,75 @@ async function initQuickTaskForm() {
     });
 }
 
+async function fetchNotifications() {
+    try {
+        const notifications=[]
+        notifications.push({
+            icon: '📢',
+            title: 'Welcome to TaskSync!',
+            text: 'Start by creating your first task',
+            action: "click"
+        });
+        const response = await fetch('/api/hasSecurityQuestion', {
+            credentials: 'include' // This ensures cookies are sent with the request
+        });
+        if (!response.ok) {
+            console.log("failed to fetch has security question")
+        }
+        const { hasSecurityQuestion } = await response.json();
+        if (!hasSecurityQuestion) {
+            notifications.push({
+                icon: '⚠️',
+                title: 'Set Up Account Recovery',
+                text: 'Protect your account by setting up a security question in your account settings.',
+                action: "setting"
+            });
+        }
+        notifications.push({
+            icon: '🙉',
+            title: 'COMING SOON',
+            text: 'I don\'t know',
+            action: "click"
+        });
+        displayNotifications(notifications);
+    } catch (error) {
+        console.error('Error fetching notifications:', error);
+        displayNotifications([{
+            icon: '❌',
+            title: 'Error',
+            text: 'Failed to load notifications',
+            action: "click"
+        }]);
+    }
+}
+
+function displayNotifications(notifications) {  
+    notificationsContainerEl.innerHTML = '';
+    notifications.forEach(notification => {
+        const notificationItem = createNotificationItem(notification)
+        notificationsContainerEl.appendChild(notificationItem);
+    });
+}
+
+async function initializePage() {
+    try {
+        // Show loading state
+        document.getElementById('dashboard-content')?.classList.add('loading');
+        
+        await fetchNotifications();
+    } catch (error) {
+        throw error; // Propagate to main error handler
+    } finally {
+        // Remove loading state
+        document.getElementById('dashboard-content')?.classList.remove('loading');
+    }
+  }
+
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tasksBtn').addEventListener('click', function() {
         window.location.href = '/tasks';
     });
-    //loadDashboardData();
-    //initQuickNotes();
-    //initQuickTaskForm();
+    initializePage().catch(error => {
+        console.error('Failed to initialize:', error);
+    });
 });

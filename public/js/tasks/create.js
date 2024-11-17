@@ -1,7 +1,7 @@
 import { makeTaskNameEditable } from './edit.js';
 import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
-import { selectedTaskId, taskNameElement } from './index.js';
+import { selectedTaskId } from './index.js';
 import { sanitiseInput } from '../utils.js';
 
 export function createTaskListItem(task) {
@@ -67,7 +67,7 @@ function createTaskName(task) {
             if (!response.ok) throw new Error('Failed to update task name');
 
             if (task.id === parseInt(selectedTaskId)) {
-                taskNameElement.value = newTaskName;
+                document.getElementById('task-details-name').value = newTaskName;
             }
         } catch (error) {
             console.error('Error:', error);
