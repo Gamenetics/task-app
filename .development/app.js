@@ -24,6 +24,9 @@ app.use(session({
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 
+// Enable trust proxy
+app.set('trust proxy', 1);
+
 app.get('/dashboard', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views/dashboard.html'));
 });
@@ -228,7 +231,7 @@ async function generateTokens(user) {
         {
             accountId: user.id
         },
-        jwtSecret, { expiresIn: '5m' }
+        jwtSecret, { expiresIn: '10s' }
     );//1h
     await storeRefreshToken(user.id, refreshToken, 2 * 60);
 
