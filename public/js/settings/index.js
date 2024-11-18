@@ -49,7 +49,7 @@ async function fetchSettings() {
 document.addEventListener('DOMContentLoaded', async () => {
     const userSettings = await (navigator.onLine ? fetchSettings() : getSettings()) || defaultSettings;
     applySettings(userSettings);
-    await loadSettingsUI();//Ensure that the settings UI is loaded before saving the settings to improve ux
+    await loadSettingsUI(userSettings);//Ensure that the settings UI is loaded before saving the settings to improve ux
     await loadNavOverlay();
 
     const settingsOverlay = document.getElementById('settingsOverlay');

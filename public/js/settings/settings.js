@@ -1,12 +1,11 @@
 import { openDatabase } from '../db/index.js';
 // Save settings
-const defaultSettings = { theme: 'default', fontSize: 16 };
+const defaultSettings = { theme: 'default', fontSize: 2 };
 
 async function saveSettings(settings) {
     const db = await openDatabase();
     const transaction = db.transaction('settings', 'readwrite');
     const store = transaction.objectStore('settings');
-    console.log("Saving setting:", settings)
     store.put({ id: 'userSettings', settings });
 }
 // Get settings
@@ -24,7 +23,6 @@ async function getSettings() {
 
 async function updateSettings(newSettings) {
     // Save locally
-    console.log("Updating setting via", newSettings)
     await saveSettings(newSettings);
 
     // Sync with backend (assuming you have an API endpoint)

@@ -8,7 +8,6 @@ router.get('/', (req, res) => {
 
 router.post('/get_list', async (req, res) => {
     const account_id = req.session.userId 
-    console.log("recieved get tasks for")
     getTasksByAccountId(account_id, (err, tasks) => {
         if (err) {
             console.error('Could not retrieve tasks:', err);
@@ -21,13 +20,11 @@ router.post('/get_list', async (req, res) => {
 
 router.post('/create_expresstask', async (req, res) => {
     const account_id = req.session.userId 
-    console.log("recieved create task")
     createTask("test",account_id,(err, result) => {
         if (err) {
             console.error('Could not create task:', err);
             res.sendStatus(401);
         } else {
-            console.log('Task created with ID:', result.id);
             res.sendStatus(200);
         }
     })

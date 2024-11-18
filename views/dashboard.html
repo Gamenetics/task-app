@@ -24,7 +24,7 @@
             <div class="header-section">
                 <div class="section-label">Navigation</div>
                 <div class="header-buttons">
-                    <button class="dashboard-btn active">Dashboard</button>
+                    <button class="dashboard-btn active" >Dashboard</button>
                     <button class="dashboard-btn" id="tasksBtn">Tasks</button>
                 </div>
             </div>
@@ -38,13 +38,22 @@
                 </div>
                 
                 <div class="dashboard-card">
-                    <div class="card-header">Quick Task</div>
+                    <div class="card-header">Task Insights</div>
                     <div class="card-content">
-                        <form id="quick-task-form">
-                            <input type="text" id="quick-task-name" placeholder="Task name" maxlength="50">
-                            <textarea id="quick-task-description" placeholder="Task description"></textarea>
-                            <button type="submit" class="dashboard-btn">Create Task</button>
-                        </form>
+                        <div class="metrics-container">
+                            <div class="metric-item">
+                                <span class="metric-value" id="total-tasks">N/A</span>
+                                <span class="metric-label">Total Tasks</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value" id="completed-tasks">N/A</span>
+                                <span class="metric-label">Completed</span>
+                            </div>
+                        </div>
+                        <div class="quick-links">
+                            <button class="metric-btn" id="newTaskBtn">N/A</button>
+                            <button class="metric-btn" id="viewAllBtn">N/A</button>
+                        </div>
                     </div>
                 </div>
             </div>

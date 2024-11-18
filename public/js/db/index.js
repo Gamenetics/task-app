@@ -91,7 +91,6 @@ export async function syncTasksWithDB(tasks) {
       request.onsuccess = () => resolve(request.result);
       request.onerror = (event) => reject(event.target.error);
     });
-    console.log(`Task ID: ${taskId}, Result: ${result}`);
     return result;
   } catch (error) {
     console.error('Error fetching task data:', error);
@@ -108,7 +107,6 @@ export async function updateTaskFields(taskId, updates) {
       const transaction = db.transaction('tasksData', 'readwrite');
       const store = transaction.objectStore('tasksData');
       await store.put(updatedTask);
-      console.log('Task updated in database:', updatedTask);
     } else {
       console.error('Task not found in database:', taskId);
     }

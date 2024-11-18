@@ -80,13 +80,11 @@ const authenticateToken = async (req, res, next) => {
             jwt.verify(accessToken, jwtSecret, async (err, accessTokenUser) => {
                 if (err) {
                     // Access token is invalid
-                    console.log("generating new access token")
                     const newAccessToken = await generateAccessToken(user);
                     accessToken = newAccessToken
                     return res.json({ accessToken: accessToken });
                 }
                 else {
-                    console.log("tokens is valid")
                     return next();
                 }
                 // Access token is valid
@@ -97,7 +95,19 @@ const authenticateToken = async (req, res, next) => {
     });
 };
 
-
+app.get('/api/username', isAuthenticated, (req, res) => {
+    const userId = req.session.userId;
+    db.get(`SELECT username FROM accounts WHERE id = ?`, [userId], (err, row) => {
+        if (err) {
+            console.error('Database error:', err);
+            return res.status(500).json({ feedback: 'Internal Server Error' });
+        }
+        if (!row) {
+            return res.status(404).json({ feedback: 'User not found' });
+        }
+        res.json({ username: row.username });
+    });
+});
 app.get('/api/settingsOverlay', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views', 'templates', 'settingsOverlay.html'));
 });
@@ -124,7 +134,6 @@ app.post('/api/getSecurityQuestion', async (req, res) => {
                 }
             });
         });
-        console.log("getting sq;",data)
         res.json({ question: data });
     } catch (error) {
         console.error('Error getting security question:', error);
@@ -233,13 +242,11 @@ async function storeRefreshToken(userId, refreshToken, expiresIn) {
         SET refreshToken = ?, tokenExpiresAt = ?
         WHERE id = ?
     `);
-    console.log("Updating refreshToken:", refreshToken, "for userId:", userId);
     return new Promise((resolve, reject) => {
         statement.run(refreshToken, expiresAt, userId, (err) => {
             if (err) {
                 reject(err);
             } else {
-                console.log("finished")
                 statement.finalize();
                 resolve();
             }
@@ -369,12 +376,11 @@ function getTasksByAccountId(accountId, callback) {
 
 app.post('/createExpressTask', isAuthenticated, async (req, res) => {
     const account_id = req.session.userId
-    createTask("test", account_id, (err, result) => {
+    createTask("Task Name", account_id, (err, result) => {
         if (err) {
             console.error('Could not create task:', err);
             res.sendStatus(401);
         } else {
-            console.log('Task created with ID:', result.id);
             res.sendStatus(200);
         }
     })
@@ -520,9 +526,11 @@ app.put('/api/ResetPassword', limiter, async (req, res) => {
     }
 });
 
-// Start the server
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running at new unknown http://localhost:${PORT}`);
+//Change between localhost or deployment
+const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost';
+
+app.listen(PORT, host, () => {
+    console.log(`Server running at http://${host}:${PORT}`);
 });
 
 const rl = readline.createInterface({
@@ -593,8 +601,8 @@ db.serialize(() => {
             refreshToken TEXT,
             tokenExpiresAt INTEGER,
             securityQuestion TEXT,
-            theme TEXT DEFAULT 'default', --setings
-            fontSize INTEGER DEFAULT 0
+            theme TEXT DEFAULT 'default', --settings
+            fontSize INTEGER DEFAULT 16
         )
     `);
     db.run(`

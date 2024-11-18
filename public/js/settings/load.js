@@ -2,12 +2,15 @@ import { getSettings, updateSettings } from './settings.js';
 import { animate_error } from '../utils.js';
 import { deleteToken } from '../auth/tokens.js';
 let invalidmessage = null//Using a global variable makes it significantly easier as checkform is used in debouncedCheckForm
+const fontSizeLabels = ['Very Small', 'Small', 'Normal', 'Large', 'Very Large'];
+const fontSizeValues = [10, 13, 16, 19, 21];
+
 function applySettings(settings) {
     const newTheme = settings.theme;
     if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', newTheme);
-    document.documentElement.style.setProperty('--font-size', `${settings.fontSize}px`);
-    // Set volume and font size as needed
+    document.documentElement.style.setProperty('--font-size', fontSizeValues[settings.fontSize]);
+    // Remove the direct body style manipulation
 }
 
 function debounce(func, delay) {
@@ -24,14 +27,15 @@ function debounce(func, delay) {
 
 const debouncedCheckForm = debounce(checkform, 300);
 
-async function loadSettingsUI() {
+async function loadSettingsUI(userSettings) {
     try {
         const response = await fetch('/api/settingsOverlay');
         const data = await response.text()
         document.getElementById('settingsContainer').innerHTML = data;
 
         // Open and close settings overlay
-
+        
+        const usernameDisplay = document.getElementById('usernameDisplay');
         const settingsOverlay = document.getElementById('settingsOverlay');
         const closeButton = document.getElementById('closeButton');
         const themeSelect = document.getElementById('themeSelect');
@@ -40,12 +44,9 @@ async function loadSettingsUI() {
 
         const fontSizeSlider = document.getElementById('font-size-slider');
         const fontSizeValue = document.getElementById('font-size-value');
-
-        const userSettings = await getSettings();
         async function handleSettingChange(type, value) {
             try {
                 userSettings[type] = value;
-                console.log("set themes", userSettings);
                 applySettings(userSettings);
                 await updateSettings(userSettings);
             } catch (error) {
@@ -53,11 +54,13 @@ async function loadSettingsUI() {
             }
         }
 
+        const responseUser = await fetch('/api/username');
+        const userNameData = await responseUser.json();
+        usernameDisplay.textContent = userNameData.username;
         // Set the current theme as the selected option
         themeSelect.value = userSettings.theme;
-        console.log("value" + userSettings.fontSize)
         fontSizeSlider.value = userSettings.fontSize
-        fontSizeValue.textContent = `${fontSizeSlider.value}px`;
+        fontSizeValue.textContent = fontSizeLabels[userSettings.fontSize];
 
         closeButton.addEventListener('click', () => {
             settingsOverlay.style.display = 'none';
@@ -72,9 +75,8 @@ async function loadSettingsUI() {
 
         fontSizeSlider.addEventListener('input', (event) => {
             const fontSize = event.target.value;
-            console.log(fontSize)
-            fontSizeValue.textContent = `${fontSize}px`;
-            document.body.style.fontSize = `${fontSize}px`;
+            fontSizeValue.textContent = fontSizeLabels[fontSize];
+            // Remove the direct body style manipulation
         });
 
         fontSizeSlider.addEventListener('change', (event) => {
@@ -118,7 +120,6 @@ async function loadSettingsUI() {
                 },
                 body: JSON.stringify(data)
             }).then(response => {
-                console.log("logging out")
                 if (response.ok) {
                     // Delete token from IndexedDB
                     deleteToken().then(() => {
@@ -151,7 +152,6 @@ async function loadSettingsUI() {
             const form = event.target;
             const question = form.securityQuestion.value;
             const answer = form.securityAnswer.value.trim().toLowerCase();
-            console.log(question, answer);
             if (answer.length < 1) {
                 return animate_error(invalidSecurityQuestion, "Answer cannot be empty");
             }
@@ -217,7 +217,6 @@ function checkform(bypass = false) {
     }
     else {
         if (!bypass) invalidmessage.classList.remove('visible')
-        console.log("removed", !bypass)
         return true;//Valid submission
     }
 }

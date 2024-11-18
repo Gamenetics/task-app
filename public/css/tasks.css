@@ -23,7 +23,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px; /* Adjusted padding for better button fit */
+    padding-right: 10px;
 }
 
 /* Task List Styles */
@@ -48,7 +48,7 @@
     padding: 12px;
     position: relative;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s;
     display: flex;
     flex-direction: column;
     margin-bottom: 8px;
@@ -56,9 +56,7 @@
 
 .widget-item:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.8);
-    border-color: var(--primary-color);
-    background-color: var(--secondary-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Updated Delete Button */
@@ -116,20 +114,101 @@
     align-items: center;
     justify-content: center;
     background-color: var(--background-color);
-    opacity: 0.75;
+    opacity: 0.9;
     z-index: 2;
+    text-align: center;
+    padding: 20px;
+    color: var(--text-color);
 }
 
-/* Remove or comment out the .hover-button styles since we're not using them anymore */
+.details-overlay p {
+    font-size: 1.1em;
+    opacity: 0.7;
+}
+
+.hover-button {
+    position: relative; /* Changed from static */
+    margin-left: auto;
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: 50%;
+    width: 36px; /* Slightly larger */
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.hover-button:hover {
+    transform: scale(1.1);
+    background-color: var(--secondary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.hover-button svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--text-color);
+}
 
 /* Task Details Form */
 .details-form {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 16px;
+    padding: 20px;
     overflow-y: auto; /* Change from hidden to auto */
     height: calc(100% - 40px); /* Remove duplicate height declaration */
+}
+
+.details-form input[type="text"],
+.details-form textarea,
+.details-form input[type="date"],
+.details-form select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--primary-color);
+    background-color: var(--background-color);
+    color: var(--text-color);
+    margin-bottom: 15px;
+    font-size: 0.95em;
+}
+
+.details-form input[type="text"]:focus,
+.details-form textarea:focus,
+.details-form input[type="date"]:focus,
+.details-form select:focus {
+    outline: none;
+    border: 2px solid var(--primary-color);
+    background-color: var(--secondary-color);
+}
+
+.details-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.details-form select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 1em;
+}
+
+.details-form .save-notice {
+    text-align: center;
+    font-size: 0.85em;
+    color: var(--text-color);
+    opacity: 0.7;
+    padding: 10px;
+    background-color: var(--secondary-color);
+    border-radius: 6px;
+    margin-top: 15px;
 }
 
 /* Adjust the form fields container to be scrollable */
@@ -152,13 +231,7 @@
     font-size: 0.8em;
     opacity: 0.8;
     text-align: center;
-    margin-top: 6px;
-}
-
-#create-date {
-    font-size: 0.9em;
-    opacity: 0.8;
-    text-align: right;
+    margin-top: 16px;
 }
 
 /* Selected Task Highlight */
@@ -198,21 +271,20 @@
     min-width: 120px; /* Slightly smaller for "Tasks" title */
 }
 
-.express-task-btn {
-    background-color: var(--btn-bg-color);
-    color: var(--btn-text-color);
-    border: 2px solid var(--primary-color);  /* Added border */
-    border-radius: 8px;
-    padding: 8px 16px;
-    font-size: 20px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-}
+/* Priority Colors */
+#priority option[value="1"] { color: #4CAF50; } /* Low */
+#priority option[value="2"] { color: #FFA726; } /* Medium */
+#priority option[value="3"] { color: #f44336; } /* High */
 
-.express-task-btn:hover {
-    background-color: var(--btn-hover-bg);
-    color: var(--btn-hover-text);
+/* Status Colors */
+#status option[value="0"] { color: #90A4AE; } /* Pending */
+#status option[value="1"] { color: #29B6F6; } /* In Progress */
+#status option[value="2"] { color: #FFA726; } /* On Hold */
+#status option[value="3"] { color: #66BB6A; } /* Completed */
+#status option[value="4"] { color: #EF5350; } /* Cancelled */
+
+#create-date {
+    font-size: 0.9em;
+    opacity: 0.8;
+    text-align: right;
 }

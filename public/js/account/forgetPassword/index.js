@@ -28,7 +28,6 @@ document.getElementById('closeForgotPasswordOverlay').addEventListener('click', 
 });
 document.getElementById('forgotPasswordForm').addEventListener('submit', async function (event) {
     event.preventDefault();
-    console.log("pressed")
     const name = document.getElementById('username').value;
     try {
         const response = await fetch('/api/searchName', {
@@ -40,7 +39,6 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', async f
         });
         const data = await response.json();
         if (data.result) {
-            console.log("fetching questions")
             const response = await fetch('/api/getSecurityQuestion', {
                 method: 'POST',
                 headers: {
@@ -50,7 +48,6 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', async f
             });
             const questionData = await response.json();
             if (questionData.question) {
-                console.log(questionData)
                 securityQuestionDisplay.textContent = questionData.question.split(':')[0];
 
                 forgotPasswordOverlay.style.display = 'none';
@@ -124,14 +121,12 @@ async function checkSecurityAnswer(name) {
 function changePassword(name) {
     changePasswordForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        console.log(!checkform(true))
         if (!checkform(true)) {
             return;//Client-side validation
         }
         const form = new FormData(event.target);
         const data = Object.fromEntries(form.entries());
         data.name = name;
-        console.log("fetching")
         fetch('/api/ResetPassword', {
             method: 'PUT',
             headers: {
@@ -139,7 +134,6 @@ function changePassword(name) {
             },
             body: JSON.stringify(data)
         }).then(response => {
-            console.log("logging out",response.ok)
             if (response.ok) {
                 // Delete token from IndexedDB
                     // Redirect to login page after deleting the token

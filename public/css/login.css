@@ -1,3 +1,26 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:root {
+  --primary-bg: #1a1f2f;
+  --secondary-bg: #2d3446;
+  --accent-color: #4f46e5;
+  --hover-color: #6366f1;
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --error-color: #ef4444;
+  --success-color: #22c55e;
+}
+
 .loading-indicator {
   position: fixed;
   top: 50%;
@@ -24,23 +47,25 @@
   }
 }
 
-
-
-
-
 .invalid {
-  color: red;
-  opacity: 0; /* Start hidden */
-  transform: translateY(-10px); /* Start slightly higher */
-  transition: opacity 0.3s ease, transform 0.3s ease; /* Transition for fade and movement */
-  display: none; /* Hide by default */
+  color: var(--error-color);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  display: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 2px 0; /* Reduced padding */
+  margin: 0; /* Remove margins */
+  text-align: left;
+  width: 100%;
 }
 
-
 .invalid.visible {
-  display: block; /* Show when needed */
-  opacity: 1; /* Fully visible */
-  transform: translateY(0); /* Reset position */
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+  margin-bottom: 8px; /* Reduced from 12px */
 }
 
 .invalid.shake {
@@ -55,12 +80,11 @@
   100% { transform: translateX(0); }
 }
 
-
 .toast {
   visibility: hidden; /* Hidden by default */
   min-width: 250px; /* Minimum width */
-  background-color: green; /* Green background */
-  color: white; /* White text */
+  background-color: var(--success-color);
+  color: var(--text-primary);
   text-align: center; /* Centered text */
   border-radius: 4px; /* Rounded corners */
   padding: 10px; /* Some padding */
@@ -86,17 +110,23 @@
 }
 
 label {
-  color: white;
-  display: flex;
-  align-items: center; /* Center align items vertically */
-  margin-bottom: 15px; /* Space between form elements */
+  color: var(--text-primary);
+  margin-bottom: 15px;
+}
+
+/* Special styles for checkbox label */
+label[for="togglePassword"] {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  gap: 216px; /* Increased from 12px to 16px for more space between checkbox and text */
 }
 
 input[type="checkbox"] {
-  margin-left: 8px;
-  width: 16px; /* Adjust checkbox size */
-  height: 16px; /* Adjust checkbox size */
-  margin-right: 8px; /* Space between checkbox and label text */
+  margin: 0;
+  margin-right: 8px; /* Reduced from 24px to 8px for less space */
+  width: 16px;
+  height: 16px;
 }
 
 input:not([type="checkbox"]) {
@@ -104,72 +134,85 @@ input:not([type="checkbox"]) {
   height: 40px; /* Adjust height */
   padding: 20px; /* Add padding inside */
   font-size: 25px; /* Adjust text size */
-  border: 2px solid black; /* Optional border styling */
+  border: 3px solid var(--text-secondary); /* Thicker border with better contrast */
   border-radius: 10px;
   margin-bottom: 10px;
   box-sizing: border-box; /* Ensures padding is included in width */
 }
 
-h1 {
-  color: white;
+input:focus,
+button:focus {
+  outline: 3px solid #4f46e5;
+  outline-offset: 2px;
 }
 
-h2 {
-  height: auto;
-  color: white;
-  font-size: 40px;
-  text-align: center;
+input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2); /* Add subtle glow effect */
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+h1, h2 {
+  color: var(--text-primary);
 }
 
 h3 {
   padding: 4px;
   height: auto;
-  color: cyan;
+  color: var(--text-secondary);
   font-size: 16px;
   text-align: center;
 }
 
 a.hyperlink {
-  color: cyan;
+  color: #818cf8;  /* Lighter shade for better contrast */
   text-decoration: underline;
 }
 
 a.hyperlink:hover {
   text-decoration-color: #46afff;
-  color: #46afff;
+  color: var(--hover-color);
   cursor: pointer;
 }
 
 a:visited {
-  color: cyan;
+  color: var(--accent-color);
 }
 
 h4.invalid {
-  color: #cf1d1d;
-  font-size: 13px;
+  color: var(--error-color);
+  font-size: 14px;
   text-align: left;
   margin-top: -5px;
   margin-left: 2px;
+  margin: 4px 0;
+  padding: 0;
 }
 
 button {
   width: 350px; /* Match the width of the input fields */
   height: 40px; /* Match the height of the input fields */
-  background-color: #212A31; /* Background color for the button */
-  color: white; /* Text color */
+  background-color: var(--accent-color); /* Background color for the button */
+  color: var(--text-primary); /* Text color */
   font-size: 18px; /* Font size */
   border: none; /* Remove default border */
   border-radius: 9px; /* Curved edges */
   cursor: pointer; /* Change cursor to pointer on hover */
   transition: background-color 0.3s ease; /* Smooth transition for hover effect */
+  margin-top: 20px; /* Add space above buttons */
 }
 
 button:hover {
-  background-color: #124E66; /* Change color on hover */
+  background-color: var(--hover-color); /* Change color on hover */
 }
 
 body {
-  background-color: #748D92;
+  background-color: var(--primary-bg);
   font-family: 'Libre Franklin', sans-serif;
 }
 
@@ -182,8 +225,8 @@ body {
 }
 
 .form {
-  border: 8px solid #212A31;
-  background-color: #2E3944;
+  border: 8px solid var(--primary-bg);
+  background-color: var(--secondary-bg);
   border-radius: 50px;
   margin-top: 100px;
   padding: 40px;
@@ -197,73 +240,105 @@ form {
   background-color: var(--primary-color);
 }
 
-
-
-
-
-
-
-
-
-
-
-
 .overlay {
-  display: none; /* Hidden by default */
-  position: fixed; /* Fixed positioning */
+  display: none;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 1000; /* Make sure it's on top of other content */
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
 }
 
 .overlay-content {
-  border: 8px solid #212A31;
-  background-color: #2E3944;
-  border-radius: 50px;
-  margin-top: 100px;
-  padding: 40px;
-
-  position: absolute; /* Position content relative to the overlay */
+  border: none;
+  background-color: var(--secondary-bg);
+  border-radius: 16px;
+  padding: 1.5rem; /* Reduced from 2rem */
+  position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%); /* Center the content */
-
-  text-align: center;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add a shadow for depth */
+  transform: translate(-50%, -50%);
   width: 90%;
-  max-width: 500px; 
+  max-width: 350px; /* Reduced from 400px */
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.overlay-content h2 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+}
+
+.form-field {
+  margin-bottom: 0.5rem; /* Reduced from 1rem */
+}
+
+.overlay-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; /* Reduced from 0.75rem */
+}
+
+.overlay-content input {
+  width: 100%;
+  max-width: none; /* Remove max-width to make inputs full width */
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: 2px solid var(--text-secondary);
+  border-radius: 8px;
+  background-color: var(--primary-bg);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease;
+  margin-bottom: 0; /* Remove bottom margin */
+}
+
+.overlay-content input:focus {
+  border-color: var(--accent-color);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
 }
 
 .close {
-  color: white;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.close:hover,
-.close:focus {
-  color: #000;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.overlay-content form button, .close {
-  cursor: pointer;
-  background-color: #007bff; /* Primary button color */
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   border: none;
-  color: white;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close:hover, 
+.close:focus {
+  color: var(--error-color);
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+overlay-content form button, .close {
+  cursor: pointer;
+  background-color: var(--accent-color); /* Primary button color */
+  border: none;
+  color: var(--text-primary);
   padding: 10px 20px;
   font-size: 16px;
   border-radius: 5px;
   transition: background-color 0.3s ease;
-  margin-top: 10px;
+  margin-top: 12px; /* Reduced from 24px */
 }
 
 .overlay-content form button:hover, .close:hover {
-  background-color: #0056b3; /* Darker shade on hover */
+  background-color: var(--hover-color); /* Darker shade on hover */
 }
 
 .close {
@@ -276,7 +351,7 @@ form {
 }
 
 .overlay-content form div {
-  margin-bottom: 15px;
+  margin-bottom: 0; /* Remove additional margin */
   text-align: left;
 }
 
@@ -289,7 +364,31 @@ form {
 .overlay-content form input[type="text"] {
   width: 100%;
   padding: 8px;
-  border: 1px solid #ccc;
+  border: 3px solid var(--text-secondary);
   border-radius: 5px;
   box-sizing: border-box;
+}
+
+/* Add specific styles for the password toggle container */
+.form-group:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  margin: 10px 0;
+  justify-content: flex-start;
+}
+
+/* Add styles for security question text */
+#securityQuestionDisplay {
+  color: var(--text-primary);
+  font-size: 16px;
+  margin: 16px 0;
+  padding: 16px;
+  background-color: var(--primary-bg);
+  border-radius: 8px;
+  text-align: left;
+  background-color: var(--primary-bg);
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
 }

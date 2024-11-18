@@ -7,8 +7,6 @@ export async function storeToken(token) {
         const store = transaction.objectStore('userData');
     
         await store.put({ id: 'jwt', token });
-    
-        console.log("Token stored successfully");
       } catch (error) {
         console.error("Error storing token: ", error);
       }
@@ -47,8 +45,6 @@ export async function deleteToken() {
         const store = transaction.objectStore('userData');
 
         await store.delete('jwt');
-
-        console.log("Token deleted successfully");
     } catch (error) {
         console.error("Error deleting token: ", error);
     }

@@ -1,7 +1,6 @@
 import { storeToken,getToken } from './tokens.js';
 async function checkAuth() {
     const token = await getToken();
-    console.log("testing token",token)
     try {
       const response = await fetch('/api/authenticateToken', {
         method: 'GET',
@@ -19,7 +18,6 @@ async function checkAuth() {
       } else {
         const data = await response.json();
         storeToken(data.accessToken);
-        console.log("new stored successfully");
       }
     } catch (error) {
       console.log('Invalid response');

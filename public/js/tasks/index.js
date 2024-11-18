@@ -104,9 +104,7 @@ async function handleTaskClick(event) {
 
 async function loadTaskDetails(taskId) {
   const task = await getTaskData(taskId);
-  console.log(task)
   if (task) {
-    console.log(Object.entries(task).map(([key, value]) => `${key}: ${value}`).join(', '));
     taskNameElement.value = sanitiseInput(task.name);
     taskDescriptionTextarea.value = sanitiseInput(task.description);
     if (task.due_date) {
@@ -120,7 +118,6 @@ async function loadTaskDetails(taskId) {
 
 function handleTaskModification() {
   if (!taskModified) taskModified = true;
-  console.log("modified");
 }
 
 async function handleDocumentClick(event) {
@@ -142,7 +139,6 @@ async function handleDocumentClick(event) {
     // Save changes if there are modifications
     if (taskModified) {
       await saveTaskDetails();
-      console.log("saving", selectedTaskId);
       taskModified = false;
       modifiedTaskIds.push(selectedTaskId);
     }
