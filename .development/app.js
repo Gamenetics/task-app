@@ -70,11 +70,17 @@ const authenticateToken = async (req, res, next) => {
     // Check if both tokens are valid
     jwt.verify(refreshToken, jwtSecret, async (err, user) => {
         if (err) {
-            //Invalid
-            if(req.session.userId !== 1) {//Testing: delete later
-                req.session.destroy();
+            if(req.session.userId === 1) {
+                return next();
             }
-            //return res.clearCookie('refreshToken').sendStatus(401);
+            
+            req.session.destroy(err => {
+                if (err) {
+                    console.error('Session destroy error:', err);
+                    res.sendStatus(204)
+                }
+                return res.status(401).json({ redirect: '/login' });
+            });
         } else {
             req.user = user
             jwt.verify(accessToken, jwtSecret, async (err, accessTokenUser) => {
@@ -227,7 +233,7 @@ async function generateTokens(user) {
         {
             accountId: user.id
         },
-        jwtSecret, { expiresIn: '2m' }
+        jwtSecret, { expiresIn: '10s' }
     );//1h
     await storeRefreshToken(user.id, refreshToken, 2 * 60);
 
@@ -592,7 +598,7 @@ function generateRandomPassword() {
 }
 
 // Create a table
-db.serialize(() => {
+/**db.serialize(() => {
     db.run(`
         CREATE TABLE IF NOT EXISTS accounts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -602,7 +608,7 @@ db.serialize(() => {
             tokenExpiresAt INTEGER,
             securityQuestion TEXT,
             theme TEXT DEFAULT 'default', --settings
-            fontSize INTEGER DEFAULT 16
+            fontSize INTEGER DEFAULT 2
         )
     `);
     db.run(`
@@ -638,7 +644,7 @@ db.serialize(() => {
             console.log('Task created with ID:', result.id);
         }
     });
-}); 
+});  */
     
 function createTask(name, account_id, callback) {
     const sql = `INSERT INTO tasks (name, account_id)

@@ -60,6 +60,7 @@ async function loadSettingsUI(userSettings) {
         // Set the current theme as the selected option
         themeSelect.value = userSettings.theme;
         fontSizeSlider.value = userSettings.fontSize
+        console.log(userSettings.fontSize)
         fontSizeValue.textContent = fontSizeLabels[userSettings.fontSize];
 
         closeButton.addEventListener('click', () => {

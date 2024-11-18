@@ -1,5 +1,50 @@
 @import 'dashboard.css';
 
+/* Base responsive styles */
+#dashboard .content-grid {
+    display: flex;
+    gap: 20px;
+    height: 100%;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    #dashboard .content-grid {
+        flex-direction: column;
+        height: auto;
+        min-height: calc(100vh - 150px);
+    }
+    
+    #dashboard .task-list-card {
+        flex: none;
+        height: 500px;
+        min-width: 0;
+    }
+    
+    #dashboard .task-details-card {
+        flex: none;
+        height: 400px;
+        min-width: 0;
+    }
+
+    #dashboard .card-header {
+        padding: 10px;
+    }
+
+    #dashboard .header-right {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+    }
+
+    #dashboard #taskSort,
+    #dashboard #createExpressTask {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
 /* Task List Card sizing */
 
 .task-list-card {
@@ -59,10 +104,9 @@
     -moz-appearance: none;
 }
 
+/* Remove the individual #createExpressTask style block and just keep the width override */
 #createExpressTask {
-    background: var(--primary-color);
-    color: var(--background-color);
-    font-weight: 500;
+    min-width: 140px;
 }
 
 #taskSort:hover,
@@ -351,4 +395,346 @@
     gap: 20px;
     height: 100%;
     width: 100%;
+}
+
+/* Responsive Layout */
+@media screen and (max-width: 1024px) {
+    .task-list-card,
+    .task-details-card {
+        min-width: 300px;  /* Reduce minimum width for tablets */
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .content-grid {
+        flex-direction: column;  /* Stack cards vertically */
+        gap: 16px;
+    }
+
+    .task-list-card,
+    .task-details-card {
+        flex: none;  /* Remove flex growth */
+        width: 100%;
+        min-width: 0;  /* Allow cards to be fully fluid */
+        max-height: none;  /* Remove height restrictions */
+    }
+
+    .task-list-card {
+        height: 60vh;  /* Take 60% of viewport height */
+    }
+
+    .task-details-card {
+        height: 40vh;  /* Take 40% of viewport height */
+    }
+
+    .header-right {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #taskSort, 
+    #createExpressTask {
+        font-size: 0.85em;
+        padding: 0 8px;
+        min-width: auto;  /* Allow buttons to shrink */
+    }
+
+    .widget-item {
+        width: 95%;  /* Wider items on mobile */
+    }
+
+    .details-form {
+        padding: 12px;  /* Reduce padding on mobile */
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .dashboard-content {
+        padding: 0 12px 20px 12px;  /* Reduce padding */
+    }
+
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .header-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .task-list-card {
+        height: 65vh;  /* More space for list on mobile */
+    }
+
+    .task-details-card {
+        height: 35vh;  /* Less space for details on mobile */
+    }
+}
+
+/* Override min-widths first */
+.task-list-card {
+    min-width: 0;  /* Remove default min-width */
+    flex: 1.5;
+}
+
+.task-details-card {
+    min-width: 0;  /* Remove default min-width */
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .dashboard-content {
+        height: auto;
+        min-height: calc(100vh - 150px);
+        padding: 10px;
+        overflow: auto;
+    }
+
+    .content-grid {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .task-list-card {
+        height: 60vh;
+        min-height: 400px;
+    }
+
+    .task-details-card {
+        height: 40vh;
+        min-height: 300px;
+    }
+
+    .header-right {
+        flex-direction: column;
+        width: 100%;
+        gap: 8px;
+    }
+
+    #taskSort, 
+    #createExpressTask {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px;
+    }
+
+    .widget-item {
+        width: 95%;
+    }
+}
+
+/* Additional fixes for very small screens */
+@media (max-width: 480px) {
+    .task-list-card {
+        height: 55vh;
+    }
+
+    .task-details-card {
+        height: 45vh;
+    }
+
+    .details-form {
+        padding: 10px;
+    }
+
+    .task-name {
+        font-size: 14px;
+    }
+
+    .task-attribute {
+        font-size: 12px;
+    }
+}
+
+/* Override base styles */
+.task-list-card,
+.task-details-card {
+    min-width: 0;  /* Remove default min-width */
+}
+
+.task-list-card {
+    flex: 1.5;
+}
+
+.task-details-card {
+    flex: 1;
+}
+
+/* Responsive Layout */
+@media (max-width: 900px) {
+    .dashboard-content {
+        height: 100vh;
+        overflow-y: auto;
+        padding: 10px;
+    }
+
+    .content-grid {
+        flex-direction: column-reverse;  /* Stack with details on top */
+        gap: 16px;
+        height: auto;
+        min-height: calc(100vh - 150px);
+    }
+
+    .task-list-card,
+    .task-details-card {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .task-details-card {
+        height: 45vh;  /* Details takes less space */
+        min-height: 350px;
+    }
+
+    .task-list-card {
+        height: 55vh;  /* List takes more space */
+        min-height: 400px;
+        overflow-y: auto;
+    }
+
+    .card-header {
+        position: sticky;
+        top: 0;
+        background: var(--background-color);
+        z-index: 10;
+        padding: 10px;
+    }
+
+    .header-right {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    #taskSort, 
+    #createExpressTask {
+        width: 48%;
+        min-width: 0;
+        white-space: nowrap;
+        padding: 0 8px;
+        font-size: 0.9em;
+    }
+}
+
+@media (max-width: 600px) {
+    .header-right {
+        flex-direction: column;
+    }
+
+    #taskSort, 
+    #createExpressTask {
+        width: 100%;
+    }
+
+    .task-details-card {
+        height: 50vh;
+    }
+
+    .task-list-card {
+        height: 50vh;
+    }
+
+    #taskList {
+        overflow-y: auto;
+        max-height: calc(50vh - 100px);
+    }
+}
+
+/* Remove any duplicate media queries */
+
+/* Global scrollbar styling */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-color) var(--background-color);
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: var(--background-color);
+    border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color);
+}
+
+/* Mobile responsive fixes */
+@media (max-width: 900px) {
+    .dashboard-content {
+        height: calc(100vh - 80px);
+        overflow-y: auto;
+        padding: 10px;
+    }
+
+    .content-grid {
+        flex-direction: column-reverse;
+        gap: 16px;
+        height: auto;
+    }
+
+    .task-list-card {
+        height: calc(100vh - 450px); /* Adjust based on details card height */
+        min-height: 300px;
+        overflow: hidden;
+    }
+
+    .task-details-card {
+        height: 350px;
+        min-height: 350px;
+    }
+
+    #taskList {
+        height: calc(100% - 60px); /* Account for header height */
+        overflow-y: auto;
+    }
+
+    .card-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--background-color);
+        padding: 12px;
+    }
+
+    .header-right {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sort-controls {
+        width: 100%;
+    }
+
+    #taskSort, 
+    #createExpressTask {
+        width: 100%;
+        min-width: 0;
+        padding: 8px 12px;
+        font-size: 0.9em;
+        justify-content: flex-start;
+    }
+
+    #createExpressTask {
+        background: var(--primary-color);
+        color: var(--background-color);
+    }
 }

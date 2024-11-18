@@ -13,6 +13,9 @@ export function createNotificationItem(item) {
                 case 'click':
                     li.remove();
                     break;
+                case 'tasks':
+                    window.location.href = "/tasks";
+                    break;
                 default:
                     console.warn('Unknown notification action:', item.action);
             }

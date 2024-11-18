@@ -49,7 +49,7 @@ async function fetchNotifications() {
             icon: '📢',
             title: 'Welcome to TaskSync!',
             text: 'Start by creating your first task',
-            action: "click"
+            action: "tasks"
         });
         const response = await fetch('/api/hasSecurityQuestion', {
             credentials: 'include' // This ensures cookies are sent with the request

@@ -8,7 +8,7 @@ async function checkAuth() {
           Authorization: `Bearer ${token}`,
         },
       });
-    
+      console.log(response.ok)
       if (!response.ok) {
         if (window.location.pathname !== "/login" && window.location.pathname !== "/signup") window.location.href = "/login?invalid=true";
           return 
