@@ -14,6 +14,7 @@ const PORT = 3000;
 const jwtSecret = process.env.JWT_SECRET;
 const sessionKey = process.env.SESSIONKEY;
 
+
 app.use(bodyParser.json());
 app.use(session({
     secret: sessionKey,
