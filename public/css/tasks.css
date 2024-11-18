@@ -3,8 +3,8 @@
 /* Task List Card sizing */
 
 .task-list-card {
-    flex: 2;
-    min-width: 300px;
+    flex: 1.5;  /* Changed from 2 */
+    min-width: 400px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -12,7 +12,7 @@
 
 .task-details-card {
     flex: 1;
-    min-width: 250px;
+    min-width: 400px;  /* Increased from 250px */
     position: relative;
     display: flex;
     flex-direction: column;
@@ -24,6 +24,60 @@
     align-items: center;
     justify-content: space-between;
     padding-right: 10px;
+}
+
+/* Add styles for the sort controls in the card header */
+.sort-controls {
+    display: flex;
+    align-items: center;  /* Changed from stretch */
+    gap: 10px;
+}
+
+/* Remove old select styles */
+.sort-controls select {
+    all: unset;
+}
+
+#taskSort, 
+#createExpressTask {
+    height: 36px;         /* Fixed height for both buttons */
+    min-width: 120px;
+    padding: 0 12px;      /* Adjusted padding */
+    border-radius: 6px;
+    border: 1px solid var(--primary-color);
+    background: var(--background-color);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.9em;
+    display: inline-flex; /* Changed to inline-flex */
+    align-items: center;  /* Center content vertically */
+    justify-content: center; /* Center content horizontally */
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+#createExpressTask {
+    background: var(--primary-color);
+    color: var(--background-color);
+    font-weight: 500;
+}
+
+#taskSort:hover,
+#createExpressTask:hover {
+    background: var(--secondary-color);
+    color: var(--text-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;  /* Changed to center */
+    gap: 12px;
+    height: 36px;        /* Match button height */
 }
 
 /* Task List Styles */
@@ -290,3 +344,11 @@
 #status option[value="2"] { color: #FFA726; } /* On Hold */
 #status option[value="3"] { color: #66BB6A; } /* Completed */
 #status option[value="4"] { color: #EF5350; } /* Cancelled */
+
+/* Update grid layout */
+.content-grid {
+    display: flex;
+    gap: 20px;
+    height: 100%;
+    width: 100%;
+}

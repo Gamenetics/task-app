@@ -40,15 +40,47 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('dashBoardBtn').addEventListener('click', function() {
       window.location.href = '/dashboard';
   });
+
+  document.getElementById('taskSort').addEventListener('change', (e) => {
+    currentSortOrder = e.target.value;
+    getAllTasks().then(tasks => displayTasks(tasks));
+  });
 });
 
 taskDetails.addEventListener('input', handleTaskModification);
 document.addEventListener('mousedown', handleDocumentClick);
 window.addEventListener('beforeunload', handleBeforeUnload);
 
+let currentSortOrder = 'created';
+
+// Add status priority mapping (higher number = higher priority)
+const STATUS_PRIORITY = {
+  1: 4, // In Progress - highest priority
+  0: 3, // Pending
+  2: 2, // On Hold
+  3: 1, // Completed
+  4: 0  // Cancelled - lowest priority
+};
+
+function sortTasks(tasks, sortOrder) {
+  return [...tasks].sort((a, b) => {
+    switch (sortOrder) {
+      case 'priority': return b.priority - a.priority;
+      case 'due_date':
+        if (!a.due_date) return 1;
+        if (!b.due_date) return -1;
+        return new Date(a.due_date) - new Date(b.due_date);
+      case 'status': return STATUS_PRIORITY[b.status] - STATUS_PRIORITY[a.status];
+      case 'name': return a.name.localeCompare(b.name);
+      default: return new Date(b.created_date) - new Date(a.created_date);
+    }
+  });
+}
+
 async function displayTasks(tasks) {
+  const sortedTasks = sortTasks(tasks, currentSortOrder);
   taskList.innerHTML = '';
-  tasks.forEach(task => {
+  sortedTasks.forEach(task => {
     const li = createTaskListItem(task);
     taskList.appendChild(li);
   });

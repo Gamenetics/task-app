@@ -28,10 +28,21 @@
             <div class="content-grid">
                 <div class="dashboard-card task-list-card">
                     <div class="card-header">
-                        Task List
-                        <button class="express-task-btn" id="createExpressTask" title="Add Task">
-                            +
-                        </button>
+                        <div class="header-left">Task List</div>
+                        <div class="header-right">
+                            <div class="sort-controls">
+                                <select id="taskSort" class="action-btn">
+                                    <option value="created">Sort by: Created Date</option>
+                                    <option value="priority">Sort by: Priority</option>
+                                    <option value="due_date">Sort by: Due Date</option>
+                                    <option value="status">Sort by: Status</option>
+                                    <option value="name">Sort by: Name</option>
+                                </select>
+                            </div>
+                            <button class="action-btn" id="createExpressTask" title="Add Task">
+                                + Add Task
+                            </button>
+                        </div>
                     </div>
                     <div class="card-content">
                         <ul id="taskList"></ul>
@@ -48,18 +59,20 @@
                             <input type="text" id="task-details-name" placeholder="Task Name">
                             <textarea id="task-description" placeholder="Description"></textarea>
                             <input type="date" id="due-date">
-                            <select id="priority">
-                                <option value="0">No Priority</option>
-                                <option value="1">Low</option>
-                                <option value="2">Medium</option>
-                                <option value="3">High</option>
+                            <label for="priority" class="sr-only">Priority:</label>
+                            <select id="priority" class="action-btn">
+                                <option value="0">Priority: No Priority</option>
+                                <option value="1">Priority: Low</option>
+                                <option value="2">Priority: Medium</option>
+                                <option value="3">Priority: High</option>
                             </select>
-                            <select id="status">
-                                <option value="0">Pending</option>
-                                <option value="1">In Progress</option>
-                                <option value="2">On Hold</option>
-                                <option value="3">Completed</option>
-                                <option value="4">Cancelled</option>
+                            <label for="status" class="sr-only">Status:</label>
+                            <select id="status" class="action-btn">
+                                <option value="0">Status: Pending</option>
+                                <option value="1">Status: In Progress</option>
+                                <option value="2">Status: On Hold</option>
+                                <option value="3">Status: Completed</option>
+                                <option value="4">Status: Cancelled</option>
                             </select>
                             <p class="save-notice">Changes will be saved automatically when you click outside of
                     this menu.</p>
