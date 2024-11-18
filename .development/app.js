@@ -228,7 +228,7 @@ async function generateTokens(user) {
         {
             accountId: user.id
         },
-        jwtSecret, { expiresIn: '10s' }
+        jwtSecret, { expiresIn: '5m' }
     );//1h
     await storeRefreshToken(user.id, refreshToken, 2 * 60);
 
