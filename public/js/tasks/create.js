@@ -128,5 +128,20 @@ function createTaskDetails(task) {
         dueDate.textContent = "Due Date: " + new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: '2-digit' }).format(new Date(task.due_date));
         taskDetails.appendChild(dueDate);
     }
+
+    // Add creation date
+    if (task.created_date) {
+        const creationDate = document.createElement('div');
+        creationDate.classList.add('creation-date');
+        creationDate.textContent = "Created: " + new Intl.DateTimeFormat('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(new Date(task.created_date));
+        taskDetails.appendChild(creationDate);
+    }
+
     return taskDetails;
 }

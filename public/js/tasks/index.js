@@ -15,7 +15,6 @@ const taskDescriptionTextarea = document.getElementById('task-description');
 const dueDateInput = document.getElementById('due-date');
 const statusSelect = document.getElementById('status');
 const prioritySelect = document.getElementById('priority');
-const createDateElement = document.getElementById('create-date');
 
 const MAX_TASK_NAME_LENGTH = 30;
 const MAX_TASK_DESCRIPTION_LENGTH = 100;
@@ -110,7 +109,6 @@ async function loadTaskDetails(taskId) {
     if (task.due_date) {
       dueDateInput.value = new Date(task.due_date).toISOString().slice(0, 10);
     } else dueDateInput.value = null
-    createDateElement.textContent = `Created on ${formatDate(task.created_date)}`;
     statusSelect.value = task.status;
     prioritySelect.value = task.priority;
   }
