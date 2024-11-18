@@ -24,7 +24,6 @@ app.use(session({
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 
-
 app.get('/dashboard', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views/dashboard.html'));
 });
@@ -70,10 +69,6 @@ const authenticateToken = async (req, res, next) => {
     // Check if both tokens are valid
     jwt.verify(refreshToken, jwtSecret, async (err, user) => {
         if (err) {
-            if(req.session.userId === 1) {
-                return next();
-            }
-            
             req.session.destroy(err => {
                 if (err) {
                     console.error('Session destroy error:', err);
@@ -122,7 +117,7 @@ app.get('/api/topNavOverlay', isAuthenticated, (req, res) => {
 });
 app.get('/api/authenticateToken', authenticateToken, (req, res) => {
     req.session.isAuthenticated = true;
-    req.session.userId = req.user.accountId;//save user id
+    req.session.userId = req.user.accountId; // save user id
     res.sendStatus(204);
 });
 
