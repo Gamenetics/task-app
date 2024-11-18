@@ -2,6 +2,8 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
+const RedisStore = require('connect-redis').default;
+const { createClient } = require('redis');
 const readline = require('readline');
 const bodyParser = require('body-parser');
 const jwt = require('jsonwebtoken')
@@ -15,11 +17,43 @@ const jwtSecret = process.env.JWT_SECRET;
 const sessionKey = process.env.SESSIONKEY;
 
 app.use(bodyParser.json());
+
+// Initialize Redis client
+if (!process.env.REDIS_URL) {
+    console.error('REDIS_URL environment variable is required');
+    process.exit(1);
+}
+
+const redisClient = createClient({
+    url: process.env.REDIS_URL
+});
+
+// Handle Redis connection errors
+redisClient.on('error', (err) => {
+    console.error('Redis client error:', err);
+    process.exit(1);
+});
+
+redisClient.connect().catch(err => {
+    console.error('Redis connection failed:', err);
+    process.exit(1);
+});
+
+// Initialize store
+const redisStore = new RedisStore({
+    client: redisClient,
+    prefix: 'session:',
+});
+
 app.use(session({
+    store: redisStore,
     secret: sessionKey,
     resave: false,
     saveUninitialized: false,//Don't need to save their session unless they logged in
-    cookie: { secure: false } // Set to true if using HTTPS
+    cookie: { 
+        secure: false, // Set to true if using HTTPS
+        maxAge: 1000 * 60 * 60 * 24 // 24 hours
+    }
 }));
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(bodyParser.urlencoded({ extended: false }));
