@@ -9,7 +9,8 @@
     "sqlite3": "^5.1.7"
   },
   "scripts": {
-    "start": "node .development/app.js"
+    "start": "node .development/app.js",
+    "setsecurity": "node scripts/setsecurity.js"
   },
   "name": "assessment12_1",
   "version": "1.0.0",
