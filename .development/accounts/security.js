@@ -7,11 +7,6 @@ module.exports = {
 };
 
 function isAuthenticated(req, res, next) {
-    // Add debug logging
-    console.log('Session state:', req.session);
-    console.log('Is authenticated:', req.session.isAuthenticated);
-    console.log('User ID:', req.session.userId);
-
     if (req.session && req.session.isAuthenticated && req.session.userId) {
         return next();
     }
