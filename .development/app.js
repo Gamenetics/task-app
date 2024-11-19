@@ -18,7 +18,8 @@ const SQLiteStore = require('connect-sqlite3')(session);
 
 // Make development the default, only use production settings if explicitly set
 const isProd = process.env.NODE_ENV === 'production';
-
+//Change between localhost or deployment
+const host = isProd ? '0.0.0.0' : 'localhost';
 // Configure session store with auto-cleanup
 const sessionStore = new SQLiteStore({
     db: isProd ? 'sessions.db' : ':memory:',
@@ -561,9 +562,6 @@ app.put('/api/ResetPassword', limiter, async (req, res) => {
         return res.status(500).json({ feedback: "Error changing password" });
     }
 });
-
-//Change between localhost or deployment
-const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost';
 
 app.listen(PORT, host, () => {
     console.log(`Server running at http://${host}:${PORT}`);

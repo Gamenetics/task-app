@@ -5,7 +5,7 @@ const path = require('path');
  * Production configuration - uncomment to enable
  * const isProd = process.env.NODE_ENV === 'production';
  */
-const isProd = false; // Development by default
+const isProd = process.env.NODE_ENV === 'production';
 const db = new sqlite3.Database(path.join(__dirname, '../.db', 'database.db'),
     (err) => {
         if (err) {
