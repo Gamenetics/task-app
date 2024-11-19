@@ -678,9 +678,22 @@ db.serialize(() => {
 */
 
 // Add cleanup on server shutdown
+// In app.js
 process.on('SIGINT', () => {
-    sessionStore.close(() => {
-        console.log('Session store closed');
+    // Close database connection
+    if (db) {
+        db.close(() => {
+            console.log('Database connection closed');
+        });
+    }
+    
+    // Optional: Destroy sessions
+    if (sessionStore && sessionStore.db) {
+        sessionStore.db.close(() => {
+            console.log('Session store closed');
+            process.exit(0);
+        });
+    } else {
         process.exit(0);
-    });
+    }
 });
