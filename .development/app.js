@@ -28,7 +28,6 @@ const sessionStore = new SQLiteStore({
     cleanupInterval: 15 * 60 * 1000, // 15 minutes
     // Sessions expire after 24 hours of inactivity
     expires: 24 * 60 * 60 * 1000, // 24 hours
-    secret: sessionKey // Add the session secret here
 });
 
 app.use(bodyParser.json());
