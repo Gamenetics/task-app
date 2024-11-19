@@ -7,11 +7,16 @@ module.exports = {
 };
 
 function isAuthenticated(req, res, next) {
-    if (req.session.isAuthenticated) {
-        return next(); // User is authenticated, proceed to the next middleware
+    // Add debug logging
+    console.log('Session state:', req.session);
+    console.log('Is authenticated:', req.session.isAuthenticated);
+    console.log('User ID:', req.session.userId);
+
+    if (req.session && req.session.isAuthenticated && req.session.userId) {
+        return next();
     }
-    console.log("unauthorised, sending to login")
-    return res.redirect('/login?invalid=true'); // Redirect unauthenticated users trying to access protected routes
+    console.log("unauthorised, sending to login");
+    return res.redirect('/login?invalid=true');
 }
 
 async function hashPassword(password) {

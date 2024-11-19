@@ -23,7 +23,7 @@ const host = isProd ? '0.0.0.0' : 'localhost';
 // Configure session store with auto-cleanup
 const sessionStore = new SQLiteStore({
     db: isProd ? 'sessions.db' : ':memory:',
-    dir: isProd ? './.db' : undefined,
+    dir: isProd ? '../.db' : undefined,
     table: 'sessions',
     // Cleanup runs every 5 minutes to remove expired sessions
     cleanupInterval: 15 * 60 * 1000, // 15 minutes
