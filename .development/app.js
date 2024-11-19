@@ -39,7 +39,7 @@ app.use(session({
     saveUninitialized: false,//Don't need to save their session unless they logged in
     cookie: { 
         // Only use secure cookies in production (requires HTTPS)
-        secure: isProd, // Only use secure cookies in production
+        secure: false, // Only use secure in production
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
         sameSite: 'lax', // Protect against CSRF
         httpOnly: true
