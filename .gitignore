@@ -1,8 +1,11 @@
+# First ignore specific files
 node_modules/
 .vscode/
 *.code-workspace
 .env
-.db/
 *.db
+
+# Then ignore directory contents but keep dir
+.db/*
 !.db/.gitkeep
 !schema.sql
