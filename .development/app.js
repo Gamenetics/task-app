@@ -19,9 +19,7 @@ const SQLiteStore = require('connect-sqlite3')(session);
 
 // Make development the default, only use production settings if explicitly set
 const isProd = process.env.NODE_ENV === 'production';
-//Change between localhost or deployment
-//const host = isProd ? '0.0.0.0' : 'localhost';
-const host = '127.0.0.1'
+const host = '127.0.0.1'//Its not working, fix it
 // Configure session store with auto-cleanup
 const sessionStore = new SQLiteStore({
     db: isProd ? 'sessions.db' : ':memory:',
