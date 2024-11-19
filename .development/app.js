@@ -14,13 +14,34 @@ const PORT = 3000;
 const jwtSecret = process.env.JWT_SECRET;
 const sessionKey = process.env.SESSIONKEY;
 
+const SQLiteStore = require('connect-sqlite3')(session);
+
+// Make development the default, only use production settings if explicitly set
+const isProd = process.env.NODE_ENV === 'production';
+
+// Configure session store with auto-cleanup
+const sessionStore = new SQLiteStore({
+    db: isProd ? 'sessions.db' : ':memory:',
+    dir: isProd ? './.db' : undefined,
+    table: 'sessions',
+    // Cleanup runs every 5 minutes to remove expired sessions
+    cleanupInterval: 15 * 60 * 1000, // 15 minutes
+    // Sessions expire after 24 hours of inactivity
+    expires: 24 * 60 * 60 * 1000 // 24 hours
+});
 
 app.use(bodyParser.json());
 app.use(session({
+    store: sessionStore,
     secret: sessionKey,
     resave: false,
     saveUninitialized: false,//Don't need to save their session unless they logged in
-    cookie: { secure: false } // Set to true if using HTTPS
+    cookie: { 
+        // Only use secure cookies in production (requires HTTPS)
+        secure: isProd, // Only use secure cookies in production
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        sameSite: 'lax' // Protect against CSRF
+    } 
 }));
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(bodyParser.urlencoded({ extended: false }));
@@ -193,10 +214,8 @@ app.post('/api/setSecurityQuestion', isAuthenticated, async (req, res) => {
 
 app.get('/login', (req, res) => {
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/auth/login.html'));
-    //db.all(`SELECT name FROM sqlite_master WHERE type='table';`, [], (err, tables) => {
-    //if (err) return console.error('Error fetching tables:', err.message);
-    //});
 });
+
 app.get('/signup', (req, res) => {
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/auth/signup.html'));
 });
@@ -223,7 +242,7 @@ async function generateAccessToken(user) {
             accountId: user.id,
             username: user.username
         },
-        jwtSecret, { expiresIn: '30s' }
+        jwtSecret, { expiresIn: '15m' }
     );//1h
 }
 async function generateTokens(user) {
@@ -232,7 +251,7 @@ async function generateTokens(user) {
         {
             accountId: user.id
         },
-        jwtSecret, { expiresIn: '5m' }
+        jwtSecret, { expiresIn: '1d' }
     );//1h
     await storeRefreshToken(user.id, refreshToken, 2 * 60);
 
@@ -390,7 +409,19 @@ app.post('/createExpressTask', isAuthenticated, async (req, res) => {
         }
     })
 });
+function createTask(name, account_id, callback) {
+    const sql = `INSERT INTO tasks (name, account_id)
+                 VALUES (?, ?)`;
 
+    db.run(sql, [name, account_id], function (err) {
+        if (err) {
+            console.error('Error creating task:', err);
+            callback(err, null);
+            return;
+        }
+        callback(null, { id: this.lastID }); // Return the ID of the newly created task
+    });
+}
 app.delete('/deleteTask/:id', isAuthenticated, (req, res) => {
     const taskId = req.params.id;
 
@@ -596,7 +627,8 @@ function generateRandomPassword() {
     return password;
 }
 
-/**db.serialize(() => {
+/* Uncomment this section to reset and initialize the database
+db.serialize(() => {
     db.run("DROP TABLE IF EXISTS accounts", (err) => {
         if (err) {
             console.error('Error dropping accounts table:', err);
@@ -642,33 +674,13 @@ function generateRandomPassword() {
             UPDATE accounts SET securityQuestion = 'test:test' WHERE id = 1
         `)
     })
-    
-    createTask("test", 1, (err, result) => {
-        if (err) {
-            console.error('Could not create task:', err);
-        } else {
-            console.log('Task created with ID:', result.id);
-        }
-    })
-    createTask("realtask", 1, (err, result) => {
-        if (err) {
-            console.error('Could not create task:', err);
-        } else {
-            console.log('Task created with ID:', result.id);
-        }
-    });
-});   */
-    
-function createTask(name, account_id, callback) {
-    const sql = `INSERT INTO tasks (name, account_id)
-                 VALUES (?, ?)`;
+});
+*/
 
-    db.run(sql, [name, account_id], function (err) {
-        if (err) {
-            console.error('Error creating task:', err);
-            callback(err, null);
-            return;
-        }
-        callback(null, { id: this.lastID }); // Return the ID of the newly created task
+// Add cleanup on server shutdown
+process.on('SIGINT', () => {
+    sessionStore.close(() => {
+        console.log('Session store closed');
+        process.exit(0);
     });
-}
+});

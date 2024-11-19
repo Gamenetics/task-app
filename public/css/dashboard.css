@@ -235,46 +235,76 @@
     padding: 15px 0;
 }
 
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding: 10px;
+    margin-bottom: 20px;
+}
+
 .metric-item {
     text-align: center;
     background-color: var(--background-color);
-    padding: 15px;
+    padding: 20px 15px;
     border-radius: 8px;
     border: 1px solid var(--primary-color);
-    flex: 1;
-    margin: 0 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100px;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.metric-item:hover {
+    transform: translateY(-2px);
+    background-color: var(--secondary-color);
 }
 
 .metric-value {
-    display: block;
-    font-size: 1.8em;
+    font-size: 1.6em;
     font-weight: bold;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
+    color: var(--text-color);
 }
 
 .metric-label {
-    font-size: 0.9em;
-    opacity: 0.8;
+    font-size: 0.85em;
+    opacity: 0.9;
+    color: var(--text-color);
 }
 
 .quick-links {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 0 10px;
+    padding: 0 10px 10px;
 }
 
 .metric-btn {
-    padding: 12px;
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
     border-radius: 8px;
     border: 1px solid var(--primary-color);
     background-color: var(--background-color);
     color: var(--text-color);
     cursor: pointer;
     transition: all 0.2s ease;
+    font-size: 0.95em;
 }
 
 .metric-btn:hover {
     background-color: var(--secondary-color);
     transform: translateY(-2px);
+}
+
+.metrics-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.metrics-row:last-child {
+    margin-bottom: 0;
 }

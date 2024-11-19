@@ -1,5 +1,4 @@
 // scripts/setsecurity.js
-const sqlite3 = require('sqlite3').verbose();
 const db = require('../.development/db');
 
 const userId = process.argv[2];

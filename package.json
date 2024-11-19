@@ -1,18 +1,21 @@
 {
   "dependencies": {
     "argon2": "^0.41.1",
-    "connect-redis": "^7.1.1",
+    "connect-sqlite3": "^0.9.15",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "express-rate-limit": "^7.4.1",
     "express-session": "^1.18.1",
     "jsonwebtoken": "^9.0.2",
-    "redis": "^4.7.0",
     "sqlite3": "^5.1.7"
   },
   "scripts": {
     "start": "node .development/app.js",
-    "setsecurity": "node scripts/setsecurity.js"
+    "setsecurity": "node scripts/setsecurity.js",
+    "db:init": "sqlite3 ./.db/database.db < schema.sql",
+    "prestart": "npm run db:init",
+    "db:clear": "node scripts/clear-db.js",
+    "db:reset": "npm run db:clear && npm run db:init"
   },
   "name": "assessment12_1",
   "version": "1.0.0",

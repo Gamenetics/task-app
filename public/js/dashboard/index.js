@@ -1,4 +1,5 @@
 import { createNotificationItem } from './create.js';
+import { getAllTasks } from '../db/index.js';
 
 const notificationsContainerEl = document.getElementById('notification-container');
 
@@ -92,22 +93,61 @@ function displayNotifications(notifications) {
     });
 }
 
+async function loadTaskMetrics() {
+    try {
+        const tasks = await getAllTasks();
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // Include all tasks except cancelled ones
+        const activeTasks = tasks.filter(task => task.status !== 4);
+        
+        const totalTasks = activeTasks.length;
+        const completedTasks = activeTasks.filter(task => task.status === 3).length; // status 3 = completed
+        const overdueTasks = activeTasks.filter(task => {
+            // Skip completed, cancelled, and on-hold tasks
+            if (!task.due_date || task.status === 2 || task.status === 3 || task.status === 4) return false;
+            const dueDate = new Date(task.due_date);
+            return dueDate < today;
+        }).length;
+        const dueTodayTasks = activeTasks.filter(task => {
+            // Skip completed, cancelled, and on-hold tasks
+            if (!task.due_date || task.status === 2 || task.status === 3 || task.status === 4) return false;
+            const dueDate = new Date(task.due_date);
+            dueDate.setHours(0, 0, 0, 0);
+            return dueDate.getTime() === today.getTime();
+        }).length;
+
+        document.getElementById('total-tasks').textContent = totalTasks;
+        document.getElementById('completed-tasks').textContent = completedTasks;
+        document.getElementById('overdue-tasks').textContent = overdueTasks;
+        document.getElementById('due-today').textContent = dueTodayTasks;
+    } catch (error) {
+        console.error('Error loading task metrics:', error);
+        ['total-tasks', 'completed-tasks', 'overdue-tasks', 'due-today'].forEach(id => {
+            document.getElementById(id).textContent = 'N/A';
+        });
+        document.getElementById('viewAllBtn').textContent = 'View All';
+    }
+}
+
 async function initializePage() {
     try {
-        // Show loading state
         document.getElementById('dashboard-content')?.classList.add('loading');
-        
         await fetchNotifications();
+        await loadTaskMetrics();
     } catch (error) {
-        throw error; // Propagate to main error handler
+        throw error;
     } finally {
-        // Remove loading state
         document.getElementById('dashboard-content')?.classList.remove('loading');
     }
-  }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tasksBtn').addEventListener('click', function() {
+        window.location.href = '/tasks';
+    });
+    document.getElementById('viewAllBtn').addEventListener('click', function() {
         window.location.href = '/tasks';
     });
     initializePage().catch(error => {

@@ -1,4 +1,4 @@
-<html>
+<html lang="en">
 
 <head>
     <link rel="stylesheet" href="/css/config.css">
@@ -40,7 +40,7 @@
                 <div class="dashboard-card">
                     <div class="card-header">Task Insights</div>
                     <div class="card-content">
-                        <div class="metrics-container">
+                        <div class="metrics-grid">
                             <div class="metric-item">
                                 <span class="metric-value" id="total-tasks">N/A</span>
                                 <span class="metric-label">Total Tasks</span>
@@ -49,10 +49,17 @@
                                 <span class="metric-value" id="completed-tasks">N/A</span>
                                 <span class="metric-label">Completed</span>
                             </div>
+                            <div class="metric-item">
+                                <span class="metric-value" id="overdue-tasks">N/A</span>
+                                <span class="metric-label">Overdue</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-value" id="due-today">N/A</span>
+                                <span class="metric-label">Due Today</span>
+                            </div>
                         </div>
                         <div class="quick-links">
-                            <button class="metric-btn" id="newTaskBtn">N/A</button>
-                            <button class="metric-btn" id="viewAllBtn">N/A</button>
+                            <button class="metric-btn" id="viewAllBtn">View All Tasks</button>
                         </div>
                     </div>
                 </div>
