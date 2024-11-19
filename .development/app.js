@@ -232,7 +232,7 @@ async function generateTokens(user) {
         {
             accountId: user.id
         },
-        jwtSecret, { expiresIn: '10s' }
+        jwtSecret, { expiresIn: '5m' }
     );//1h
     await storeRefreshToken(user.id, refreshToken, 2 * 60);
 
@@ -596,8 +596,22 @@ function generateRandomPassword() {
     return password;
 }
 
-// Create a table
 /**db.serialize(() => {
+    db.run("DROP TABLE IF EXISTS accounts", (err) => {
+        if (err) {
+            console.error('Error dropping accounts table:', err);
+        } else {
+            console.log('Accounts table dropped');
+        }
+    });
+
+    db.run("DROP TABLE IF EXISTS tasks", (err) => {
+        if (err) {
+            console.error('Error dropping tasks table:', err);
+        } else {
+            console.log('Tasks table dropped');
+        }
+    });
     db.run(`
         CREATE TABLE IF NOT EXISTS accounts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -643,7 +657,7 @@ function generateRandomPassword() {
             console.log('Task created with ID:', result.id);
         }
     });
-});  */
+});   */
     
 function createTask(name, account_id, callback) {
     const sql = `INSERT INTO tasks (name, account_id)
