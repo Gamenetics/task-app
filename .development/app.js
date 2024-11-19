@@ -35,13 +35,14 @@ app.use(bodyParser.json());
 app.use(session({
     store: sessionStore,
     secret: sessionKey,
-    resave: false,
+    resave: true, // Changed to true to ensure session is saved
     saveUninitialized: false,//Don't need to save their session unless they logged in
     cookie: { 
         // Only use secure cookies in production (requires HTTPS)
         secure: isProd, // Only use secure cookies in production
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
-        sameSite: 'lax' // Protect against CSRF
+        sameSite: 'lax', // Protect against CSRF
+        httpOnly: true
     } 
 }));
 app.use(express.static(path.join(__dirname, '../public')));
@@ -95,13 +96,16 @@ const authenticateToken = async (req, res, next) => {
     // Check if both tokens are valid
     jwt.verify(refreshToken, jwtSecret, async (err, user) => {
         if (err) {
-            req.session.destroy(err => {
-                if (err) {
-                    console.error('Session destroy error:', err);
-                    res.sendStatus(204)
-                }
-                return res.status(401).json({ redirect: '/login' });
+            await new Promise((resolve, reject) => {
+                req.session.destroy(err => {
+                    if (err) {
+                        console.error('Session destroy error:', err);
+                        reject(err);
+                    }
+                    resolve();
+                });
             });
+            return res.status(401).json({ redirect: '/login' });
         } else {
             req.user = user
             jwt.verify(accessToken, jwtSecret, async (err, accessTokenUser) => {
@@ -141,10 +145,27 @@ app.get('/api/settingsOverlay', isAuthenticated, (req, res) => {
 app.get('/api/topNavOverlay', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views', 'templates', 'topNavOverlay.html'));
 });
-app.get('/api/authenticateToken', authenticateToken, (req, res) => {
-    req.session.isAuthenticated = true;
-    req.session.userId = req.user.accountId; // save user id
-    res.sendStatus(204);
+app.get('/api/authenticateToken', authenticateToken, async (req, res) => {
+    try {
+        req.session.isAuthenticated = true;
+        req.session.userId = req.user.accountId;
+        
+        // Wait for session to be saved
+        await new Promise((resolve, reject) => {
+            req.session.save((err) => {
+                if (err) {
+                    console.error('Session save error:', err);
+                    reject(err);
+                }
+                resolve();
+            });
+        });
+        
+        res.sendStatus(204);
+    } catch (error) {
+        console.error("Session save error:", error);
+        res.status(500).json({ error: 'Failed to save session' });
+    }
 });
 
 app.post('/api/getSecurityQuestion', async (req, res) => {
@@ -221,20 +242,30 @@ app.get('/signup', (req, res) => {
     req.session.isAuthenticated ? res.redirect('/dashboard') : res.sendFile(path.join(__dirname, '../views/auth/signup.html'));
 });
 
-app.post('/logout', (req, res) => {
+app.post('/logout', async (req, res) => {
     const userId = req.session.userId;
-    req.session.destroy(err => {
-        if (err) {
-            return res.redirect('/dashboard'); // Redirect back if there's an error
-        }
-        db.run(`UPDATE accounts SET refreshToken = NULL WHERE id = ?`, [userId], err => {
-            if (err) {
-                console.log(err)
-                return res.status(500).json({ error: 'Failed to delete refresh token' });
-            }
-            res.redirect('/login'); // Redirect to login page after logout
+    try {
+        // Wait for session destruction to complete
+        await new Promise((resolve, reject) => {
+            req.session.destroy(err => {
+                if (err) reject(err);
+                resolve();
+            });
         });
-    });
+        
+        // After session is destroyed, update the database
+        await new Promise((resolve, reject) => {
+            db.run(`UPDATE accounts SET refreshToken = NULL WHERE id = ?`, [userId], err => {
+                if (err) reject(err);
+                resolve();
+            });
+        });
+        
+        res.redirect('/login');
+    } catch (error) {
+        console.error('Logout error:', error);
+        res.redirect('/dashboard');
+    }
 });
 
 async function generateAccessToken(user) {
@@ -282,38 +313,45 @@ async function storeRefreshToken(userId, refreshToken, expiresIn) {
 app.post('/login', limiter, async (req, res) => {
     const { name, password } = req.body;
     
-    //Username and password must be > 3 and > 8 characters. This is checked on client-side but should be checked again to maintain security
     if (!(name.length >= 3 && name.length <= 15,
         password.length >= 8 && password.length <= 32)) return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
     if (name === password) return res.status(401).json({ feedback: "Password cannot be the same as your username" });
-        try {
-        const rows = await new Promise((resolve, reject) => {//Get all accounts from database
+    try {
+        const rows = await new Promise((resolve, reject) => {
             db.all(`SELECT * FROM accounts`, [], (err, rows) => {
-                if (err) {
-                    return reject(err);
-                }
+                if (err) return reject(err);
                 resolve(rows);
             });
         });
-        //Finds user through name comparison after lowercase
         const user = rows.find(row => row.username.toLowerCase() === name.trim().toLowerCase());
-        if (!user) {//If no user, return error
+        if (!user) {
             return res.status(401).json({ feedback: "Account doesn't exist!" });
-        }//Check password separately as Argon2 can be demanding.
-        else if (await verifyPassword(user.password, password)) {//password is valid for the account
-            await new Promise(resolve => setTimeout(resolve, 500));//Remove this later
+        }//Check password separate as Argon2 is resource intensive
+        if (await verifyPassword(user.password, password)) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Set session before generating tokens
             req.session.isAuthenticated = true;
-            req.session.userId = user.id;// TODO remove this and convert to JWT
-            const accessToken = await generateTokens(user)
+            req.session.userId = user.id;
+            
+            // Save session before proceeding
+            await new Promise((resolve, reject) => {
+                req.session.save(err => {
+                    if (err) reject(err);
+                    resolve();
+                });
+            });
+
+            const accessToken = await generateTokens(user);
+            
             return res.json({
                 accessToken,
                 redirect: '/dashboard',
                 userDetails: {
-                    accountId: user.id, // Assuming you have an account ID in your user object
-                    username: user.username//encrypt this later
+                    accountId: user.id,
+                    username: user.username
                 }
             });
-
         } else {
             return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
         }
@@ -361,6 +399,27 @@ app.post('/signup', limiter, async (req, res) => {
             return res.status(401).send({ feedback: "This username already exists." });
         }
         await createUser(db, name, password);
+        
+        // After creating user, get the user data
+        const user = await new Promise((resolve, reject) => {
+            db.get(`SELECT * FROM accounts WHERE username = ?`, [name], (err, row) => {
+                if (err) return reject(err);
+                resolve(row);
+            });
+        });
+
+        // Set up session immediately after creating user
+        req.session.isAuthenticated = true;
+        req.session.userId = user.id;
+        
+        // Save session before redirecting
+        await new Promise((resolve, reject) => {
+            req.session.save(err => {
+                if (err) reject(err);
+                resolve();
+            });
+        });
+
         return res.json({ redirect: '/login?success=true' });
     } catch (error) {
         console.error("Error:", error);
