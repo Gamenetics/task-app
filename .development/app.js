@@ -8,6 +8,7 @@ const jwt = require('jsonwebtoken')
 const rateLimit = require('express-rate-limit');
 const db = require('./db');
 const { isAuthenticated, createUser, verifyPassword, hashPassword } = require('./accounts/index');
+const serverWorkers = require('./serverworkers');
 const app = express();
 const PORT = 3000;
 
@@ -19,7 +20,8 @@ const SQLiteStore = require('connect-sqlite3')(session);
 // Make development the default, only use production settings if explicitly set
 const isProd = process.env.NODE_ENV === 'production';
 //Change between localhost or deployment
-const host = isProd ? '0.0.0.0' : 'localhost';
+//const host = isProd ? '0.0.0.0' : 'localhost';
+const host = '127.0.0.1'
 // Configure session store with auto-cleanup
 const sessionStore = new SQLiteStore({
     db: isProd ? 'sessions.db' : ':memory:',
@@ -39,7 +41,7 @@ app.use(session({
     saveUninitialized: false,//Don't need to save their session unless they logged in
     cookie: { 
         // Only use secure cookies in production (requires HTTPS)
-        secure: false, // Only use secure in production
+        secure: true, // Only use secure in production
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
         sameSite: 'lax', // Protect against CSRF
         httpOnly: true
