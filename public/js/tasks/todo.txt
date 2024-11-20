@@ -1,0 +1,69 @@
+// Example task operations with offline support
+async function updateTask(taskId, data) {
+  try {
+    if (!navigator.onLine) {
+      // Store in IndexedDB
+      await storeOfflineChange({
+        type: 'UPDATE',
+        taskId,
+        data,
+        timestamp: Date.now()
+      });
+      return;
+    }
+    // Normal online operation
+    await fetch(`/api/tasks/${taskId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  } catch (error) {
+    // Handle failed online request
+    await storeOfflineChange({
+      type: 'UPDATE',
+      taskId,
+      data,
+      timestamp: Date.now()
+    });
+  }
+}
+
+//----
+class SyncManager {
+  async syncOfflineChanges() {
+    const changes = await getStoredChanges();
+    const conflicts = [];
+
+    for (const change of changes) {
+      try {
+        switch (change.type) {
+          case 'CREATE':
+            await createTask(change.data);
+            break;
+          case 'UPDATE':
+            const serverTask = await fetchTask(change.taskId);
+            if (serverTask.lastModified > change.timestamp) {
+              conflicts.push({ local: change, server: serverTask });
+            } else {
+              await updateTask(change.taskId, change.data);
+            }
+            break;
+          case 'DELETE':
+            await deleteTask(change.taskId);
+            break;
+        }
+      } catch (error) {
+        console.error('Sync failed:', error);
+      }
+    }
+
+    if (conflicts.length > 0) {
+      showConflictDialog(conflicts);
+    }
+  }
+}
+
+// Initialize and use
+const syncManager = new SyncManager();
+window.addEventListener('online', () => {
+  syncManager.syncOfflineChanges();
+});

@@ -8,7 +8,6 @@ const jwt = require('jsonwebtoken')
 const rateLimit = require('express-rate-limit');
 const db = require('./db');
 const { isAuthenticated, createUser, verifyPassword, hashPassword } = require('./accounts/index');
-//const serverWorkers = require('./serverworkers');
 const app = express();
 const PORT = 3000;
 
@@ -50,6 +49,22 @@ app.use(bodyParser.urlencoded({ extended: false }));
 
 // Enable trust proxy
 app.set('trust proxy', 1);
+
+// Configure PWA headers
+app.use((req, res, next) => {
+    res.setHeader('Service-Worker-Allowed', '/');
+    next();
+});
+
+// Serve service worker from root
+app.get('/serviceworker.js', (req, res) => {
+    res.sendFile(path.join(__dirname, '../serverworker.js'));
+});
+
+// Add offline fallback page
+app.get('/offline.html', (req, res) => {
+    res.sendFile(path.join(__dirname, '../views/offline.html'));
+});
 
 app.get('/dashboard', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../views/dashboard.html'));

@@ -2,6 +2,7 @@ import { createTaskListItem } from './create.js';
 import { getTaskData } from '../db/index.js';
 import { formatDate, sanitiseInput } from '../utils.js';
 import { syncTasksWithDB, updateTaskFields, getAllTasks } from '../db/index.js';
+import { storeLocalVersion, getModifiedTasks } from '../indexedDB.js';
 export let selectedTaskId;//selected task ID
 let taskModified = false;
 const modifiedTaskIds = [];
@@ -181,6 +182,9 @@ async function handleDocumentClick(event) {
 let isSaving = false;
 let saveQueue = Promise.resolve(); // Initialize empty promise chain
 
+// Track modified tasks
+let modifiedTasks = new Set();
+
 // Define the saveTaskDetails function
 async function saveTaskDetails() {
   saveQueue = saveQueue.then(async () => {
@@ -199,6 +203,13 @@ async function saveTaskDetails() {
       );
 
       if (Object.keys(filteredUpdates).length > 0) {
+        if (!navigator.onLine) {
+          // Mark task as modified locally
+          modifiedTasks.add(selectedTaskId);
+          // Store local version
+          await storeLocalVersion(selectedTaskId, updates);
+          return;
+        }
         // Update local DB first
         await updateTaskFields(selectedTaskId, filteredUpdates);
 
@@ -231,3 +242,51 @@ function handleBeforeUnload(event) {
     return 'You have unsaved changes. Are you sure you want to leave this page?';
   }
 }
+
+// Add conflict detection when coming online
+window.addEventListener('online', async () => {
+    const modifiedTasks = await getModifiedTasks();
+    if (modifiedTasks.length > 0) {
+        showConflictDialog(modifiedTasks);
+    }
+});
+
+// Show conflict resolution dialog
+function showConflictDialog(tasks) {
+    const dialog = document.createElement('div');
+    dialog.className = 'conflict-dialog';
+    dialog.innerHTML = `
+        <h3>Changes made while offline</h3>
+        <p>Choose which version to keep:</p>
+        <div class="task-conflicts"></div>
+    `;
+
+    tasks.forEach(task => {
+        const conflictItem = document.createElement('div');
+        conflictItem.innerHTML = `
+            <h4>Task: ${task.data.name}</h4>
+            <button onclick="keepLocal(${task.id})">Keep Local Version</button>
+            <button onclick="keepServer(${task.id})">Keep Server Version</button>
+            <button onclick="merge(${task.id})">Merge Changes</button>
+        `;
+        dialog.querySelector('.task-conflicts').appendChild(conflictItem);
+    });
+
+    document.body.appendChild(dialog);
+};
+
+// Show conflict dialog when back online
+window.addEventListener('online', async () => {
+    if (modifiedTasks.size > 0) {
+        const dialog = document.createElement('div');
+        dialog.className = 'conflict-dialog';
+        dialog.innerHTML = `
+            <div class="dialog-content">
+                <h3>Some tasks were modified offline</h3>
+                <button onclick="syncAllTasks()">Use Server Version</button>
+                <button onclick="keepLocalChanges()">Keep My Changes</button>
+            </div>
+        `;
+        document.body.appendChild(dialog);
+    }
+});
