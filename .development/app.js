@@ -42,7 +42,7 @@ app.use(session({
         secure: false, // Only use secure in production
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
         sameSite: 'lax', // Protect against CSRF
-        httpOnly: true
+        dOnly: true
     } 
 }));
 app.use(express.static(path.join(__dirname, '../public')));
