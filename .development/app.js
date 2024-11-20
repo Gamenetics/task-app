@@ -8,7 +8,7 @@ const jwt = require('jsonwebtoken')
 const rateLimit = require('express-rate-limit');
 const db = require('./db');
 const { isAuthenticated, createUser, verifyPassword, hashPassword } = require('./accounts/index');
-const serverWorkers = require('./serverworkers');
+//const serverWorkers = require('./serverworkers');
 const app = express();
 const PORT = 3000;
 
