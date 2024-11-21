@@ -33,12 +33,12 @@
     display: flex;           /* Add flex display */
     align-items: center;     /* Center vertically */
     justify-content: center; /* Center horizontally */
-    height: 100%;           /* Match height with other elements */
+    height: fit-content;
 }
 
 .dashboard-content {
     padding: 0 20px;
-    height: calc(100% - 80px); /* Adjust for header */
+    height: 100%; /* Adjust for header */
     overflow: hidden;
 }
 
@@ -133,7 +133,6 @@
     gap: 30px; /* Increased gap between cards */
     height: calc(100% - 20px); /* Add some space at bottom */
     overflow: hidden;
-    padding-bottom: 30px; /* Add padding at bottom */
 }
 
 #quick-task-form {

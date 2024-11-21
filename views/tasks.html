@@ -1,10 +1,12 @@
 <html lang="en">
 <head>
-   
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/config.css">
-    <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/settings.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/tasks.css">
+    
     <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap" rel="stylesheet">
     <title>TaskSync</title>
@@ -63,17 +65,17 @@
                             <label for="priority" class="sr-only">Priority:</label>
                             <select id="priority" class="action-btn">
                                 <option value="0">Priority: No Priority</option>
-                                <option value="1">Priority: Low</option>
-                                <option value="2">Priority: Medium</option>
-                                <option value="3">Priority: High</option>
+                                <option value="1" style="color:#4CAF50">Priority: Low</option>
+                                <option value="2" style="color:#FFA726">Priority: Medium</option>
+                                <option value="3" style="color:#f44336">Priority: High</option>
                             </select>
                             <label for="status" class="sr-only">Status:</label>
                             <select id="status" class="action-btn">
                                 <option value="0">Status: Pending</option>
-                                <option value="1">Status: In Progress</option>
-                                <option value="2">Status: On Hold</option>
-                                <option value="3">Status: Completed</option>
-                                <option value="4">Status: Cancelled</option>
+                                <option value="1" style="color:#29B6F6">Status: In Progress</option>
+                                <option value="2" style="color:#FFA726">Status: On Hold</option>
+                                <option value="3" style="color:#66BB6A">Status: Completed</option>
+                                <option value="4" style="color:#EF5350">Status: Cancelled</option>
                             </select>
                             <p class="save-notice">Changes will be saved automatically when you click outside of
                     this menu.</p>

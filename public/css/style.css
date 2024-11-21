@@ -1,15 +1,7 @@
+/* Base Styles */
 html {
     transition: background-color 1s ease, color 0.5s ease;
 }
-@keyframes fade-in {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  
 
 body {
     animation: fade-in 0.5s ease-in-out;
@@ -19,51 +11,56 @@ body {
     background-color: var(--background-color);
     color: var(--text-color);
     transition: background-color 0.5s ease-in-out;
-    color: var(--text-color);
+    margin:0;
+    height: 100dvh;
+    overflow: hidden;
 }
 
-* {
-    font-family: inherit; 
+/* Animations */
+@keyframes fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
 }
-h1 {
-    color: var(--text-color);
-    margin: 0;
+
+/* Layout */
+#dashboard {
+    background-color: var(--primary-color);
+    border: 8px solid var(--secondary-color);
+    margin: 80px auto 0; /* Reduced top margin */
+    width: 70%;
+    border-radius: 50px;
+    padding: 30px 40px 50px;
+    height: calc(100vh - 180px); /* Reduced top margin compensation */
+    min-height: 500px;
+    overflow: hidden;
 }
+
+/* Navigation */
 #topNavContainer header {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     z-index: 1000;
-  }
-#dashboard {
-    background-color: var(--primary-color);
-    border: 8px solid var(--secondary-color);
-    margin: auto;
-    width: 70%;
-    border-radius: 50px;
-    margin-top: 100px;
-    padding: 30px 40px 50px 40px; /* Increased bottom padding */
-    height: calc(100vh - 350px); /* Further reduced height */
-    min-height: 500px; /* Reduced minimum height */
-    overflow: hidden;
 }
 
+/* Dropdown Styles */
 .dropdown {
     position: relative;
     display: inline-block;
     z-index: 1100;
-    padding-bottom: 20px;
 }
 
 .dropdown button {
     background-color: var(--btn-bg-color);
     color: var(--btn-text-color);
-    padding: 12px 20px;
-    font-size: 28px;
+    padding: 12px;
+    font-size: 100%;
+    margin: 0;
     border: none;
     border-radius: 12px;
     transition: all 0.3s ease;
+    line-height: 1;
 }
 
 .dropdown div {
@@ -116,10 +113,50 @@ h1 {
     padding-left: 24px;
 }
 
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    #dashboard {
+        width: 90%;
+        margin-top: 60px; /* Further reduced top margin for mobile */
+        padding: 20px;
+        height: calc(100vh - 120px); /* Adjusted for smaller header on mobile */
+        min-height: 400px; /* Reduced minimum height for mobile */
+    }
+}
+
+@media (max-height: 600px) {
+    #dashboard {
+        margin-top: 40px; /* Even smaller margin for very short screens */
+        height: calc(100vh - 80px);
+        min-height: 300px; /* Allow for even smaller height on very small screens */
+    }
+}
+
 header#topNav {
     display: flex;
     justify-content: space-between;
     /* Distribute space between items */
     align-items: center;
     /* Align items vertically in the center */
+}
+
+/*Scroll bars*/
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 4px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 8px;
+    border: 3px solid var(--background-color);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--text-color);
 }

@@ -101,26 +101,28 @@ function createTaskDetails(task) {
     taskDetails.classList.add('task-attribute');
 
     const priorityMap = {
-        0: "No Priority",
-        1: "Low",
-        2: "Medium",
-        3: "High"
+        0:[ "No Priority",""],//Default colour
+        1:["Low","#4CAF50"],
+        2:["Medium","FFA726"],
+        3:["High","#f44336"]
     };
 
     const statusMap = {
-        0: "Pending",
-        1: "In Progress",
-        2: "On Hold",
-        3: "Completed",
-        4: "Cancelled"
+        0: ["Pending",""],//Default colour
+        1: ["In Progress","#29B6F6"],
+        2: ["On Hold","#FFA726"],
+        3: ["Completed","#66BB6A"],
+        4: ["Cancelled","#EF5350"]
     };
 
     const priority = document.createElement('div');
-    priority.textContent = "Priority: " + (priorityMap[task.priority] || "Unknown");
+    priority.style.color = priorityMap[task.priority][1];
+    priority.textContent = "Priority: " + (priorityMap[task.priority][0] || "N/A");
     taskDetails.appendChild(priority);
 
     const status = document.createElement('div');
-    status.textContent = "Status: " + (statusMap[task.status] || "Unknown");
+    status.style.color = statusMap[task.status][1];
+    status.textContent = "Status: " + (statusMap[task.status][0] || "N/A");
     taskDetails.appendChild(status);
     
     if (task.due_date) {
