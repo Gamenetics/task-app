@@ -10,8 +10,7 @@ function isAuthenticated(req, res, next) {
     if (req.session && req.session.isAuthenticated && req.session.userId) {
         return next();
     }
-    console.log("unauthorised, sending to login");
-    return res.redirect('/login?invalid=true');
+    return res.redirect('/login?invalid');
 }
 
 async function hashPassword(password) {

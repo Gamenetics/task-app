@@ -20,7 +20,7 @@ async function Logout() {
         const response = await fetch(apiLogoutURL, { method: 'POST' });
         if (response.ok) {
             await deleteToken()
-            window.location.href = '/login';
+            window.location.href = '/login?logout';
         } else {
             console.error('Logout request failed:', response.status);
         }

@@ -170,16 +170,16 @@ document.getElementById('closePasswordOverlay').addEventListener('click', functi
         const newPassword = untrimmed_newPassword.trim();
         const confirmNewPassword = formData.get('confirmNewPassword').trim();
         let errors = [];
-        if (newPassword.length < 8 || newPassword.length > 32) errors.push("Password must be 8-32 characters");
         //if-else because we don't want to show both errors at the same time
-        else {
+        if (newPassword.length > 0 || bypass){
+            if (newPassword.length < 8 || newPassword.length > 32) errors.push("Password must contain 8-32 characters");
             if (!/[A-Z]/.test(newPassword)) errors.push("Atleast 1 Uppercase letter");
             if (!/[a-z]/.test(newPassword)) errors.push("Atleast 1 Lowercase letter");
             if (!/[0-9]/.test(newPassword)) errors.push("Atleast 1 Number");
             if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(newPassword)) errors.push("Atleast 1 Special character");
         }
         if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
-        else if (errors.length == 0 && confirmNewPassword !== newPassword) errors.push("Passwords do not match")
+        else if (errors.length == 0 && confirmNewPassword !== newPassword && (confirmNewPassword.length > 0 || bypass)) errors.push("Passwords do not match")
         if (errors.length && newPassword.length > 0) {
             invalidChange.innerHTML = errors.join("<br>");
             animate_error(invalidChange)
@@ -187,7 +187,6 @@ document.getElementById('closePasswordOverlay').addEventListener('click', functi
         }
         else {
             if (!bypass) invalidChange.classList.remove('visible')
-            console.log("removed", !bypass)
             return true;//Valid submission
         }
     }

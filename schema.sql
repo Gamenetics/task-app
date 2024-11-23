@@ -27,4 +27,4 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 -- Initial admin user
 INSERT OR IGNORE INTO accounts (username, password, securityQuestion) 
-VALUES ('admin', '$2b$10$YEs6qwL0aK7AUjEDVtNHM.RxmxgGZm17wCgJKwK9EVP2yyq8rThe.', 'test:test');
+VALUES ('admin', '$2b$10$YEs6qwL0aK7AUjEDVtNHM.RxmxgGZm17wCgJKwK9EVP2yyq8rThe.', 'SecurityAnswer:admin');

@@ -17,7 +17,7 @@ signUpForm.addEventListener("submit", async function (event) {
         const result = await response.json();
 
         if (response.ok) {
-            window.location.href = result.redirect;
+            location.replace(result.redirect);
         } else if (result.feedback === "reject") {
             animate_error(invalidmessage,result.feedback);
         } else {
@@ -65,10 +65,10 @@ function checkform(bypass=false) {
     const password = untrimmed_password.trim()
     let errors = [];
     if (name.length < 3 || name.length > 15) errors.push("Name must be 3-15 characters");
-    else if (password.length < 8 || password.length > 32) errors.push("Password must be 8-32 characters");
     //if-else because we don't want to show both errors at the same time
-    else {
-        errors.push("Password must have:");
+    else if (password.length > 0 || bypass) {
+        errors.push("Password must contain:");
+        if (password.length < 8 || password.length > 32) errors.push("8-32 characters");
         if (!/[A-Z]/.test(password)) errors.push("Atleast 1 Uppercase letter");
         if (!/[a-z]/.test(password)) errors.push("Atleast 1 Lowercase letter");
         if (!/[0-9]/.test(password)) errors.push("Atleast 1 Number");
@@ -78,7 +78,7 @@ function checkform(bypass=false) {
     
     if (untrimmed_password !== password) errors.push("Remove spaces before and after the password")//Leading and trailing whitespaceare not allowed
     else if (errors.length == 0 && name === password) errors.push("Password cannot be the same as your username")
-    else if (errors.length == 0 && confirmPassword !== password) errors.push("Passwords do not match")
+    else if (errors.length == 0 && confirmPassword !== password && (confirmPassword.length > 0 || bypass)) errors.push("Passwords do not match")
     if (errors.length) {
         const Feedback = errors.join("<br>");
         invalidmessage.innerHTML = Feedback;
@@ -86,7 +86,7 @@ function checkform(bypass=false) {
         // Only animate if the error is related to the field being edited
         const shouldAnimate = 
             (activeField === 'name' && errors[0].includes('Name')) ||
-            (activeField === 'password' && errors[0].includes('Password must have')) ||
+            (activeField === 'password' && errors[0].includes('Password must contain:')) ||
             (activeField === 'confirm_password' && errors[0].includes('Passwords do not match'));
             
         if (shouldAnimate || bypass) {
@@ -97,7 +97,6 @@ function checkform(bypass=false) {
     else {
         if (!bypass) {
             invalidmessage.classList.remove('visible');
-            previousError = ''; // Reset previous error when clearing
         }
         return true;//Valid submission
     }

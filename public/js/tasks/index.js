@@ -52,7 +52,7 @@ taskDetails.addEventListener('input', handleTaskModification);
 document.addEventListener('mousedown', handleDocumentClick);
 window.addEventListener('beforeunload', handleBeforeUnload);
 
-let currentSortOrder = 'created';
+let currentSortOrder = 'created_date';//default sort order
 
 // Add status priority mapping (higher number = higher priority)
 const STATUS_PRIORITY = {

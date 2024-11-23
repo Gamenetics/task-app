@@ -12,6 +12,7 @@
     margin-bottom: 30px;
     padding: 0 20px;
     gap: 20px; /* Add gap between title and navigation */
+    flex-shrink: 0;        /* Prevent header from shrinking */
 }
 
 .header-buttons {
@@ -23,7 +24,7 @@
 
 .dashboard-header h2 {
     background-color: var(--secondary-color);
-    padding: 15px 25px;
+    padding: 0 20px 0px 20px; /* Add bottom padding */
     border-radius: 12px;
     border: 1px solid var(--primary-color);
     margin: 0;
@@ -37,20 +38,26 @@
 }
 
 .dashboard-content {
+    flex: 1;               /* Take remaining space */
     padding: 0 20px;
-    height: 100%; /* Adjust for header */
+    min-height: 0;         /* Allow content to shrink */
+    display: flex;         /* Add flex display */
+    flex-direction: column; /* Stack children vertically */
     overflow: hidden;
+    max-height: calc(100vh - 200px); /* Limit maximum height */
 }
 
 .dashboard-card {
     background-color: var(--secondary-color);
     border-radius: 15px;
-    padding: 20px 20px 20px 20px; /* Equal padding on all sides */
+    padding: 20px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    height: 90%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    overflow-y: auto;      /* Enable scrolling if needed */
+    min-height: 400px; /* Set minimum height */
+    max-height: calc(100vh - 250px); /* Limit maximum height */
 }
 
 .card-header {
@@ -60,9 +67,10 @@
 }
 
 .card-content {
-    height: calc(100% - 30px); /* Account for header */
-    overflow-y: auto;
-    flex: 1;
+    flex: 1;               /* Take remaining space */
+    overflow-y: auto;      /* Enable scrolling if needed */
+    min-height: 0;         /* Allow content to shrink */
+    height: calc(100% - 60px);
 }
 
 .button-group {
@@ -128,11 +136,13 @@
 }
 
 .content-grid {
+    flex: 1;               /* Take remaining space */
     display: grid;
     grid-template-columns: 1fr 300px;
     gap: 30px; /* Increased gap between cards */
-    height: calc(100% - 20px); /* Add some space at bottom */
+    min-height: 0;         /* Allow grid to shrink */
     overflow: hidden;
+    height: auto; /* Let height be determined by content */
 }
 
 #quick-task-form {

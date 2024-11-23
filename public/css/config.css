@@ -15,6 +15,11 @@
     --btn-text-color: #ffffff;   /* Changed to pure white */
     --btn-hover-bg: #636b83;    /* Lightened for better hover contrast */
     --btn-hover-text: #ffffff;
+
+    --success-color: #4CAF50;
+    --error-color: #f44336;
+    --info-color: #2196F3;
+    --warning-color: #ff9800;
 }
 
 /* Light Theme (Flashbang) */
@@ -41,6 +46,11 @@
     --btn-text-color: #e0e0e0;
     --btn-hover-bg: #404040;    /* Lightened for better hover contrast */
     --btn-hover-text: #ffffff;
+
+    --success-color: #66BB6A;
+    --error-color: #EF5350;
+    --info-color: #42A5F5;
+    --warning-color: #FFA726;
 }
 
 /* High Contrast Theme */
@@ -54,6 +64,11 @@
     --btn-text-color: #000000;   /* Black text on yellow */
     --btn-hover-bg: #ffffff;     /* White on hover */
     --btn-hover-text: #000000;   /* Keep text black for readability */
+
+    --success-color: #00FF00;
+    --error-color: #FF0000;
+    --info-color: #00FFFF;
+    --warning-color: #FFFF00;
 }
 
 /* Dyslexic Theme - Adjusted for better UI compatibility */

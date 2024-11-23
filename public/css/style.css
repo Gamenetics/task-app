@@ -29,21 +29,17 @@ body {
     margin: 80px auto 0; /* Reduced top margin */
     width: 70%;
     border-radius: 50px;
-    padding: 30px 40px 50px;
-    height: calc(100vh - 180px); /* Reduced top margin compensation */
+    padding: 10px;
+    height: calc(100vh - 100px); /* Adjusted height calculation */
     min-height: 500px;
+    display: flex;           /* Add flex display */
+    flex-direction: column;  /* Stack children vertically */
     overflow: hidden;
 }
 
-/* Navigation */
-#topNavContainer header {
-    position: absolute;
-    top: 0;
-    left: 0;
+#topNavContainer {
     width: 100%;
-    z-index: 1000;
 }
-
 /* Dropdown Styles */
 .dropdown {
     position: relative;
@@ -118,7 +114,7 @@ body {
     #dashboard {
         width: 90%;
         margin-top: 60px; /* Further reduced top margin for mobile */
-        padding: 20px;
+        padding: 5px;
         height: calc(100vh - 120px); /* Adjusted for smaller header on mobile */
         min-height: 400px; /* Reduced minimum height for mobile */
     }
@@ -137,6 +133,11 @@ header#topNav {
     justify-content: space-between;
     /* Distribute space between items */
     align-items: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
     /* Align items vertically in the center */
 }
 

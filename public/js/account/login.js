@@ -1,6 +1,8 @@
 import { storeToken } from '../auth/tokens.js';
 import { animate_error } from '../utils.js';
+import ToastManager from '../toastManager.js';
 
+const toast = new ToastManager();
 document.getElementById("login").addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
     
@@ -58,20 +60,10 @@ document.getElementById("login").addEventListener("submit", async function (even
 });
 
 const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get('success') === 'true') {
-    const toast = document.getElementById('toast');
-    toast.classList.add('show'); // Add class to show the toast
-    toast.style.display = "block"; // Ensure it is displayed
-    setTimeout(() => {
-        toast.classList.remove('show'); // Hide after the animation
-        toast.style.display = "none"; // Remove from display
-    }, 3000); // Keep it for 3 seconds
-} else if (urlParams.get('invalid') === 'true') {
-    const toast = document.getElementById('toast2');
-    toast.classList.add('show'); // Add class to show the toast
-    toast.style.display = "block"; // Ensure it is displayed
-    setTimeout(() => {
-        toast.classList.remove('show'); // Hide after the animation
-        toast.style.display = "none"; // Remove from display
-    }, 3000); // Keep it for 3 seconds
+if (urlParams.has('created')) {
+    toast.success('Account created successfully!', 3000);
+} else if (urlParams.has('invalid')) {
+    toast.error('Session Expired!', 3000);
+} else if (urlParams.has('logout')) {
+    toast.info('Logged out!', 3000);
 }

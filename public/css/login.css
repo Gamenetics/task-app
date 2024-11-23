@@ -10,15 +10,23 @@
   border: 0;
 }
 
+/* Default Theme */
 :root {
-  --primary-bg: #1a1f2f;
-  --secondary-bg: #2d3446;
-  --accent-color: #4f46e5;
-  --hover-color: #6366f1;
-  --text-primary: #ffffff;
-  --text-secondary: #94a3b8;
-  --error-color: #ef4444;
-  --success-color: #22c55e;
+    --background-color: #1a1f2f;    /* Was primary-bg */
+    --primary-color: #2d3446;       /* Was secondary-bg */
+    --secondary-color: #4f46e5;     /* Was accent-color */
+    --text-color: #ffffff;          /* Was text-primary */
+    
+    --btn-bg-color: #4f46e5;        /* From accent-color */
+    --btn-text-color: #ffffff;
+    --btn-hover-bg: #6366f1;        /* Was hover-color */
+    --btn-hover-text: #ffffff;
+
+    /* Keep existing status colors */
+    --success-color: #4CAF50;
+    --error-color: #f44336;
+    --info-color: #2196F3;
+    --warning-color: #ff9800;
 }
 
 .loading-indicator {
@@ -80,37 +88,8 @@
   100% { transform: translateX(0); }
 }
 
-.toast {
-  visibility: hidden; /* Hidden by default */
-  min-width: 250px; /* Minimum width */
-  background-color: var(--success-color);
-  color: var(--text-primary);
-  text-align: center; /* Centered text */
-  border-radius: 4px; /* Rounded corners */
-  padding: 10px; /* Some padding */
-  position: fixed; /* Fixed position */
-  top: 20px; /* From the top */
-  right: 20px; /* From the right */
-  z-index: 1; /* Sit on top */
-}
-
-.toast.show {
-  visibility: visible; /* Show the toast */
-  animation: fadein 0.5s, fadeout 0.5s 2.5s; /* Animation */
-}
-
-@keyframes fadein {
-  from {top: 0; opacity: 0;} /* Fade in */
-  to {top: 20px; opacity: 1;} /* Fade in complete */
-}
-
-@keyframes fadeout {
-  from {top: 20px; opacity: 1;} /* Fade out start */
-  to {top: 0; opacity: 0;} /* Fade out complete */
-}
-
 label {
-  color: var(--text-primary);
+  color: var(--text-color);
   margin-bottom: 15px;
 }
 
@@ -142,29 +121,29 @@ input:not([type="checkbox"]) {
 
 input:focus,
 button:focus {
-  outline: 3px solid #4f46e5;
+  outline: 3px solid var(--secondary-color);
   outline-offset: 2px;
 }
 
 input:focus {
-  border-color: var(--accent-color);
+  border-color: var(--secondary-color);
   box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2); /* Add subtle glow effect */
 }
 
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #4f46e5;
+  outline: 3px solid var(--secondary-color);
   outline-offset: 2px;
 }
 
 h1, h2 {
-  color: var(--text-primary);
+  color: var(--text-color);
 }
 
 h3 {
   padding: 4px;
   height: auto;
-  color: var(--text-secondary);
+  color: #94a3b8; /* Changed from var(--text-color) to a softer grey that matches the theme */
   font-size: 16px;
   text-align: center;
 }
@@ -176,12 +155,12 @@ a.hyperlink {
 
 a.hyperlink:hover {
   text-decoration-color: #46afff;
-  color: var(--hover-color);
+  color: var(--btn-hover-bg);
   cursor: pointer;
 }
 
 a:visited {
-  color: var(--accent-color);
+  color: var(--secondary-color);
 }
 
 h4.invalid {
@@ -197,8 +176,8 @@ h4.invalid {
 button {
   width: 350px; /* Match the width of the input fields */
   height: 40px; /* Match the height of the input fields */
-  background-color: var(--accent-color); /* Background color for the button */
-  color: var(--text-primary); /* Text color */
+  background-color: var(--btn-bg-color); /* Background color for the button */
+  color: var(--btn-text-color); /* Text color */
   font-size: 18px; /* Font size */
   border: none; /* Remove default border */
   border-radius: 9px; /* Curved edges */
@@ -208,11 +187,11 @@ button {
 }
 
 button:hover {
-  background-color: var(--hover-color); /* Change color on hover */
+  background-color: var(--btn-hover-bg); /* Change color on hover */
 }
 
 body {
-  background-color: var(--primary-bg);
+  background-color: var(--background-color);
   font-family: 'Libre Franklin', sans-serif;
 }
 
@@ -225,8 +204,8 @@ body {
 }
 
 .form {
-  border: 8px solid var(--primary-bg);
-  background-color: var(--secondary-bg);
+  border: 8px solid var(--background-color);
+  background-color: var(--primary-color);
   border-radius: 50px;
   margin-top: 100px;
   padding: 40px;
@@ -254,7 +233,7 @@ form {
 
 .overlay-content {
   border: none;
-  background-color: var(--secondary-bg);
+  background-color: var(--primary-color);
   border-radius: 16px;
   padding: 1.5rem; /* Reduced from 2rem */
   position: absolute;
@@ -269,7 +248,7 @@ form {
 .overlay-content h2 {
   margin: 0 0 1.5rem 0;
   font-size: 1.5rem;
-  color: var(--text-primary);
+  color: var(--text-color);
 }
 
 .form-field {
@@ -289,14 +268,14 @@ form {
   font-size: 1rem;
   border: 2px solid var(--text-secondary);
   border-radius: 8px;
-  background-color: var(--primary-bg);
-  color: var(--text-primary);
+  background-color: var(--background-color);
+  color: var(--text-color);
   transition: border-color 0.2s ease;
   margin-bottom: 0; /* Remove bottom margin */
 }
 
 .overlay-content input:focus {
-  border-color: var(--accent-color);
+  border-color: var(--secondary-color);
   outline: none;
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
 }
@@ -312,24 +291,25 @@ form {
   justify-content: center;
   border-radius: 50%;
   border: none;
-  background: none;
-  color: var(--text-secondary);
-  font-size: 1.5rem;
+  background: rgba(244, 67, 54, 0.1);  /* Light red background */
+  color: var(--error-color);  /* Red text */
+  font-size: 1.25rem;
   cursor: pointer;
   transition: all 0.2s ease;
+  padding: 0;  /* Remove padding */
+  margin: 0;  /* Remove margins */
 }
 
-.close:hover, 
-.close:focus {
+.close:hover {
+  background-color: rgba(244, 67, 54, 0.2);  /* Darker red background on hover */
   color: var(--error-color);
-  background-color: rgba(239, 68, 68, 0.1);
 }
 
 overlay-content form button, .close {
   cursor: pointer;
-  background-color: var(--accent-color); /* Primary button color */
+  background-color: var(--secondary-color); /* Primary button color */
   border: none;
-  color: var(--text-primary);
+  color: var(--text-color);
   padding: 10px 20px;
   font-size: 16px;
   border-radius: 5px;
@@ -338,7 +318,7 @@ overlay-content form button, .close {
 }
 
 .overlay-content form button:hover, .close:hover {
-  background-color: var(--hover-color); /* Darker shade on hover */
+  background-color: var(--btn-hover-bg); /* Darker shade on hover */
 }
 
 .close {
@@ -379,14 +359,14 @@ overlay-content form button, .close {
 
 /* Add styles for security question text */
 #securityQuestionDisplay {
-  color: var(--text-primary);
+  color: var(--text-color);
   font-size: 16px;
   margin: 16px 0;
   padding: 16px;
-  background-color: var(--primary-bg);
+  background-color: var(--background-color);
   border-radius: 8px;
   text-align: left;
-  background-color: var(--primary-bg);
+  background-color: var(--background-color);
   padding: 1rem;
   border-radius: 8px;
   margin-bottom: 1.5rem;

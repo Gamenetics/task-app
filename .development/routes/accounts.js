@@ -75,7 +75,7 @@ router.post('/signup', async (req, res) => {
             return res.status(401).send({ data: "This username already exists." });
         }
         await createUser(db, name, password);
-        return res.json({ redirect: '/login?success=true' });
+        return res.json({ redirect: '/login?created' });
     } catch (error) {
         console.error("Error:", error);
         return res.status(500).send({ data: "Error creating user" });

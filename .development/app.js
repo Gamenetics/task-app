@@ -415,27 +415,7 @@ app.post('/signup', limiter, async (req, res) => {
         }
         await createUser(db, name, password);
         
-        // After creating user, get the user data
-        const user = await new Promise((resolve, reject) => {
-            db.get(`SELECT * FROM accounts WHERE username = ?`, [name], (err, row) => {
-                if (err) return reject(err);
-                resolve(row);
-            });
-        });
-
-        // Set up session immediately after creating user
-        req.session.isAuthenticated = true;
-        req.session.userId = user.id;
-        
-        // Save session before redirecting
-        await new Promise((resolve, reject) => {
-            req.session.save(err => {
-                if (err) reject(err);
-                resolve();
-            });
-        });
-
-        return res.json({ redirect: '/login?success=true' });
+        return res.json({ redirect: '/login?created' });
     } catch (error) {
         console.error("Error:", error);
         return res.status(500).send({ feedback: "Error creating user" });
