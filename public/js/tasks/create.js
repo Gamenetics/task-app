@@ -3,6 +3,7 @@ import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
 import { selectedTaskId } from './index.js';
 import { sanitiseInput } from '../utils.js';
+import { toast } from '../toastManager.js';
 
 export function createTaskListItem(task) {
     if (!task || !task.id) throw new Error('Invalid task data');
@@ -72,7 +73,7 @@ function createTaskName(task) {
         } catch (error) {
             console.error('Error:', error);
             taskName.value = task.name; // Revert on failure
-            alert('Failed to update task name');
+            toast.error('Failed to update task name');
         } finally {
             isUpdating = false;
         }

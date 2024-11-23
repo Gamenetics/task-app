@@ -52,8 +52,8 @@ const debouncedCheckForm = debounce(checkform, 300);
 const invalidmessage = document.getElementById('invalid');
 let activeField = ''; // Track which field is being edited
 
-signUpForm.addEventListener('input', function(e) {
-    activeField = e.target.name; // Update active field
+signUpForm.addEventListener('input', (event) => {
+    activeField = event.target.name; // Update active field
     debouncedCheckForm();
 });
 

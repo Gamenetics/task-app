@@ -173,8 +173,10 @@ button:active::after {
     transform: translateY(-10px); /* Start slightly higher */
     transition: opacity 0.3s ease, transform 0.3s ease; /* Transition for fade and movement */
     display: none; /* Hide by default */
-  }
-  
+    text-align: left; /* Add left alignment */
+    width: 100%; /* Ensure full width */
+    margin: 10px 0; /* Add some vertical spacing */
+}
   
   .invalid.visible {
     display: block; /* Show when needed */

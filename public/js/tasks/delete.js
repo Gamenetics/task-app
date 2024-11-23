@@ -1,3 +1,4 @@
+import { toast } from '../toastManager.js';
 export async function deleteTask(taskId, taskElement) {
     if (!confirm('Are you sure you want to delete this task?')) return;
     try {
@@ -5,11 +6,12 @@ export async function deleteTask(taskId, taskElement) {
             method: 'DELETE',
         });
 
-        if (!response.ok) throw new Error('Failed to delete task');
+        if (!response.ok)  toast.error('Failed to delete task');
         
         taskElement.parentNode.remove();
+        toast.success('Task deleted!');
     } catch (error) {
         console.error('Error:', error);
-        alert('Failed to delete task. Please try again.');
+        toast.error('Failed to delete task');
     }
 }

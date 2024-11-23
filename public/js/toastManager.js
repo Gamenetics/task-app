@@ -1,11 +1,11 @@
-export default class ToastManager {
+class ToastManager {
     constructor() {
         this.container = document.createElement('div');
         this.container.className = 'toastContainer';  // Make sure this matches the CSS class name
         document.body.appendChild(this.container);
     }
 
-    show(message, type = 'info', duration = 3000) {
+    show(message, type = 'info', duration = 4000) {
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
         toast.setAttribute('role', 'alert');
@@ -52,3 +52,5 @@ export default class ToastManager {
         this.show(message, 'info', duration);
     }
 }
+
+export const toast = new ToastManager();

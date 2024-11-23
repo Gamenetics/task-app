@@ -157,7 +157,6 @@
     width: 100%;
     box-sizing: border-box;
     min-height: min-content; /* Ensure list takes full height of content */
-    padding-bottom: 0px; /* Ensure last item is fully visible */
 }
 
 /* Task Items */
@@ -180,6 +179,13 @@
 }
 
 .widget-item:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.8);
+    background-color: var(--secondary-color);
+    border-color: var(--primary-color);
+}
+
+.widget-item.hover {
     transform: translateY(-4px) scale(1.01);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.8);
     background-color: var(--secondary-color);

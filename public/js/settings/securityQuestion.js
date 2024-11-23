@@ -1,0 +1,48 @@
+import { animate_error } from '../utils.js';
+import { toast } from '../toastManager.js';
+
+export function initializeSecurityQuestion() {
+    const securityQuestionEditor = document.getElementById('securityQuestionEditor');
+    const invalidSecurityQuestion = document.getElementById('invalidSecurityQuestion');
+
+    document.getElementById('securityQuestionButton').addEventListener('click', () => {
+        securityQuestionEditor.style.display = 'block';
+    });
+
+    document.getElementById('closeSecurityQuestionEditor').addEventListener('click', () => {
+        securityQuestionEditor.style.display = 'none';
+    });
+
+    securityQuestionEditor.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const question = form.securityQuestion.value;
+        const answer = form.securityAnswer.value.trim().toLowerCase();
+        
+        if (answer.length < 1) {
+            return animate_error(invalidSecurityQuestion, "Answer cannot be empty");
+        }
+        else if (!/[a-zA-Z0-9 ]+/.test(answer)) {
+            return animate_error(invalidSecurityQuestion, "Answer can only contain letters and numbers");
+        }
+
+        const data = `${question}:${answer}`;
+        try {
+            const response = await fetch('/api/setSecurityQuestion', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ data })
+            });
+            if (response.ok) {
+                toast.success('Security question added!');
+                securityQuestionEditor.style.display = 'none';
+            } else {
+                return animate_error(invalidSecurityQuestion, 'Error adding security question');
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    });
+}

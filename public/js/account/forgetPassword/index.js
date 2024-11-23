@@ -171,7 +171,7 @@ document.getElementById('closePasswordOverlay').addEventListener('click', functi
         const confirmNewPassword = formData.get('confirmNewPassword').trim();
         let errors = [];
         //if-else because we don't want to show both errors at the same time
-        if (newPassword.length > 0 || bypass){
+        if (newPassword.length > 0 || bypass) {
             if (newPassword.length < 8 || newPassword.length > 32) errors.push("Password must contain 8-32 characters");
             if (!/[A-Z]/.test(newPassword)) errors.push("Atleast 1 Uppercase letter");
             if (!/[a-z]/.test(newPassword)) errors.push("Atleast 1 Lowercase letter");

@@ -1,8 +1,8 @@
 import { storeToken } from '../auth/tokens.js';
 import { animate_error } from '../utils.js';
-import ToastManager from '../toastManager.js';
+import { syncTasksWithDB } from '../db/index.js';
+import { toast } from '../toastManager.js';
 
-const toast = new ToastManager();
 document.getElementById("login").addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
     
@@ -45,6 +45,14 @@ document.getElementById("login").addEventListener("submit", async function (even
         const result = await response.json();
         if (response.ok) {
             await storeToken(result.accessToken); // Await for token storage
+            try {
+                const response = await fetch('/api/tasks');
+                const tasks = await response.json();
+                await syncTasksWithDB(tasks.data);
+              } catch (error) {
+                console.error('Error fetching tasks:', error);
+            }
+            
             location.replace(result.redirect); // Redirect to dashboard
             //window.location.href 
         } else {
@@ -61,9 +69,10 @@ document.getElementById("login").addEventListener("submit", async function (even
 
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.has('created')) {
-    toast.success('Account created successfully!', 3000);
+    toast.success('Account created successfully!');
 } else if (urlParams.has('invalid')) {
-    toast.error('Session Expired!', 3000);
+    toast.error('Session Expired!');
 } else if (urlParams.has('logout')) {
-    toast.info('Logged out!', 3000);
-}
+    toast.info('You have been logged out!');
+} else if (urlParams.has('changedPassword')) {
+    toast.success('Password changed successfully! Please login again'); }
