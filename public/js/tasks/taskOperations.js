@@ -13,7 +13,7 @@ export async function createTask(taskData) {
     }
 
     try {
-        const response = await fetch('/createExpressTask', {
+        const response = await fetch('/api/tasks/create', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(taskData)

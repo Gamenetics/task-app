@@ -1,0 +1,25 @@
+
+const path = require('path');
+const SQLiteStore = require('connect-sqlite3');
+const isProd = process.env.NODE_ENV === 'production';
+
+const sessionConfig = (session) => ({
+    store: new SQLiteStore(session)({
+        db: isProd ? 'sessions.db' : ':memory:',
+        dir: isProd ? path.join(__dirname, '../../.db') : undefined,
+        table: 'sessions',
+        cleanupInterval: 15 * 60 * 1000,
+        expires: 24 * 60 * 60 * 1000,
+    }),
+    secret: process.env.SESSIONKEY,
+    resave: true,
+    saveUninitialized: false,
+    cookie: {
+        secure: false,
+        maxAge: 24 * 60 * 60 * 1000,
+        sameSite: 'lax',
+        httpOnly: true
+    }
+});
+
+module.exports = { sessionConfig };

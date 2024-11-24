@@ -27,8 +27,8 @@ async function updateSettings(newSettings) {
 
     // Sync with backend (assuming you have an API endpoint)
     try {
-        await fetch('/api/updateSettings', {
-            method: 'POST',
+        await fetch('/api/settings', {
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(newSettings)
         });

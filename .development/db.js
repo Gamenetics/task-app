@@ -6,7 +6,7 @@ const path = require('path');
  * const isProd = process.env.NODE_ENV === 'production';
  */
 const isProd = process.env.NODE_ENV === 'production';
-const db = new sqlite3.Database(path.join(__dirname, '../.db', 'database.db'),
+const db = new sqlite3.Database(path.join(__dirname, '../.db', 'app.db'),
     (err) => {
         if (err) {
             console.error('Error opening database:', err);
@@ -16,7 +16,7 @@ const db = new sqlite3.Database(path.join(__dirname, '../.db', 'database.db'),
     }
 );
 /**const db = new sqlite3.Database(
-    isProd ? path.join(__dirname, '../.db', 'database.db') : ':memory:',
+    isProd ? path.join(__dirname, '../.db', 'app.db') : ':memory:',
     (err) => {
         if (err) {
             console.error('Error opening database:', err);

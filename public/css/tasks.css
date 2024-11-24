@@ -65,7 +65,7 @@
 }
 
 #taskSort, 
-#createExpressTask {
+#createTask {
     height: 36px;
     padding: 0 12px;
     border-radius: 6px;
@@ -88,13 +88,13 @@
     justify-content: flex-start;
 }
 
-#createExpressTask {
+#createTask {
     justify-content: center;
     white-space: nowrap;
 }
 
 #taskSort:hover,
-#createExpressTask:hover {
+#createTask:hover {
     background: var(--secondary-color);
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -125,7 +125,7 @@
     }
 
     #taskSort, 
-    #createExpressTask {
+    #createTask {
         width: 100%;
     }
 }
@@ -468,7 +468,7 @@
     }
 
     #taskSort,
-    #createExpressTask {
+    #createTask {
         width: 100%;
         min-width: 0;
     }

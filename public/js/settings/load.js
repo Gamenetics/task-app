@@ -26,7 +26,7 @@ async function handleSettingChange(type, value) {
 
 async function loadSettingsUI(userSettings) {
     try {
-        const response = await fetch('/api/settingsOverlay');
+        const response = await fetch('/overlays/settings');
         const data = await response.text()
         document.getElementById('settingsContainer').innerHTML = data;
 

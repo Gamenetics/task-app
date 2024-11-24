@@ -28,7 +28,7 @@ export function initializeSecurityQuestion() {
 
         const data = `${question}:${answer}`;
         try {
-            const response = await fetch('/api/setSecurityQuestion', {
+            const response = await fetch('/api/users/securityQuestion', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -39,7 +39,8 @@ export function initializeSecurityQuestion() {
                 toast.success('Security question added!');
                 securityQuestionEditor.style.display = 'none';
             } else {
-                return animate_error(invalidSecurityQuestion, 'Error adding security question');
+                const responseData = await response.json();
+                return animate_error(invalidSecurityQuestion, responseData.feedback);
             }
         } catch (error) {
             console.error(error);

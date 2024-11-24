@@ -76,7 +76,7 @@ async function handlePasswordSubmit(event,invalidMessage) {
     const data = Object.fromEntries(form.entries());
 
     try {
-        const response = await fetch('/api/changePassword', {
+        const response = await fetch('/api/users/changePassword', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'

@@ -32,7 +32,7 @@ document.getElementById("login").addEventListener("submit", async function (even
     document.body.appendChild(loadingIndicator);
 
     try {
-        const response = await fetch('/login', {
+        const response = await fetch('/api/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -75,4 +75,4 @@ if (urlParams.has('created')) {
 } else if (urlParams.has('logout')) {
     toast.info('You have been logged out!');
 } else if (urlParams.has('changedPassword')) {
-    toast.success('Password changed successfully! Please login again'); }
+    toast.success('Password changed successfully! Please log in again'); }

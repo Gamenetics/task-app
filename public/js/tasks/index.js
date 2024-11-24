@@ -42,10 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', async function (event) {
     if (event.target.id === 'dashBoardBtn') {
       window.location.href = '/dashboard';
-    } else if (event.target.id === 'createExpressTask') {
+    } else if (event.target.id === 'createTask') {
       event.preventDefault();
       try {
-        await fetch('/createExpressTask', { method: 'POST' });
+        await fetch('/api/tasks/create', { method: 'POST' });
         await fetchTasks();
       } catch (error) {
         console.error('Error:', error);
@@ -247,7 +247,7 @@ async function saveTaskDetails() {
         await updateTaskFields(selectedTaskId, filteredUpdates);
 
         // Then sync with server
-        const response = await fetch('/api/updateTask', {
+        const response = await fetch('/api/tasks', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ updates: filteredUpdates, taskId: selectedTaskId })

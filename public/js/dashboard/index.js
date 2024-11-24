@@ -11,10 +11,8 @@ async function fetchNotifications() {
             title: 'Welcome to TaskSync!',
             text: 'Start by creating your first task',
             action: "tasks"
-        });
-        const response = await fetch('/api/hasSecurityQuestion', {
-            credentials: 'include' // This ensures cookies are sent with the request
-        });
+        });//, {credentials: 'include' // This ensures cookies are sent with the request}
+        const response = await fetch('/api/users/hasSecurityQuestion');
         if (!response.ok) {
             console.log("failed to fetch has security question")
         }

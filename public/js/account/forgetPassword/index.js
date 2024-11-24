@@ -30,7 +30,7 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', async f
     event.preventDefault();
     const name = document.getElementById('username').value;
     try {
-        const response = await fetch('/api/searchName', {
+        const response = await fetch('/api/users/search', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -39,7 +39,7 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', async f
         });
         const data = await response.json();
         if (data.result) {
-            const response = await fetch('/api/getSecurityQuestion', {
+            const response = await fetch('/api/users/getSecurityQuestion', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -96,7 +96,7 @@ async function checkSecurityAnswer(name) {
     const userAnswer = document.getElementById('securityQuestionAnswer').value.trim().toLowerCase();
     console.log(userAnswer)
     try {
-        const response = await fetch('/api/verifySecurityQuestion', {
+        const response = await fetch('/api/users/verifySecurityQuestion', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -127,7 +127,7 @@ function changePassword(name) {
         const form = new FormData(event.target);
         const data = Object.fromEntries(form.entries());
         data.name = name;
-        fetch('/api/ResetPassword', {
+        fetch('/api/users/resetPassword', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'

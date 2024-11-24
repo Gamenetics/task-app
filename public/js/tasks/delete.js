@@ -2,7 +2,7 @@ import { toast } from '../toastManager.js';
 export async function deleteTask(taskId, taskElement) {
     if (!confirm('Are you sure you want to delete this task?')) return;
     try {
-        const response = await fetch(`/deleteTask/${taskId}`, {
+        const response = await fetch(`/api/tasks/${taskId}`, {
             method: 'DELETE',
         });
 

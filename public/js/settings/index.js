@@ -2,7 +2,7 @@ import { loadSettingsUI, applySettings } from './load.js';
 import { getSettings, defaultSettings, saveSettings } from './settings.js';
 import { getToken, deleteToken } from '../auth/tokens.js';
 
-const apiOverlayURL = '/api/topNavOverlay';
+const apiOverlayURL = '/overlays/nav';
 const apiLogoutURL = '/logout';
 
 async function loadNavOverlay() {
@@ -31,13 +31,7 @@ async function Logout() {
 
 async function fetchSettings() {
     try {
-        const token = await getToken();
-        const response = await fetch('/api/fetchSettings', {
-            method: 'POST',
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
+        const response = await fetch('/api/settings');
         const userSettings = await response.json();
         return userSettings;
     } catch (error) {

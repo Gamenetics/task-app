@@ -9,7 +9,7 @@ async function checkAuth() {
         },
       });
       if (!response.ok) {
-        if (window.location.pathname !== "/login" && window.location.pathname !== "/signup") window.location.href = "/login?invalid";
+        if (!['/login', '/signup'].includes(window.location.pathname)) window.location.href = "/login?invalid";
           return 
       }
       if (response.status === 204) {
