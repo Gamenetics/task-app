@@ -1,4 +1,4 @@
-import { animate_error } from '../utils.js';
+import { animate_error,checkOnlineStatus } from '../utils.js';
 import { deleteToken } from '../auth/tokens.js';
 import { toast } from '../toastManager.js';
 
@@ -19,6 +19,7 @@ export function initializePasswordChange() {
     const changePasswordForm = document.getElementById('changePasswordForm');
     
     document.getElementById('changePasswordButton').addEventListener('click', () => {
+        if (!checkOnlineStatus()) return;
         document.getElementById('changePasswordOverlay').style.display = 'block';
     });
 
@@ -67,7 +68,6 @@ function checkPasswordForm(invalidMessage, bypass = false) {
 
 async function handlePasswordSubmit(event,invalidMessage) {
     event.preventDefault();
-    
     if (!checkPasswordForm(invalidMessage, true)) {
         return null;
     }

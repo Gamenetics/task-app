@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const { isAuthenticated, limiter, generateTokens, authenticateToken } = require('../middleware');
+const { isAuthenticated, generateTokens, authenticateToken } = require('../middleware');
+const { authLimiter } = require('../middleware/rateLimiter');
 const { verifyPassword, hashPassword, createUser } = require('../utils');
 const db = require('../db');
 
 // Main auth routes
-router.post('/login', limiter, async (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
     const { name, password } = req.body;
     if (!(name.length >= 3 && name.length <= 15 && password.length >= 8 && password.length <= 32)) {
         return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
@@ -60,7 +61,7 @@ router.post('/login', limiter, async (req, res) => {
     }
 });
 
-router.post('/signup', limiter, async (req, res) => {
+router.post('/signup', authLimiter, async (req, res) => {
     const { name, password, confirm_password } = req.body;
     //Check all details again on backend to maintain security
     const criteria = [//Criteria for valid credentials
@@ -186,7 +187,7 @@ router.get('/users/hasSecurityQuestion', isAuthenticated, (req, res) => {
     });
 });
 
-router.post('/users/getSecurityQuestion', async (req, res) => {
+router.post('/users/getSecurityQuestion', authLimiter, async (req, res) => {
     const { name } = req.body;
     try {
         const data = await new Promise((resolve, reject) => {
@@ -207,7 +208,7 @@ router.post('/users/getSecurityQuestion', async (req, res) => {
     }
 });
 
-router.post('/users/verifySecurityQuestion', async (req, res) => {
+router.post('/users/verifySecurityQuestion', authLimiter, async (req, res) => {
     const { name, userAnswer } = req.body;
     try {
         const data = await new Promise((resolve, reject) => {
@@ -253,7 +254,7 @@ router.post('/users/securityQuestion', isAuthenticated, async (req, res) => {
 });
 
 // Password management routes
-router.put('/users/changePassword', limiter, isAuthenticated, async (req, res) => {
+router.put('/users/changePassword', authLimiter, isAuthenticated, async (req, res) => {
     try {
         const { currentPassword, newPassword, confirmNewPassword } = req.body;
         const userId = req.session.userId;
@@ -298,7 +299,7 @@ router.put('/users/changePassword', limiter, isAuthenticated, async (req, res) =
     }
 });
 
-router.put('/users/resetPassword', limiter, async (req, res) => {
+router.put('/users/resetPassword', authLimiter, async (req, res) => {
     try {
         const { newPassword, confirmNewPassword, name } = req.body;
         const user = await new Promise((resolve, reject) => {

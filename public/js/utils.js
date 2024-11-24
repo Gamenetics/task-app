@@ -1,3 +1,5 @@
+import { toast } from './toastManager.js';
+
 /**
  * Animates the error message with the specified text.
  * @param {HTMLElement} invalidmessage - The element to animate.
@@ -44,6 +46,14 @@ export function sanitiseInput(input) {
         .replace(/'/g, '&#x27;')
         .replace(/`/g, '&#x60;')
         .trim();
+}
+
+export function checkOnlineStatus() {
+    if (!navigator.onLine) {
+        toast.error('You are currently offline. An internet connection is required to complete this action.');
+        return false;
+    }
+    return true;
 }
 
 export function sanitizeServerInput(input) {

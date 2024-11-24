@@ -16,17 +16,16 @@ async function loadNavOverlay() {
 }
 
 async function Logout() {
-    try {
-        const response = await fetch(apiLogoutURL, { method: 'POST' });
-        if (response.ok) {
-            await deleteToken()
-            window.location.href = '/login?logout';
-        } else {
+    await deleteToken();
+    localStorage.clear();
+    if (navigator.onLine) {
+        try {
+            await fetch(apiLogoutURL, { method: 'POST' });
+        } catch (error) {
             console.error('Logout request failed:', response.status);
         }
-    } catch (error) {
-        console.error('Error during logout:', error);
     }
+    window.location.href = '/login?logout';
 }
 
 async function fetchSettings() {

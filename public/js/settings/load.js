@@ -67,7 +67,7 @@ async function loadSettingsUI(userSettings) {
             const newTheme = themeSelect.value;
             handleSettingChange('theme', newTheme)
         });
-
+        
         // Initialize password change and security question functionality
         initializePasswordChange();
         initializeSecurityQuestion();

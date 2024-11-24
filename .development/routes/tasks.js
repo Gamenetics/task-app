@@ -2,8 +2,9 @@ const express = require('express');
 const router = express.Router();
 const { isAuthenticated } = require('../middleware');
 const db = require('../db');
+const { taskReadLimiter, taskWriteLimiter } = require('../middleware/rateLimiter');
 
-router.get('/', isAuthenticated, async (req, res) => {
+router.get('/', isAuthenticated, taskReadLimiter, async (req, res) => {
     const account_id = req.session.userId
     getTasksByAccountId(account_id, (err, tasks) => {
         if (err) {
@@ -15,8 +16,8 @@ router.get('/', isAuthenticated, async (req, res) => {
     });
 });
 
-router.post('/', isAuthenticated, async (req, res) => {
-    const account_id = req.session.userId
+router.post('/', isAuthenticated, taskWriteLimiter, async (req, res) => {
+    const account_id = req.session.userId;
     createTask("Task Name", account_id, (err, result) => {
         if (err) {
             console.error('Could not create task:', err);
@@ -27,22 +28,12 @@ router.post('/', isAuthenticated, async (req, res) => {
     })
 });
 
-router.post('/create', isAuthenticated, async (req, res) => {
-    const account_id = req.session.userId
-    createTask("Task Name", account_id, (err, result) => {
-        if (err) {
-            console.error('Could not create task:', err);
-            res.sendStatus(401);
-        } else {
-            res.sendStatus(200);
-        }
-    })
-});
-
-router.delete('/:id', isAuthenticated, (req, res) => {
+router.delete('/:id', isAuthenticated, taskWriteLimiter, (req, res) => {
     const taskId = req.params.id;
+    const account_id = req.session.userId;
 
-    db.run(`DELETE FROM tasks WHERE id = ?`, [taskId], function (err) {
+    db.run(`DELETE FROM tasks WHERE id = ? AND account_id = ?`, 
+           [taskId, account_id], function (err) {
         if (err) {
             console.error('Error deleting task:', err);
             return res.status(500).json({ error: 'Internal Server Error' });
@@ -54,8 +45,9 @@ router.delete('/:id', isAuthenticated, (req, res) => {
     });
 });
 
-router.put('/', isAuthenticated, (req, res) => {
+router.put('/', isAuthenticated, taskWriteLimiter, (req, res) => {
     const { taskId, updates: { name, description, due_date, priority, status } } = req.body;
+    const account_id = req.session.userId;
 
     db.run(`UPDATE tasks SET 
             name = COALESCE(?, name), 
@@ -63,8 +55,8 @@ router.put('/', isAuthenticated, (req, res) => {
             due_date = COALESCE(?, due_date), 
             priority = COALESCE(?, priority), 
             status = COALESCE(?, status) 
-            WHERE id = ?`, 
-            [name, description, due_date, priority, status, taskId], 
+            WHERE id = ? AND account_id = ?`, 
+            [name, description, due_date, priority, status, taskId, account_id], 
             function (err) {
         if (err) {
             console.error('Error updating task:', err);

@@ -25,7 +25,7 @@ window.addEventListener('offline', () => {
 // Function to sync data when coming back online
 async function syncOfflineData() {
     if (!navigator.onLine) return;
-    
+    return console.log('Syncing offline data...TEST (not works)');
     try {
         const offlineData = await getOfflineData();
         if (offlineData && offlineData.length > 0) {

@@ -1,4 +1,4 @@
-import { animate_error } from '../utils.js';
+import { animate_error,checkOnlineStatus } from '../utils.js';
 import { toast } from '../toastManager.js';
 
 export function initializeSecurityQuestion() {
@@ -6,6 +6,7 @@ export function initializeSecurityQuestion() {
     const invalidSecurityQuestion = document.getElementById('invalidSecurityQuestion');
 
     document.getElementById('securityQuestionButton').addEventListener('click', () => {
+        if (!checkOnlineStatus()) return;
         securityQuestionEditor.style.display = 'block';
     });
 

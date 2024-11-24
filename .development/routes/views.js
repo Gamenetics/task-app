@@ -2,15 +2,16 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const { isAuthenticated } = require('../middleware');
+const { pageLimiter } = require('../middleware/rateLimiter');
 
-// Authentication pages
-router.get('/login', (req, res) => {
+// Authentication pages with rate limiting
+router.get('/login', pageLimiter, (req, res) => {
     req.session.isAuthenticated ? 
         res.redirect('/dashboard') : 
         res.sendFile(path.join(__dirname, '../../views/auth/login.html'));
 });
 
-router.get('/signup', (req, res) => {
+router.get('/signup', pageLimiter, (req, res) => {
     req.session.isAuthenticated ? 
         res.redirect('/dashboard') : 
         res.sendFile(path.join(__dirname, '../../views/auth/signup.html'));
