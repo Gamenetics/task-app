@@ -1,10 +1,9 @@
-
 const path = require('path');
-const SQLiteStore = require('connect-sqlite3');
+const SQLiteStore = require('connect-sqlite3')(require('express-session'));
 const isProd = process.env.NODE_ENV === 'production';
 
-const sessionConfig = (session) => ({
-    store: new SQLiteStore(session)({
+const sessionConfig = {
+    store: new SQLiteStore({
         db: isProd ? 'sessions.db' : ':memory:',
         dir: isProd ? path.join(__dirname, '../../.db') : undefined,
         table: 'sessions',
@@ -20,6 +19,6 @@ const sessionConfig = (session) => ({
         sameSite: 'lax',
         httpOnly: true
     }
-});
+};
 
 module.exports = { sessionConfig };

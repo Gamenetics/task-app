@@ -4,8 +4,8 @@ const path = require('path');
 const session = require('express-session');
 const bodyParser = require('body-parser');
 const db = require('./db');
+const { sessionConfig } = require('./config/database');
 
-//const { sessionConfig } = require('./config/database');
 const authRoutes = require('./routes/auth');
 const taskRoutes = require('./routes/tasks');
 const settingsRoutes = require('./routes/settings');
@@ -14,36 +14,10 @@ const viewRoutes = require('./routes/views'); // renamed from pageRoutes
 const app = express();
 const PORT = 3000;
 const host = '127.0.0.1';
-const isProd = process.env.NODE_ENV === 'production';
-
-const SQLiteStore = require('connect-sqlite3')(session);
-const sessionStore = new SQLiteStore({
-    db: isProd ? 'sessions.db' : ':memory:',
-    dir: isProd ? path.join(__dirname, '../.db') : undefined, 
-    table: 'sessions',
-    // Cleanup runs every 5 minutes to remove expired sessions
-    cleanupInterval: 15 * 60 * 1000, // 15 minutes
-    // Sessions expire after 24 hours of inactivity
-    expires: 24 * 60 * 60 * 1000, // 24 hours
-});
 
 // Middleware
 app.use(bodyParser.json());
-app.use(session({
-    store: sessionStore,
-    secret: process.env.SESSIONKEY,
-    resave: true, // Changed to true to ensure session is saved
-    saveUninitialized: false,//Don't need to save their session unless they logged in
-    cookie: { 
-        // Only use secure cookies in production (requires HTTPS)
-        secure: false, // Only use secure in production
-        maxAge: 24 * 60 * 60 * 1000, // 24 hours
-        sameSite: 'lax', // Protect against CSRF
-        dOnly: true
-    } 
-}));
-
-//app.use(session(sessionConfig(session)));
+app.use(session(sessionConfig));
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 app.set('trust proxy', 1);
@@ -139,7 +113,7 @@ db.serialize(() => {
         }
         
         // Close sessions
-        const sessionStore = sessionConfig(session).store;
+        const sessionStore = sessionConfig.store;
         if (sessionStore?.close) {
             sessionStore.close(() => {
                 console.log('Sessions cleared');
