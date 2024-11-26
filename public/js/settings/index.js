@@ -20,21 +20,21 @@ async function logout() {
     try {
         // Clear token
         await deleteToken();
-        
+        await fetch(apiLogoutURL, { method: 'POST' });
         // Clear all IndexedDB stores
         const db = await openDatabase();
-        const stores = ['userData', 'tasks'];//offlineChanges
-        const tx = db.transaction(stores, 'readwrite');
-        
-        await Promise.all(stores.map(store => 
-            new Promise((resolve, reject) => {
-                const request = tx.objectStore(store).clear();
-                request.onsuccess = () => resolve();
-                request.onerror = () => reject(request.error);
-            })
-        ));
-
+        const stores = ['userData', 'tasksData'];//offlineChanges
+        const transaction = db.transaction(stores, 'readwrite'); // Start a transaction for both stores
+    
+        stores.forEach(store => {
+            const objectStore = transaction.objectStore(store);
+            objectStore.clear(); // Clear all entries in the store
+        });
+    
+    // Wait for the transaction to complete and return the result
+    await transaction.complete;
         // Redirect to login
+        console.log("edrtfyguhijo")
         window.location.href = '/login?logout';
     } catch (error) {
         console.error('Error during logout:', error);

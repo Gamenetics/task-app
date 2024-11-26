@@ -1,4 +1,4 @@
-// Cache Configuration
+/** Cache Configuration
 const CONFIG = {
   CACHE_NAME: 'Cache-v1',
   ROUTES: {
@@ -18,35 +18,13 @@ const CONFIG = {
       '/icons/favicon.ico'
     ],
     CORE_JS: [
-      '/js/indexedDB.js', '/js/registerSW.js',
+      '/js/indexedDB.js', '/js/offlineManager.js',
       '/js/toastManager.js', '/js/utils.js'
     ],
     FONTS: [
       'https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap',
       'https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap'
-    ],
-    FEATURE_JS: {
-      dashboard: ['/js/dashboard/create.js', '/js/dashboard/index.js'],
-      database: ['/js/db/index.js'],
-      settings: [
-        '/js/settings/changePassword.js',
-        '/js/settings/index.js',
-        '/js/settings/load.js',
-        '/js/settings/securityQuestion.js',
-        '/js/settings/settings.js'
-      ],
-      tasks: [
-        '/js/tasks/create.js',
-        '/js/tasks/delete.js',
-        '/js/tasks/edit.js',
-        '/js/tasks/index.js'
-      ],
-      auth: [
-        '/js/auth/tokens.js',
-        '/js/auth/authentication.js',
-        '/js/auth/index.js'
-      ]
-    }
+    ]
   }
 };
 
@@ -57,8 +35,7 @@ const urlsToCache = [
   ...CONFIG.ROUTES.STYLES,
   ...CONFIG.ROUTES.PWA,
   ...CONFIG.ROUTES.CORE_JS,
-  ...CONFIG.ROUTES.FONTS,
-  ...Object.values(CONFIG.ROUTES.FEATURE_JS).flat()
+  ...CONFIG.ROUTES.FONTS
 ];
 
 // Install event with improved error handling
@@ -127,24 +104,8 @@ async function templateStrategy(request) {
 }
 
 async function navigationStrategy(request) {
-  const url = new URL(request.url);
-  // Handle login/signup routes
-  if (url.pathname === '/login' || url.pathname === '/signup') {
-    try {
-      const response = await fetch(request, {
-        redirect: 'follow',
-        credentials: 'include'
-      });
-      return response;
-    } catch {
-      const cache = await caches.open(CONFIG.CACHE_NAME);
-      return cache.match('/offline');
-    }
-  }
   try {
-    const response = await fetch(request, {
-      redirect: 'follow'
-    });
+    const response = await fetch(request);
     return response;
   } catch {
     const cache = await caches.open(CONFIG.CACHE_NAME);
@@ -157,26 +118,13 @@ async function apiStrategy(request) {
   try {
     return await fetch(request);
   } catch {
-    return new Response(
-      JSON.stringify({ 
-          error: 'Network error', 
-          offline: true 
-      }), {
-          statusText: 'Network Offline',
-          headers: { 
-              'Content-Type': 'application/json'
-          }
-      }
-  );
+    return new Response(JSON.stringify({ error: 'Network error', offline: true }), {
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 }
 
 async function defaultStrategy(request) {
-  // Ignore chrome-extension requests
-  if (request.url.startsWith('chrome-extension://')) {
-    return fetch(request);
-  }
-
   const cache = await caches.open(CONFIG.CACHE_NAME);
   const cachedResponse = await cache.match(request);
   if (cachedResponse) return cachedResponse;
@@ -210,4 +158,4 @@ self.addEventListener('sync', event => {
   if (event.tag === 'sync-tasks') {
     event.waitUntil(syncTasks());
   }
-});
+}); */

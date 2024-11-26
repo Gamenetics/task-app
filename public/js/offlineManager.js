@@ -1,6 +1,7 @@
 // Register service worker
 import { toast } from './toastManager.js';
 if ('serviceWorker' in navigator) {
+    return;
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/serviceworker.js')
             .then(registration => {

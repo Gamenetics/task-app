@@ -1,5 +1,5 @@
 // Register service worker
-if ('serviceWorker' in navigator) {
+/**if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/serviceworker.js')
             .then(registration => {
@@ -9,7 +9,7 @@ if ('serviceWorker' in navigator) {
                 console.log('ServiceWorker registration failed: ', err);
             });
     });
-}
+} */
 
 // Handle offline/online events
 window.addEventListener('online', () => {

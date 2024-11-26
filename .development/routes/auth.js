@@ -16,8 +16,9 @@ router.post('/login', authLimiter, async (req, res) => {
     }
 
     try {
+        console.log(name)
         const user = await new Promise((resolve, reject) => {
-            db.get(`SELECT * FROM accounts WHERE username = ?`, [name.trim().toLowerCase()], (err, row) => {
+            db.get(`SELECT * FROM accounts WHERE username = ?`, [name], (err, row) => {
                 if (err) return reject(err);
                 resolve(row);
             });
@@ -79,8 +80,9 @@ router.post('/signup', authLimiter, async (req, res) => {
 
     try {
         // Check if the username already exists in the database
+        console.log(name)
         const userExists = await new Promise((resolve, reject) => {
-            db.get(`SELECT 1 FROM accounts WHERE username = ?`, [name.trim().toLowerCase()], (err, row) => {
+            db.get(`SELECT 1 FROM accounts WHERE username = ?`, [name], (err, row) => {
             if (err) {
                 return reject(err);
             }

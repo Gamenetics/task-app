@@ -1,14 +1,15 @@
 const sqlite3 = require('sqlite3').verbose();
-
+const path = require('path');
 // Connect to the SQLite database
-let db = new sqlite3.Database('./db/app.db', (err) => {
-  if (err) {
-    console.error(err.message);
-    process.exit(1);
-  }
-  console.log('Connected to the SQLite database.');
-});
-
+const db = new sqlite3.Database(path.join(__dirname, '../.db', 'app.db'),
+    (err) => {
+        if (err) {
+            console.error('Error opening database:', err);
+        } else {
+            console.log(`Connected to SQLite database`);
+        }
+    }
+);
 // Function to print the contents of a table
 function printTable(tableName) {
   db.all(`SELECT * FROM ${tableName}`, [], (err, rows) => {
