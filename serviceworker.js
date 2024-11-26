@@ -1,4 +1,4 @@
-/** Cache Configuration
+//Cache Configuration
 const CONFIG = {
   CACHE_NAME: 'Cache-v1',
   ROUTES: {
@@ -158,4 +158,4 @@ self.addEventListener('sync', event => {
   if (event.tag === 'sync-tasks') {
     event.waitUntil(syncTasks());
   }
-}); */
+});

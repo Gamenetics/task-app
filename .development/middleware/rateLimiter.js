@@ -30,6 +30,11 @@ const settingsLimiter = rateLimit({
     max: 1000
 });
 
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 1000
+});
+
 // Add a comment to remind about production values
 /* Production values for reference:
     authLimiter: 20 per 15min
@@ -44,5 +49,6 @@ module.exports = {
     pageLimiter,
     taskReadLimiter,
     taskWriteLimiter,
-    settingsLimiter
+    settingsLimiter,
+    limiter
 };
