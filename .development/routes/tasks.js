@@ -38,9 +38,6 @@ router.delete('/:id', isAuthenticated, taskWriteLimiter, (req, res) => {
             console.error('Error deleting task:', err);
             return res.status(500).json({ error: 'Internal Server Error' });
         }
-        if (this.changes === 0) {
-            return res.status(404).json({ error: 'Task not found' });
-        }
         res.status(204).send(); // No content response
     });
 });
@@ -62,8 +59,18 @@ router.put('/', isAuthenticated, taskWriteLimiter, (req, res) => {
             console.error('Error updating task:', err);
             return res.status(500).json({ error: 'Internal Server Error' });
         }
-        if (this.changes === 0) {
-            return res.status(404).json({ error: 'Task not found' });
+        res.status(204).send(); // No content response
+    });
+});
+
+router.put('/name/:id', isAuthenticated, (req, res) => {
+    const taskId = req.params.id;
+    const { name } = req.body; // Get the new name from the request body
+
+    db.run(`UPDATE tasks SET name = ? WHERE id = ?`, [name, taskId], function (err) {
+        if (err) {
+            console.error('Error updating task:', err);
+            return res.status(500).json({ error: 'Internal Server Error' });
         }
         res.status(204).send(); // No content response
     });

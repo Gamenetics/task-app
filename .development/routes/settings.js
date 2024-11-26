@@ -23,12 +23,12 @@ router.put('/', isAuthenticated, settingsLimiter, async (req, res) => {
     const userId = req.session.userId;
     
     // Add validation for theme and fontSize
-    if (!['default', 'light', 'dark', 'highContrast', 'dyslexic', 'green', 'grey'].includes(theme) || 
+    /**if (!['default', 'light', 'dark', 'highContrast', 'dyslexic', 'green', 'grey'].includes(theme) || 
         !Number.isInteger(fontSize) || 
         fontSize < 0 || 
         fontSize > 4) {
         return res.status(400).json({ feedback: 'Invalid settings values' });
-    }
+    } */
     db.run(`UPDATE accounts SET fontSize = ?, theme = ? WHERE id = ?`, [fontSize, theme, userId], (err) => {
         if (err) {
             console.error('Database error:', err);

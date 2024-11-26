@@ -59,14 +59,14 @@ function createTaskName(task) {
             await updateTaskFields(task.id, { name: newTaskName });
 
             // Then sync with server
-            const response = await fetch(`/updateTaskName/${task.id}`, {
+            const response = await fetch(`/api/tasks/name/${task.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: newTaskName }),
             });
 
             if (!response.ok) throw new Error('Failed to update task name');
-
+            toast.success('Task name updated!');
             if (task.id === parseInt(selectedTaskId)) {
                 document.getElementById('task-details-name').value = newTaskName;
             }

@@ -44,7 +44,7 @@ async function logout() {
 
 async function fetchSettings() {
     try {
-        const response = await fetch('/api/settings');
+        const response = await fetch('/api/settings/');
         const userSettings = await response.json();
         if (userSettings.offline) throw new Error('Offline mode');
         return userSettings;
