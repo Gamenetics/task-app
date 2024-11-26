@@ -7,7 +7,9 @@ const db = require('../db');
 
 // Main auth routes
 router.post('/login', authLimiter, async (req, res) => {
-    const { name, password } = req.body;
+    let { name, password } = req.body;
+    name = name.trim().toLowerCase();
+    password = password.trim();
     if (!(name.length >= 3 && name.length <= 15 && password.length >= 8 && password.length <= 32)) {
         return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
     }
@@ -63,10 +65,12 @@ router.post('/login', authLimiter, async (req, res) => {
 });
 
 router.post('/signup', authLimiter, async (req, res) => {
-    const { name, password, confirm_password } = req.body;
+    let { name, password, confirm_password } = req.body;
+    name = name.trim().toLowerCase();
+    password = password.trim();
     //Check all details again on backend to maintain security
     const criteria = [//Criteria for valid credentials
-        password.trim() === confirm_password.trim(),
+        password === confirm_password.trim(),
         name.length >= 3 && name.length <= 15,
         password.length >= 8 && password.length <= 32,
         /[A-Z]/.test(password),
@@ -80,7 +84,6 @@ router.post('/signup', authLimiter, async (req, res) => {
 
     try {
         // Check if the username already exists in the database
-        console.log(name)
         const userExists = await new Promise((resolve, reject) => {
             db.get(`SELECT 1 FROM accounts WHERE username = ?`, [name], (err, row) => {
             if (err) {
