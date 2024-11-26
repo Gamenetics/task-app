@@ -1,4 +1,5 @@
 import { createNotificationItem } from './create.js';
+import { safeFetch } from '../networkManager.js';
 import { getAllTasks } from '../db/index.js';
 
 const notificationsContainerEl = document.getElementById('notification-container');
@@ -12,10 +13,7 @@ async function fetchNotifications() {
             text: 'Start by creating your first task',
             action: "tasks"
         });//, {credentials: 'include' // This ensures cookies are sent with the request}
-        const response = await fetch('/api/users/hasSecurityQuestion');
-        if (!response.ok) {
-            console.log("failed to fetch has security question")
-        }
+        const response = await safeFetch('/api/users/hasSecurityQuestion');
         const { hasSecurityQuestion } = await response.json();
         if (!hasSecurityQuestion) {
             notifications.push({

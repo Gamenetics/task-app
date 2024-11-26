@@ -1,4 +1,5 @@
 import { openDatabase } from '../db/index.js';
+import { safeFetch } from '../networkManager.js';
 // Save settings
 const defaultSettings = { theme: 'default', fontSize: 2 };
 
@@ -28,13 +29,14 @@ async function updateSettings(newSettings) {
 
     // Sync with backend (assuming you have an API endpoint)
     try {
-        await fetch('/api/settings/', {
+        await safeFetch('/api/settings/', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(newSettings)
         });
     } catch (error) {
-        console.error('Error during font size change:', error);
+        //toast.error(error.isOffline ? 'Currently Offline, READ-ONLY':'Error saving settings');
+        console.error('Error saving settings:', error);
     }
 }
 

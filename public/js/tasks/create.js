@@ -3,6 +3,7 @@ import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
 import { selectedTaskId } from './index.js';
 import { sanitiseInput } from '../utils.js';
+import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
 
 export function createTaskListItem(task) {
@@ -59,13 +60,11 @@ function createTaskName(task) {
             await updateTaskFields(task.id, { name: newTaskName });
 
             // Then sync with server
-            const response = await fetch(`/api/tasks/name/${task.id}`, {
+            const response = await safeFetch(`/api/tasks/name/${task.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: newTaskName }),
             });
-
-            if (!response.ok) throw new Error('Failed to update task name');
             toast.success('Task name updated!');
             if (task.id === parseInt(selectedTaskId)) {
                 document.getElementById('task-details-name').value = newTaskName;
@@ -73,7 +72,7 @@ function createTaskName(task) {
         } catch (error) {
             console.error('Error:', error);
             taskName.value = task.name; // Revert on failure
-            toast.error('Failed to update task name');
+            toast.error(error.isOffline ? 'Currently Offline, READ-ONLY':'Failed to update task name');
         } finally {
             isUpdating = false;
         }

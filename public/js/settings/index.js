@@ -1,6 +1,7 @@
 import { loadSettingsUI, applySettings } from './load.js';
 import { getSettings, defaultSettings, saveSettings } from './settings.js';
 import { getToken, deleteToken } from '../auth/tokens.js';
+import { safeFetch } from '../networkManager.js';
 import { openDatabase } from '../db/index.js';
 
 const apiOverlayURL = '/templates/topNav';
@@ -33,8 +34,6 @@ async function logout() {
     
     // Wait for the transaction to complete and return the result
     await transaction.complete;
-        // Redirect to login
-        console.log("edrtfyguhijo")
         window.location.href = '/login?logout';
     } catch (error) {
         console.error('Error during logout:', error);

@@ -10,7 +10,7 @@ const authRoutes = require('./routes/auth');
 const taskRoutes = require('./routes/tasks');
 const settingsRoutes = require('./routes/settings');
 const viewRoutes = require('./routes/views'); // renamed from pageRoutes
-const { limiter } = require('./middleware');
+const { limiter } = require('./middleware/rateLimiter');
 
 const app = express();
 const PORT = 3000;
@@ -40,11 +40,7 @@ app.get('/serviceworker.js', (req, res) => {
     res.sendFile(path.join(__dirname, '../serviceworker.js'));
 });
 
-app.get('/offline.html', (req, res) => {
-    res.sendFile(path.join(__dirname, '../views/offline.html'));
-});
-
-app.get('/ping',limiter, (req, res) => {
+app.get('/ping', limiter, (req, res) => {
     res.status(200).send('Pong');
 });
 

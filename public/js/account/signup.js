@@ -1,4 +1,6 @@
 import { animate_error } from '../utils.js';
+import { safeFetch } from '../networkManager.js';
+
 const signUpForm = document.getElementById("signup");
 signUpForm.addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
@@ -8,7 +10,7 @@ signUpForm.addEventListener("submit", async function (event) {
     const data = Object.fromEntries(formData.entries());
 
     try {
-        const response = await fetch('/api/signup', {
+        const response = await safeFetch('/api/signup', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),

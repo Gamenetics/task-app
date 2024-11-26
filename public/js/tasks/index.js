@@ -2,7 +2,7 @@ import { createTaskListItem } from './create.js';
 import { getTaskData } from '../db/index.js';
 import { formatDate, sanitiseInput } from '../utils.js';
 import { syncTasksWithDB, updateTaskFields, getAllTasks } from '../db/index.js';
-import { storeLocalVersion, getModifiedTasks } from '../indexedDB.js';
+import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
 export let selectedTaskId;//selected task ID
 let taskModified = false;
@@ -45,10 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (event.target.id === 'createTask') {
       event.preventDefault();
       try {
-        await fetch('/api/tasks/', { method: 'POST' });
+        await safeFetch('/api/tasks/', { method: 'POST' });
         await fetchTasks();
       } catch (error) {
         console.error('Error:', error);
+        return toast.error(error.isOffline ? 'Currently offline, READ-ONLY!':'Failed to create task. Please try again.');
       }
     }
   });
@@ -105,17 +106,24 @@ async function displayTasks(tasks) {
 // Fetch tasks when the page loads
 async function fetchTasks() {
   try {
-    const response = await fetch('/api/tasks');
-    if (!response.ok) throw new Error(`Error: ${response.status}`);
+    const response = await safeFetch('/api/tasks');
     const tasks = await response.json();
-    if (tasks.offline) throw new Error('Offline mode');
     requestAnimationFrame(() => {
       displayTasks(tasks.data);
     });
     await syncTasksWithDB(tasks.data);
   } catch (error) {
-    //displayTasks([{"id":1,"name":"ERROR 1","description":"Description 1","due_date":"2021-08-01T00:00:00.000Z","status":0,"priority":0,"created_date":"2021-07-31T00:00:00.000Z"}]);
     console.error('Error fetching tasks (offline?):', error);
+    /**
+     * If the fetch fails, it's likely due to being offline.
+     * return toast.error(
+        error.isOffline 
+            ? 'Currently offline, READ-ONLY!'
+            : 'Failed to create task. Please try again.'
+    );
+}
+     */
+    toast.warning('Currently offline, READ-ONLY!');
     const tasks = await getAllTasks();
         requestAnimationFrame(() => {
             displayTasks(tasks);
@@ -199,9 +207,6 @@ async function handleDocumentClick(event) {
 
 let saveQueue = Promise.resolve(); // Initialize empty promise chain
 
-// Track modified tasks
-let modifiedTasks = new Set();
-
 // Add this function near the top with other utility functions
 function isValidDate(dateString) {
   if (!dateString) return false;
@@ -241,18 +246,11 @@ async function saveTaskDetails() {
       );
 
       if (Object.keys(filteredUpdates).length > 0) {
-        if (!navigator.onLine) {
-          // Mark task as modified locally
-          modifiedTasks.add(selectedTaskId);
-          // Store local version
-          await storeLocalVersion(selectedTaskId, updates);
-          return;
-        }
         // Update local DB first
         await updateTaskFields(selectedTaskId, filteredUpdates);
 
         // Then sync with server
-        const response = await fetch('/api/tasks', {
+        const response = await safeFetch('/api/tasks', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ updates: filteredUpdates, taskId: selectedTaskId })
@@ -265,7 +263,7 @@ async function saveTaskDetails() {
       }
     } catch (error) {
       console.error('Error saving task:', error);
-      toast.error('Failed to save changes. Please try again.');
+      toast.error(error.isOffline ? 'Currently Offline, READ-ONLY':'Failed to save changes. Please try again.');
     } finally {
       taskModified = false;
     }
@@ -279,14 +277,6 @@ function handleBeforeUnload(event) {
     return 'You have unsaved changes. Are you sure you want to leave this page?';
   }
 }
-
-// Add conflict detection when coming online
-window.addEventListener('online', async () => {
-  const modifiedTasks = await getModifiedTasks();
-  if (modifiedTasks.length > 0) {
-    showConflictDialog(modifiedTasks);
-  }
-});
 
 // Show conflict resolution dialog
 function showConflictDialog(tasks) {
@@ -311,19 +301,3 @@ function showConflictDialog(tasks) {
 
   document.body.appendChild(dialog);
 };
-
-// Show conflict dialog when back online
-window.addEventListener('online', async () => {
-  if (modifiedTasks.size > 0) {
-    const dialog = document.createElement('div');
-    dialog.className = 'conflict-dialog';
-    dialog.innerHTML = `
-            <div class="dialog-content">
-                <h3>Some tasks were modified offline</h3>
-                <button onclick="syncAllTasks()">Use Server Version</button>
-                <button onclick="keepLocalChanges()">Keep My Changes</button>
-            </div>
-        `;
-    document.body.appendChild(dialog);
-  }
-});

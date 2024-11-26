@@ -1,6 +1,7 @@
 import { storeToken } from '../auth/tokens.js';
 import { animate_error } from '../utils.js';
 import { syncTasksWithDB } from '../db/index.js';
+import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
 
 document.getElementById("login").addEventListener("submit", async function (event) {

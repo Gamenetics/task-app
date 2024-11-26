@@ -1,3 +1,4 @@
+import { safeFetch } from '../../networkManager.js';
 import { animate_error } from "../../utils.js";
 
 const forgotPasswordOverlay = document.getElementById('forgotPasswordOverlay');
