@@ -26,7 +26,7 @@ async function handleSettingChange(type, value) {
 
 async function loadSettingsUI(userSettings) {
     try {
-        const response = await fetch('/overlays/settings');
+        const response = await fetch('/templates/settings');
         const data = await response.text()
         document.getElementById('settingsContainer').innerHTML = data;
 
@@ -40,7 +40,7 @@ async function loadSettingsUI(userSettings) {
         // Initialize username
         const responseUser = await fetch('/api/username');
         const userNameData = await responseUser.json();
-        usernameDisplay.textContent = userNameData.username;
+        usernameDisplay.textContent = userNameData.username || 'offline';
 
         // Initialize theme and font size
         themeSelect.value = userSettings.theme;

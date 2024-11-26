@@ -27,12 +27,12 @@ router.get('/tasks', isAuthenticated, (req, res) => {
 });
 
 // Template/Overlay routes
-router.get('/overlays/settings', isAuthenticated, (req, res) => {
-    res.sendFile(path.join(__dirname, '../../views/templates/settingsOverlay.html'));
+router.get('/templates/settings', isAuthenticated, (req, res) => {
+    res.sendFile(path.join(__dirname, '../../views/templates/settings.html'));
 });
 
-router.get('/overlays/nav', isAuthenticated, (req, res) => {
-    res.sendFile(path.join(__dirname, '../../views/templates/topNavOverlay.html'));
+router.get('/templates/topNav', isAuthenticated, (req, res) => {
+    res.sendFile(path.join(__dirname, '../../views/templates/topNav.html'));
 });
 
 module.exports = router;

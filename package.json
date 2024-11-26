@@ -15,7 +15,10 @@
     "db:init": "node scripts/init.js",
     "prestart": "npm run db:init",
     "db:clear": "node scripts/cleardb.js",
-    "db:reset": "npm run db:clear"
+    "db:reset": "npm run db:clear",
+    "db:print": "node scripts/printdb.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:backup": "node scripts/backup.js"
   },
   "name": "assessment12_1",
   "version": "1.0.0",

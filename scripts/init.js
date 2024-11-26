@@ -6,7 +6,7 @@ const path = require('path');
 const schema = fs.readFileSync(path.join(__dirname, '..', 'schema.sql'), 'utf8');
 
 // Initialize DB
-const db = new sqlite3.Database(path.join(__dirname, '../.db/database.db'), (err) => {
+const db = new sqlite3.Database(path.join(__dirname, '../.db/app.db'), (err) => {
     if (err) {
         console.error('Database connection failed:', err);
         process.exit(1);

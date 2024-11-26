@@ -1,9 +1,10 @@
 import { loadSettingsUI, applySettings } from './load.js';
 import { getSettings, defaultSettings, saveSettings } from './settings.js';
 import { getToken, deleteToken } from '../auth/tokens.js';
+import { openDatabase } from '../db/index.js';
 
-const apiOverlayURL = '/overlays/nav';
-const apiLogoutURL = '/logout';
+const apiOverlayURL = '/templates/topNav';
+const apiLogoutURL = '/api/logout';
 
 async function loadNavOverlay() {
     try {
@@ -15,32 +16,46 @@ async function loadNavOverlay() {
     }
 }
 
-async function Logout() {
-    await deleteToken();
-    localStorage.clear();
-    if (navigator.onLine) {
-        try {
-            await fetch(apiLogoutURL, { method: 'POST' });
-        } catch (error) {
-            console.error('Logout request failed:', response.status);
-        }
+async function logout() {
+    try {
+        // Clear token
+        await deleteToken();
+        
+        // Clear all IndexedDB stores
+        const db = await openDatabase();
+        const stores = ['userData', 'tasks'];//offlineChanges
+        const tx = db.transaction(stores, 'readwrite');
+        
+        await Promise.all(stores.map(store => 
+            new Promise((resolve, reject) => {
+                const request = tx.objectStore(store).clear();
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            })
+        ));
+
+        // Redirect to login
+        window.location.href = '/login?logout';
+    } catch (error) {
+        console.error('Error during logout:', error);
+        window.location.href = '/login?logout';
     }
-    window.location.href = '/login?logout';
 }
 
 async function fetchSettings() {
     try {
         const response = await fetch('/api/settings');
         const userSettings = await response.json();
+        if (userSettings.offline) throw new Error('Offline mode');
         return userSettings;
     } catch (error) {
-        console.error('Error fetching settings:', error);
-        return defaultSettings;
+        console.error('Error fetching settings (offline?):', error);
+        return null;
     }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const userSettings = await (navigator.onLine ? fetchSettings() : getSettings()) || defaultSettings;
+    const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
     applySettings(userSettings);
     await loadSettingsUI(userSettings);//Ensure that the settings UI is loaded before saving the settings to improve ux
     await loadNavOverlay();
@@ -50,10 +65,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (event.target.id === 'settingsButton') {
             settingsOverlay.style.display = 'block';
         } else if (event.target.id === 'logoutButton') {
-            Logout();
+            logout();
         }
     });
-    if (navigator.onLine) {
-        await saveSettings(userSettings);//Save settings in the background after loading the settings UI and nav overlay
-    }
+    await saveSettings(userSettings);//Save settings in the background after loading the settings UI and nav overlay
 });

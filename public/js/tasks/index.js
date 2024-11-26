@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (event.target.id === 'createTask') {
       event.preventDefault();
       try {
-        await fetch('/api/tasks/create', { method: 'POST' });
+        await fetch('/api/tasks/', { method: 'POST' });
         await fetchTasks();
       } catch (error) {
         console.error('Error:', error);
@@ -106,15 +106,20 @@ async function displayTasks(tasks) {
 async function fetchTasks() {
   try {
     const response = await fetch('/api/tasks');
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
     const tasks = await response.json();
+    if (tasks.offline) throw new Error('Offline mode');
     requestAnimationFrame(() => {
       displayTasks(tasks.data);
     });
     await syncTasksWithDB(tasks.data);
   } catch (error) {
     //displayTasks([{"id":1,"name":"ERROR 1","description":"Description 1","due_date":"2021-08-01T00:00:00.000Z","status":0,"priority":0,"created_date":"2021-07-31T00:00:00.000Z"}]);
-    console.error('Error fetching tasks:', error);
-
+    console.error('Error fetching tasks (offline?):', error);
+    const tasks = await getAllTasks();
+        requestAnimationFrame(() => {
+            displayTasks(tasks);
+        });
   }
 }
 
@@ -200,16 +205,16 @@ let modifiedTasks = new Set();
 // Add this function near the top with other utility functions
 function isValidDate(dateString) {
   if (!dateString) return false;
-  
+
   const [year, month, day] = dateString.split('-').map(Number);
-  
+
   // Create date with the parsed values
   const date = new Date(year, month - 1, day);
-  
+
   // Check if the date is valid and matches input exactly
   return date.getFullYear() === year &&
-         date.getMonth() === month - 1 &&
-         date.getDate() === day;
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
 }
 
 // Define the saveTaskDetails function
@@ -229,7 +234,7 @@ async function saveTaskDetails() {
       }
       if (statusSelect.value) updates.status = parseInt(statusSelect.value, 10);
       if (prioritySelect.value) updates.priority = parseInt(prioritySelect.value, 10);
-      
+
       // Filter out undefined values
       const filteredUpdates = Object.fromEntries(
         Object.entries(updates).filter(([_, v]) => v !== undefined)

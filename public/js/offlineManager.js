@@ -1,10 +1,13 @@
-
 // Register service worker
+import { toast } from './toastManager.js';
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/serviceworker.js')
             .then(registration => {
                 console.log('ServiceWorker registration successful');
+                registration.addEventListener('activate', () => {
+                    toast.info('App is ready for offline use');
+                  });
             })
             .catch(err => {
                 console.log('ServiceWorker registration failed: ', err);
@@ -15,11 +18,13 @@ if ('serviceWorker' in navigator) {
 // Handle offline/online events
 window.addEventListener('online', () => {
     document.body.classList.remove('offline');
+    console.log('online')
     syncOfflineData();
 });
 
 window.addEventListener('offline', () => {
     document.body.classList.add('offline');
+    console.log('offline')
 });
 
 // Function to sync data when coming back online
@@ -40,3 +45,4 @@ async function syncOfflineData() {
         console.error('Error syncing offline data:', error);
     }
 }
+

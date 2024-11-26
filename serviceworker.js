@@ -1,202 +1,211 @@
-// Core HTML pages
-const HTML_FILES = [
-  '/',
-  '/offline.html',
-  '/dashboard.html',
-  '/tasks.html'
-];
-
-// HTML templates
-const TEMPLATE_FILES = [
-  '/templates/settingsOverlay.html',
-  '/templates/topNavOverlay.html'
-];
-
-// CSS assets
-const STYLE_FILES = [
-  '/css/config.css',
-  '/css/dashboard.css',
-  '/css/settings.css',
-  '/css/style.css',
-  '/css/tasks.css',
-  '/css/toast.css'
-];
-
-// PWA assets
-const PWA_FILES = [
-  '/manifest.json',
-  '/icons/16.png',
-  '/icons/32.png',
-  '/icons/96.png',
-  '/icons/144.png',
-  '/icons/192.png',
-  '/favicon.ico'  // Add favicon to cached files
-];
-
-// Core JavaScript utilities
-const CORE_JS_FILES = [
-  '/indexedDB.js',
-  '/offline-handler.js',
-  '/toastManager.js',
-  '/utils.js'
-];
-
-// Feature-specific JavaScript
-const FEATURE_JS_FILES = {
-  dashboard: [
-    '/dashboard/create.js',
-    '/dashboard/index.js'
-  ],
-  database: [
-    '/db/index.js'
-  ],
-  settings: [
-    '/settings/changePassword.js',
-    '/settings/index.js',
-    '/settings/load.js',
-    '/settings/securityQuestion.js',
-    '/settings/settings.js'
-  ],
-  tasks: [
-    '/tasks/create.js',
-    '/tasks/delete.js',
-    '/tasks/edit.js',
-    '/tasks/index.js',
-    '/tasks/taskOperations.js'
-  ],
-  auth: [
-    '/auth/tokens.js'
-  ]
+// Cache Configuration
+const CONFIG = {
+  CACHE_NAME: 'Cache-v1',
+  ROUTES: {
+    HTML: ['/', '/offline', '/dashboard', '/tasks'],
+    TEMPLATES: ['/templates/settings.html', '/templates/topNav.html'],
+    STYLES: [
+      '/css/config.css', '/css/dashboard.css', '/css/settings.css',
+      '/css/style.css', '/css/tasks.css', '/css/toast.css'
+    ],
+    PWA: [
+      '/manifest.json',
+      '/icons/android-chrome-192x192.png',
+      '/icons/android-chrome-512x512.png',
+      '/icons/apple-touch-icon.png',
+      '/icons/favicon-16x16.png',
+      '/icons/favicon-32x32.png',
+      '/icons/favicon.ico'
+    ],
+    CORE_JS: [
+      '/js/indexedDB.js', '/js/registerSW.js',
+      '/js/toastManager.js', '/js/utils.js'
+    ],
+    FONTS: [
+      'https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap'
+    ],
+    FEATURE_JS: {
+      dashboard: ['/js/dashboard/create.js', '/js/dashboard/index.js'],
+      database: ['/js/db/index.js'],
+      settings: [
+        '/js/settings/changePassword.js',
+        '/js/settings/index.js',
+        '/js/settings/load.js',
+        '/js/settings/securityQuestion.js',
+        '/js/settings/settings.js'
+      ],
+      tasks: [
+        '/js/tasks/create.js',
+        '/js/tasks/delete.js',
+        '/js/tasks/edit.js',
+        '/js/tasks/index.js'
+      ],
+      auth: [
+        '/js/auth/tokens.js',
+        '/js/auth/authentication.js',
+        '/js/auth/index.js'
+      ]
+    }
+  }
 };
 
-const CACHE_NAME = 'app-cache-v5';
+// Combine all URLs to cache
 const urlsToCache = [
-  ...HTML_FILES,
-  ...TEMPLATE_FILES,
-  ...STYLE_FILES,
-  ...PWA_FILES,
-  ...CORE_JS_FILES,
-  ...Object.values(FEATURE_JS_FILES).flat()
+  ...CONFIG.ROUTES.HTML,
+  ...CONFIG.ROUTES.TEMPLATES,
+  ...CONFIG.ROUTES.STYLES,
+  ...CONFIG.ROUTES.PWA,
+  ...CONFIG.ROUTES.CORE_JS,
+  ...CONFIG.ROUTES.FONTS,
+  ...Object.values(CONFIG.ROUTES.FEATURE_JS).flat()
 ];
 
-// Auth-related paths that should never be cached
-const AUTH_PATHS = [
-  '/account/login',
-  '/account/signup',
-  '/account/forgetPassword',
-  '/auth/login.html',
-  '/auth/signup.html',
-  '/css/login.css'
-];
-
-// Helper function to check if request is auth-related
-function isAuthRelatedRequest(request) {
-  return AUTH_PATHS.some(path => request.url.includes(path));
-}
-
-// Install event - cache initial resources
+// Install event with improved error handling
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {  // Use CACHE_NAME instead of 'v1'
-      return cache.addAll(urlsToCache);
-    })
-  );
-});
-
-// Update fetch handler to check authentication
-self.addEventListener('fetch', event => {
-  // Special handling for favicon requests
-  if (event.request.url.endsWith('favicon.ico')) {
-    event.respondWith(
-      caches.match(event.request)
-        .then(response => response || fetch(event.request))
-        .catch(() => new Response(null, { status: 204 }))
-    );
-    return;
-  }
-
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      // Check if the request is for authentication-related pages
-      isAuthRelatedRequest(event.request)
-        ? fetch(event.request) // Always go to network for auth requests
-        : fetch(event.request) // Try network first for other pages
-            .catch(() => {
-              // If offline, check if user has valid token
-              return checkAuthToken()
-                .then(isAuthenticated => {
-                  if (isAuthenticated) {
-                    return caches.match(event.request);
-                  }
-                  return caches.match('/offline.html');
-                });
-            })
-    );
-    return;
-  }
-
-  // For non-navigation requests, use enhanced cache strategy
-  event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        if (response) {
-          return response; // Return cached response if found
-        }
-        return fetch(event.request)
-          .then(response => {
-            // Check if we received a valid response
-            if (!response || response.status !== 200 || response.type !== 'basic') {
-              return response;
-            }
-            // Clone the response since it can only be consumed once
-            const responseToCache = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => {
-                cache.put(event.request, responseToCache);
-              });
-            return response;
-          })
-          .catch(() => {
-            // Return a fallback response for images or other resources
-            if (event.request.url.match(/\.(jpg|jpeg|png|gif|svg|ico)$/)) {
-              return new Response('', { status: 404, statusText: 'Not found' });
-            }
-            throw new Error('Network error');
-          });
+    caches.open(CONFIG.CACHE_NAME)
+      .then(cache => {
+        console.log('🔧 Installing service worker and caching resources...');
+        return cache.addAll(urlsToCache);
+      })
+      .catch(error => {
+        console.error('❌ Service worker installation failed:', error);
+        throw error;
       })
   );
 });
 
-// Helper function to check authentication token
-// You'll need to implement this based on your token storage method
-async function checkAuthToken() {
-  // Example implementation - adjust according to your auth system
+// Optimized fetch handler with clear strategy pattern
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  
+  const strategy = determineFetchStrategy(url, event.request);
+  event.respondWith(strategy(event.request));
+});
+
+// Strategy pattern for different request types
+function determineFetchStrategy(url, request) {
+  if (url.pathname.startsWith('/templates/')) {
+    return templateStrategy;
+  }
+  if (request.mode === 'navigate') {
+    return navigationStrategy;
+  }
+  if (url.pathname.startsWith('/api/')) {
+    return apiStrategy;
+  }
+  return defaultStrategy;
+}
+
+// Specialized fetch strategies
+async function templateStrategy(request) {
   try {
-    const token = await caches.match('/auth/tokens.js')
-      .then(response => response && response.json())
-      .then(data => data && data.token);
-    return !!token;
-  } catch {
-    return false;
+    const cache = await caches.open(CONFIG.CACHE_NAME);
+    const cachedResponse = await cache.match(request);
+    
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+
+    const networkResponse = await fetch(request);
+    if (networkResponse.ok) {
+      cache.put(request, networkResponse.clone());
+      return networkResponse;
+    }
+    throw new Error(`Template fetch failed: ${networkResponse.status}`);
+  } catch (error) {
+    console.error('Template fetch error:', error);
+    return new Response('<div>Template temporarily unavailable</div>', {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html',
+        'Cache-Control': 'no-cache'
+      }
+    });
   }
 }
 
-// Activate event - clean up old caches
+async function navigationStrategy(request) {
+  const url = new URL(request.url);
+  // Handle login/signup routes
+  if (url.pathname === '/login' || url.pathname === '/signup') {
+    try {
+      const response = await fetch(request, {
+        redirect: 'follow',
+        credentials: 'include'
+      });
+      return response;
+    } catch {
+      const cache = await caches.open(CONFIG.CACHE_NAME);
+      return cache.match('/offline');
+    }
+  }
+  try {
+    const response = await fetch(request, {
+      redirect: 'follow'
+    });
+    return response;
+  } catch {
+    const cache = await caches.open(CONFIG.CACHE_NAME);
+    const cachedResponse = await cache.match(request) || await cache.match('/offline');
+    return cachedResponse;
+  }
+}
+
+async function apiStrategy(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    return new Response(
+      JSON.stringify({ 
+          error: 'Network error', 
+          offline: true 
+      }), {
+          statusText: 'Network Offline',
+          headers: { 
+              'Content-Type': 'application/json'
+          }
+      }
+  );
+  }
+}
+
+async function defaultStrategy(request) {
+  // Ignore chrome-extension requests
+  if (request.url.startsWith('chrome-extension://')) {
+    return fetch(request);
+  }
+
+  const cache = await caches.open(CONFIG.CACHE_NAME);
+  const cachedResponse = await cache.match(request);
+  if (cachedResponse) return cachedResponse;
+  
+  try {
+    const networkResponse = await fetch(request);
+    cache.put(request, networkResponse.clone());
+    return networkResponse;
+  } catch {
+    return cachedResponse || new Response('Resource unavailable offline');
+  }
+}
+
+// Optimized cache cleanup
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then(cacheNames => Promise.all(
+        cacheNames
+          .filter(cacheName => cacheName !== CONFIG.CACHE_NAME)
+          .map(cacheName => caches.delete(cacheName))
+      ))
+      .then(() => {
+        console.log('🔄 Service worker activated and old caches cleaned');
+      })
   );
 });
 
-// Handle sync events for offline data
+// Sync event handler
 self.addEventListener('sync', event => {
   if (event.tag === 'sync-tasks') {
     event.waitUntil(syncTasks());

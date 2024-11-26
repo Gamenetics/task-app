@@ -7,6 +7,7 @@ export function initializeSecurityQuestion() {
 
     document.getElementById('securityQuestionButton').addEventListener('click', () => {
         if (!checkOnlineStatus()) return;
+        
         securityQuestionEditor.style.display = 'block';
     });
 

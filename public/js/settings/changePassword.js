@@ -86,7 +86,7 @@ async function handlePasswordSubmit(event,invalidMessage) {
 
         if (response.ok) {
             await deleteToken();
-            window.location.href = '/login?changedPassword';
+            location.replace('/login?changedPassword');
         } else {
             const responseData = await response.json();
             animate_error(invalidMessage, responseData.feedback);
