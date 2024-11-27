@@ -172,12 +172,12 @@ router.get('/username', isAuthenticated, (req, res) => {
 
 router.post('/users/search', async (req, res) => {
     const { name: username } = req.body;
-    db.get(`SELECT 1 FROM accounts WHERE username = ?`, [username], (err, row) => {
+    db.get(`SELECT 1 FROM accounts WHERE username = ? `, [username], (err, row) => {
         if (err) {
             console.error('Database error:', err);
             return res.status(500).json({ feedback: 'Internal Server Error' });
         }
-        return res.json({ result: row });
+        return res.sendStatus(row ? 200 : 404);
     });
 });
 

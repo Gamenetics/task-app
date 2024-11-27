@@ -250,20 +250,21 @@ async function saveTaskDetails() {
         await updateTaskFields(selectedTaskId, filteredUpdates);
 
         // Then sync with server
-        const response = await safeFetch('/api/tasks', {
+        await safeFetch('/api/tasks', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ updates: filteredUpdates, taskId: selectedTaskId })
         });
 
-        if (!response.ok) throw new Error('Failed to update task');
         toast.success('Task updated successfully');
         // Refresh display only after successful save
         await displayTasks(await getAllTasks());
       }
     } catch (error) {
-      console.error('Error saving task:', error);
-      toast.error(error.isOffline ? 'Currently Offline, READ-ONLY':'Failed to save changes. Please try again.');
+      console.error('Failed to update task:', error);
+      if (error.isOffline) {
+        toast.warning('Currently offline (View only)');
+      } else toast.error('Failed to save changes. Please try again.');
     } finally {
       taskModified = false;
     }

@@ -15,18 +15,13 @@ signUpForm.addEventListener("submit", async function (event) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
         });
-
         const result = await response.json();
-
-        if (response.ok) {
-            location.replace(result.redirect);
-        } else if (result.feedback === "reject") {
-            animate_error(invalidmessage,result.feedback);
-        } else {
-            animate_error(invalidmessage,result.feedback);
-        }
+        location.replace(result.redirect);
     } catch (error) {
         console.error('Error:', error);
+        if (error.isOffline) {
+            return toast.warning('Unable to sign up while offline');
+        } else animate_error(invalidmessage,result?.feedback);
     }
 });
 

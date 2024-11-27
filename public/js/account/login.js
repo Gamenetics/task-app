@@ -6,12 +6,12 @@ import { toast } from '../toastManager.js';
 
 document.getElementById("login").addEventListener("submit", async function (event) {
     event.preventDefault(); // Prevent default form submission
-    
+
     const form = new FormData(event.target);
     const data = Object.fromEntries(form.entries());
 
     const invalidmessage = document.getElementById('invalid');
-    
+
     if (data.name.length === 0 || data.password.length === 0) {
         return animate_error(invalidmessage, "All fields are required!");
     }
@@ -33,7 +33,7 @@ document.getElementById("login").addEventListener("submit", async function (even
     document.body.appendChild(loadingIndicator);
 
     try {
-        const response = await fetch('/api/login', {
+        const response = await safeFetch('/api/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -44,27 +44,26 @@ document.getElementById("login").addEventListener("submit", async function (even
             loadingIndicator.parentNode.removeChild(loadingIndicator);
         }
         const result = await response.json();
-        if (response.ok) {
-            await storeToken(result.accessToken); // Await for token storage
-            try {
-                const response = await fetch('/api/tasks');
-                const tasks = await response.json();
-                await syncTasksWithDB(tasks.data);
-              } catch (error) {
-                console.error('Error fetching tasks:', error);
-            }
-            
-            location.replace(result.redirect); // Redirect to dashboard
-            //window.location.href 
-        } else {
-            return animate_error(invalidmessage, result.feedback || "An error occurred!");
+        await storeToken(result.accessToken); // Await for token storage
+        try {
+            const response = await safeFetch('/api/tasks');
+            const tasks = await response.json();
+            await syncTasksWithDB(tasks.data);
+        } catch (error) {
+            console.error('Error fetching tasks:', error);
         }
+
+        location.replace(result.redirect); // Redirect to dashboard
+        //window.location.href 
+
     } catch (error) {
         if (loadingIndicator && loadingIndicator.parentNode) {
             loadingIndicator.parentNode.removeChild(loadingIndicator);
         }
-        console.error("An error occurred: ", error); // Log the error
-        return animate_error(invalidmessage,"An error occurred!");
+        console.error("An error occurred: ", error);
+        if (error.isOffline) {
+            return toast.warning('Unable to login while offline');
+        } else return animate_error(invalidmessage, result?.feedback);
     }
 });
 
@@ -76,4 +75,5 @@ if (urlParams.has('created')) {
 } else if (urlParams.has('logout')) {
     toast.info('You have been logged out!');
 } else if (urlParams.has('changedPassword')) {
-    toast.success('Password changed successfully! Please log in again'); }
+    toast.success('Password changed successfully! Please log in again');
+}
