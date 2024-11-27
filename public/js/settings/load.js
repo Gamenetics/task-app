@@ -2,6 +2,7 @@ import { getSettings, updateSettings } from './settings.js';
 import { initializePasswordChange } from './changePassword.js';
 import { initializeSecurityQuestion } from './securityQuestion.js';
 import { safeFetch } from '../networkManager.js';
+import { toast } from '../toastManager.js';
 
 const fontSizeLabels = ['Very Small', 'Small', 'Normal', 'Large', 'Very Large'];
 const fontSizeValues = [10, 13, 16, 19, 21];
@@ -26,8 +27,9 @@ async function handleSettingChange(type, value) {
 }
 
 async function loadSettingsUI(userSettings) {
+    const usernameDisplay = document.getElementById('usernameDisplay');
     try {
-        const response = await fetch('/templates/settings');
+        const response = await safeFetch('/templates/settings');
         const data = await response.text()
         document.getElementById('settingsContainer').innerHTML = data;
 
@@ -36,12 +38,6 @@ async function loadSettingsUI(userSettings) {
         const themeSelect = document.getElementById('themeSelect');
         const fontSizeSlider = document.getElementById('font-size-slider');
         const fontSizeValue = document.getElementById('font-size-value');
-        const usernameDisplay = document.getElementById('usernameDisplay');
-
-        // Initialize username
-        const responseUser = await fetch('/api/username');
-        const userNameData = await responseUser.json();
-        usernameDisplay.textContent = userNameData.username || 'offline';
 
         // Initialize theme and font size
         themeSelect.value = userSettings.theme;
@@ -79,8 +75,15 @@ async function loadSettingsUI(userSettings) {
                 settingsOverlay.style.display = 'none';
             }
         });
+
+        // Initialize username
+        const responseUser = await safeFetch('/api/username');
+        const userNameData = await responseUser.json();
+        usernameDisplay.textContent = userNameData.username;
     } catch (error) {
+        usernameDisplay.textContent = 'Offline';
         console.error("Error loading settings:", error);
+        throw new Error(error);
     }
 }
 

@@ -1,10 +1,16 @@
 
 const jwt = require('jsonwebtoken');
 const db = require('../db');
+const { destroySession } = require('../utils/index.js');
 
 const authenticateToken = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     let accessToken = authHeader && authHeader.split(' ')[1]; // Get access token from "Bearer TOKEN"
+
+    if (!accessToken || accessToken === 'undefined') { 
+        req.session.isAuthenticated = false; // Set session state
+        return res.sendStatus(401);
+     } // Unauthorized if no token
     // Retrieve the refresh token from the SQLite database
     const refreshToken = await new Promise((resolve, reject) => {
         if (!req.session.userId) {
@@ -31,15 +37,7 @@ const authenticateToken = async (req, res, next) => {
     // Check if both tokens are valid
     jwt.verify(refreshToken, process.env.JWT_SECRET, async (err, user) => {
         if (err) {
-            await new Promise((resolve, reject) => {
-                req.session.destroy(err => {
-                    if (err) {
-                        console.error('Session destroy error:', err);
-                        reject(err);
-                    }
-                    resolve();
-                });
-            });
+            await destroySession(req)
             return res.sendStatus(401);
         } else {
             req.user = user

@@ -50,7 +50,7 @@ document.getElementById("login").addEventListener("submit", async function (even
             const tasks = await response.json();
             await syncTasksWithDB(tasks.data);
         } catch (error) {
-            console.error('Error fetching tasks:', error);
+            console.error('Error getting tasks:', error);
         }
 
         location.replace(result.redirect); // Redirect to dashboard

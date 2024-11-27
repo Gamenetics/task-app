@@ -18,10 +18,12 @@ signUpForm.addEventListener("submit", async function (event) {
         const result = await response.json();
         location.replace(result.redirect);
     } catch (error) {
-        console.error('Error:', error);
         if (error.isOffline) {
             return toast.warning('Unable to sign up while offline');
-        } else animate_error(invalidmessage,result?.feedback);
+        } else {
+            console.error('Error:', error);
+            animate_error(invalidmessage,result?.feedback);
+        }
     }
 });
 

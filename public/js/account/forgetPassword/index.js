@@ -25,11 +25,17 @@ document.getElementById('forgotPasswordLink').addEventListener('click', function
 document.getElementById('closeForgotPasswordOverlay').addEventListener('click', function () {
     forgotPasswordOverlay.style.display = 'none';
     forgotPasswordForm.reset();
-
 });
+
+const name = document.getElementById('username').value;
+
+securityQuestionOverlay.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    await checkSecurityAnswer(name);
+});
+
 document.getElementById('forgotPasswordForm').addEventListener('submit', async function (event) {
     event.preventDefault();
-    const name = document.getElementById('username').value;
     try {
         await safeFetch('/api/users/search', {
             method: 'POST',
@@ -45,26 +51,19 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', async f
             },
             body: JSON.stringify({ name })
         });
-        const questionData = await response.json();
-        if (questionData.question) {
-            securityQuestionDisplay.textContent = questionData.question.split(':')[0];
-
-            forgotPasswordOverlay.style.display = 'none';
-            securityQuestionOverlay.style.display = 'block';
-            securityQuestionOverlay.addEventListener('submit', async function (event) {
-                event.preventDefault();
-                await checkSecurityAnswer(name);
-            });
-        }
-        else {
-            animate_error(invalidName, questionData.feedback);
-        }
+        const { question } = await response.json();
+        securityQuestionDisplay.textContent = question.split(':')[0];
+        forgotPasswordOverlay.style.display = 'none';
+        securityQuestionOverlay.style.display = 'block';
     }
     catch (error) {
         if (error.isOffline) {
             return toast.warning('Unable to reset password while offline');
-        } else animate_error(invalidName, data?.feedback);
-        console.error('There has been a problem:', error);
+        } else {
+            animate_error(invalidName, data?.feedback || questionData?.feedback || 'User does not exist');
+            console.error('There has been a problem:', error);
+        }
+
     };
 });
 
@@ -95,24 +94,24 @@ async function checkSecurityAnswer(name) {
     const userAnswer = document.getElementById('securityQuestionAnswer').value.trim().toLowerCase();
     console.log(userAnswer)
     try {
-        const response = await fetch('/api/users/verifySecurityQuestion', {
+        await safeFetch('/api/users/verifySecurityQuestion', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({ userAnswer, name })
         });
-        const data = await response.json();
-        if (data.result === 'success') {
-            forgotPasswordOverlay.style.display = 'none';
-            securityQuestionOverlay.style.display = 'none';
-            changePasswordOverlay.style.display = 'block';
-            changePassword(name);
+        forgotPasswordOverlay.style.display = 'none';
+        securityQuestionOverlay.style.display = 'none';
+        changePasswordOverlay.style.display = 'block';
+        changePassword(name);
+    } catch (error) {
+        if (error.isOffline) {
+            return toast.warning('Unable to change password while offline');
         } else {
             animate_error(invalidAnswer, data.result);
+            console.error('Error:', error);
         }
-    } catch (error) {
-        console.error('There has been a problem with your fetch operation:', error);
     };
 }
 
@@ -126,30 +125,31 @@ function changePassword(name) {
         const form = new FormData(event.target);
         const data = Object.fromEntries(form.entries());
         data.name = name;
-        fetch('/api/users/resetPassword', {
+        safeFetch('/api/users/resetPassword', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(data)
         }).then(response => {
-            if (response.ok) {
-                // Delete token from IndexedDB
-                // Redirect to login page after deleting the token
-                forgotPasswordOverlay.style.display = 'none';
-                securityQuestionOverlay.style.display = 'none';
-                changePasswordOverlay.style.display = 'none';
-                forgotPasswordForm.reset();
-                securityQuestionForm.reset();
-                changePasswordForm.reset();
-            } else {
-                response.json().then(response => {
-                    animate_error(invalidChange, response.feedback)
-                });
-            }
+            // Delete token from IndexedDB
+            // Redirect to login page after deleting the token
+            forgotPasswordOverlay.style.display = 'none';
+            securityQuestionOverlay.style.display = 'none';
+            changePasswordOverlay.style.display = 'none';
+            forgotPasswordForm.reset();
+            securityQuestionForm.reset();
+            changePasswordForm.reset();
         })
             .catch(error => {
-                console.error("Error during logout: ", error);
+                if (error.isOffline) {
+                    return toast.warning('Unable to reset password while offline');
+                } else {
+                    response.json().then(response => {
+                        animate_error(invalidChange, response.feedback)
+                    });
+                    console.error("Error during logout: ", error);
+                }
             });
     });
 }

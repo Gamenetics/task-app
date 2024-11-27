@@ -1,13 +1,12 @@
 //Cache Configuration
 const CONFIG = {
-  CACHE_NAME: 'Cache-v3',
-  VERSION: '1.0.0',
+  CACHE_NAME: 'Cache-v1-0-3',
   ROUTES: {
-    HTML: ['/', '/dashboard', '/tasks'],
+    HTML: ['/', '/dashboard', '/tasks', '/login', '/register'],
     TEMPLATES: ['/templates/settings.html', '/templates/topNav.html'],
     STYLES: [
       '/css/config.css', '/css/dashboard.css', '/css/settings.css',
-      '/css/style.css', '/css/tasks.css', '/css/toast.css'
+      '/css/style.css', '/css/tasks.css', '/css/toast.css', '/css/login.css'
     ],
     PWA: [
       '/manifest.json',
@@ -39,13 +38,18 @@ const CONFIG = {
       tasks: [
         '/js/tasks/create.js',
         '/js/tasks/delete.js',
-        '/js/tasks/edit.js',
         '/js/tasks/index.js'
       ],
       auth: [
         '/js/auth/tokens.js',
         '/js/auth/authentication.js',
         '/js/auth/index.js'
+      ],
+      accounts: [
+        '/js/account/forgetPassword/index.js',
+        '/js/account/login.js',
+        '/js/account/register.js',
+        '/js/account/index.js'
       ]
     }
   }
@@ -79,7 +83,7 @@ self.addEventListener('install', event => {
 // Simplified fetch handler
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  
+
   // Ignore Chrome extension requests and API calls
   if (url.protocol.startsWith('chrome-extension') || url.pathname.startsWith('/api/')) {
     return;
@@ -90,7 +94,7 @@ self.addEventListener('fetch', event => {
 
 async function handleFetch(request) {
   const url = new URL(request.url);
-  
+
   // Skip unsupported URL schemes
   if (!['http:', 'https:'].includes(url.protocol)) {
     return fetch(request);
@@ -125,22 +129,36 @@ async function handleFetch(request) {
   }
 }
 
-// Optimized cache cleanup
 self.addEventListener('activate', event => {
   event.waitUntil(
     Promise.all([
-      caches.keys()
-        .then(cacheNames => Promise.all(
+      // Clean up old caches
+      caches.keys().then(cacheNames =>
+        Promise.all(
           cacheNames
             .filter(cacheName => cacheName !== CONFIG.CACHE_NAME)
             .map(cacheName => caches.delete(cacheName))
-        )),
-      clients.claim() // Take control of all clients immediately
-    ]).then(() => {
-      console.log(`🔄 Service worker ${CONFIG.VERSION} activated and ready`);
+        )
+      ),
+      // Take control of all clients immediately
+      clients.claim()
+    ])
+    .then(() => {
+      console.log(`🔄 Service worker activated and ready`);
+
+      // Send message to all clients after activation
+      return self.clients.matchAll().then(clients => {
+        clients.forEach(client => {
+          client.postMessage({
+            type: 'serviceWorkerReady',
+            message: 'App is ready for offline use'
+          });
+        });
+      });
     })
   );
 });
+
 /**caches.keys()
   .then(cacheNames => Promise.all(
     cacheNames

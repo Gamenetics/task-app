@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { isAuthenticated, generateTokens, authenticateToken } = require('../middleware');
 const { authLimiter } = require('../middleware/rateLimiter');
-const { verifyPassword, hashPassword, createUser } = require('../utils');
+const { verifyPassword, hashPassword, createUser, destroySession } = require('../utils');
 const db = require('../db');
 
 // Main auth routes
@@ -110,25 +110,10 @@ router.post('/logout', async (req, res) => {
     const userId = req.session.userId;
     try {
         // Wait for session destruction to complete
-        await new Promise((resolve, reject) => {
-            req.session.destroy(err => {
-                if (err) reject(err);
-                resolve();
-            });
-        });
-        
-        // After session is destroyed, update the database
-        await new Promise((resolve, reject) => {
-            db.run(`UPDATE accounts SET refreshToken = NULL WHERE id = ?`, [userId], err => {
-                if (err) reject(err);
-                resolve();
-            });
-        });
-        
+        await destroySession(req)
         res.redirect('/login');
     } catch (error) {
         console.error('Logout error:', error);
-        res.redirect('/dashboard');
     }
 });
 
@@ -186,7 +171,7 @@ router.get('/users/hasSecurityQuestion', isAuthenticated, (req, res) => {
     const account_id = req.session.userId;
     db.get('SELECT 1 FROM accounts WHERE id = ? AND securityQuestion IS NOT NULL', [account_id], (err, row) => {
         if (err) {
-            return res.status(500).json({ error: 'Internal Server Error' });
+            return res.status(500).json({ feedback: 'Internal Server Error' });
         }
         return res.json({ hasSecurityQuestion: !!row });
     });
@@ -229,7 +214,7 @@ router.post('/users/verifySecurityQuestion', authLimiter, async (req, res) => {
             });
         });
         if (data.split(":")[1] === userAnswer) {
-            return res.json({ result: 'success' });
+            return res.sendStatus(204);
         } else {
             return res.status(401).json({ result: 'Incorrect answer' });
         }
@@ -286,17 +271,12 @@ router.put('/users/changePassword', authLimiter, isAuthenticated, async (req, re
                 resolve();
             });
         });
-
-        req.session.destroy(err => {
+        await destroySession(req)
+        db.run(`UPDATE accounts SET refreshToken = NULL WHERE id = ?`, [userId], err => {
             if (err) {
-                return res.redirect('/dashboard');
+                return res.status(500).json({ feedback: 'Failed to delete refresh token' });
             }
-            db.run(`UPDATE accounts SET refreshToken = NULL WHERE id = ?`, [userId], err => {
-                if (err) {
-                    return res.status(500).json({ feedback: 'Failed to delete refresh token' });
-                }
-                res.json({test:""});
-            });
+            res.sendStatus(204);
         });
     } catch (error) {
         console.error("Error:", error);

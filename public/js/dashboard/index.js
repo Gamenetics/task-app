@@ -31,7 +31,7 @@ async function fetchNotifications() {
         });
         displayNotifications(notifications);
     } catch (error) {
-        console.error('Error fetching notifications:', error);
+        console.error('Error:', error);
         displayNotifications([{
             icon: '❌',
             title: 'Error',

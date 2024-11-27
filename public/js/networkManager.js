@@ -1,20 +1,25 @@
 import { toast } from './toastManager.js';
+
+//Service worker version
+const SW_VERSION = '1.0.0';
+
 // Register service worker
 async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     
     try {
-        const registration = await navigator.serviceWorker.register('/serviceworker.js');
+        const registration = await navigator.serviceWorker.register(
+            `/serviceworker.js?v=${SW_VERSION}`,
+            { updateViaCache: 'none' }
+        );
         console.log('ServiceWorker registration successful');
-        registration.addEventListener('activate', () => {
-            toast.info('App is ready for offline use');
-        });
         return registration;
-    } catch (err) {
-        console.error('ServiceWorker registration failed:', err);
-        throw err;
+    } catch (error) {
+        console.error('ServiceWorker registration failed:', error);
+        throw error;
     }
 }
+
 function initNetworkListeners() {
     window.addEventListener('online', () => {
         toast.success('Connection restored! You are online.');

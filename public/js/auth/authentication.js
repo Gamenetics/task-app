@@ -3,23 +3,15 @@ import { safeFetch } from '../networkManager.js';
 
 async function checkAuth() {
     const token = await getToken();
-
     try {
+        if (!token) {
+            throw new Error('No token found');
+        }
         const response = await safeFetch('/api/authenticateToken', {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
         });
-        
-        if (!response.ok) {
-            // Delete token before redirecting
-            await deleteToken();
-            if (!['/login', '/signup'].includes(window.location.pathname)) {
-                location.replace("/login?invalid");
-            }
-            return false;
-        }
-
         if (response.status === 204) {
             console.log('Authentication successful');
             return true;
@@ -36,6 +28,7 @@ async function checkAuth() {
             return true;
         }
         // Otherwise redirect to login
+        await deleteToken();
         if (!['/login', '/signup'].includes(window.location.pathname)) {
             location.replace("/login?invalid");
         }

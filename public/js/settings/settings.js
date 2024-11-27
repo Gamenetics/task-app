@@ -1,5 +1,6 @@
 import { openDatabase } from '../db/index.js';
 import { safeFetch } from '../networkManager.js';
+import { toast } from '../toastManager.js';
 // Save settings
 const defaultSettings = { theme: 'default', fontSize: 2 };
 
@@ -35,8 +36,12 @@ async function updateSettings(newSettings) {
             body: JSON.stringify(newSettings)
         });
     } catch (error) {
-        //toast.error(error.isOffline ? 'Currently Offline, READ-ONLY':'Error saving settings');
-        console.error('Error saving settings:', error);
+        if (error.isOffline) {
+            toast.warning('Currently offline, local changes will not be saved');
+        } else {
+            toast.error('Error saving settings');
+            console.error('Error saving settings:', error);
+        }
     }
 }
 

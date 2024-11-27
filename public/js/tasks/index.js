@@ -113,7 +113,7 @@ async function fetchTasks() {
     });
     await syncTasksWithDB(tasks.data);
   } catch (error) {
-    console.error('Error fetching tasks (offline?):', error);
+    console.error('Error:', error);
     /**
      * If the fetch fails, it's likely due to being offline.
      * return toast.error(

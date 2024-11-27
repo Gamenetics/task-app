@@ -1,7 +1,7 @@
 class ToastManager {
     constructor() {
         this.container = document.createElement('div');
-        this.container.className = 'toastContainer';  // Make sure this matches the CSS class name
+        this.container.className = 'toastContainer'; 
         document.body.appendChild(this.container);
     }
 
@@ -52,5 +52,11 @@ class ToastManager {
         this.show(message, 'info', duration);
     }
 }
+
+navigator.serviceWorker.addEventListener('message', event => {
+    if (event.data.type === 'serviceWorkerReady') {
+        toast.info(event.data.message);
+    }
+});
 
 export const toast = new ToastManager();

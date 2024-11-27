@@ -1,4 +1,4 @@
-import { animate_error,checkOnlineStatus } from '../utils.js';
+import { animate_error, checkOnlineStatus } from '../utils.js';
 import { deleteToken } from '../auth/tokens.js';
 import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
@@ -18,7 +18,7 @@ function debounce(func, delay) {
 export function initializePasswordChange() {
     const invalidMessage = document.getElementById('invalid');
     const changePasswordForm = document.getElementById('changePasswordForm');
-    
+
     document.getElementById('changePasswordButton').addEventListener('click', () => {
         if (!checkOnlineStatus()) return;
         document.getElementById('changePasswordOverlay').style.display = 'block';
@@ -27,11 +27,11 @@ export function initializePasswordChange() {
     document.getElementById('closePasswordOverlay').addEventListener('click', () => {
         document.getElementById('changePasswordOverlay').style.display = 'none';
     });
-    
+
     const debouncedCheck = debounce(() => checkPasswordForm(invalidMessage), 300);
-    
+
     changePasswordForm.addEventListener('input', debouncedCheck);
-    
+
     changePasswordForm.addEventListener('submit', (event) => {
         handlePasswordSubmit(event, invalidMessage);
     });
@@ -67,7 +67,7 @@ function checkPasswordForm(invalidMessage, bypass = false) {
     }
 }
 
-async function handlePasswordSubmit(event,invalidMessage) {
+async function handlePasswordSubmit(event, invalidMessage) {
     event.preventDefault();
     if (!checkPasswordForm(invalidMessage, true)) {
         return null;
@@ -77,7 +77,7 @@ async function handlePasswordSubmit(event,invalidMessage) {
     const data = Object.fromEntries(form.entries());
 
     try {
-        const response = await fetch('/api/users/changePassword', {
+        await safeFetch('/api/users/changePassword', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -85,14 +85,15 @@ async function handlePasswordSubmit(event,invalidMessage) {
             body: JSON.stringify(data)
         });
 
-        if (response.ok) {
-            await deleteToken();
-            location.replace('/login?changedPassword');
+        await deleteToken();
+        location.replace('/login?changedPassword');
+    } catch (error) {
+        if (error.isOffline) {
+            return toast.warning('Unable to change password while offline');
         } else {
             const responseData = await response.json();
             animate_error(invalidMessage, responseData.feedback);
+            console.error('Error:', error);
         }
-    } catch (error) {
-        console.error("Error during password change: ", error);
     }
 }

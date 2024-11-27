@@ -58,17 +58,6 @@ export async function syncTasksWithDB(tasks) {
   }
 }
 
-/**export async function getTaskData(taskId) {
-    try {
-      const db = await openDatabase();
-      const transaction = db.transaction('tasksData', 'readonly');
-      const store = transaction.objectStore('tasksData');
-      return await store.get(taskId);
-    } catch (error) {
-      console.error('Error fetching task data:', error);
-    }
-  } */
-
     export async function getAllTasks() {
       const db = await openDatabase();
       const transaction = db.transaction('tasksData', 'readonly');
@@ -93,7 +82,7 @@ export async function syncTasksWithDB(tasks) {
     });
     return result;
   } catch (error) {
-    console.error('Error fetching task data:', error);
+    console.error('Error:', error);
     throw error;
   }
 }

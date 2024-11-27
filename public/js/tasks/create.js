@@ -1,4 +1,3 @@
-import { makeTaskNameEditable } from './edit.js';
 import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
 import { selectedTaskId } from './index.js';
@@ -25,9 +24,19 @@ export function createTaskListItem(task) {
 }
 
 function createTaskName(task) {
+    const taskNameContainer = document.createElement('div');
+    taskNameContainer.classList.add('task-name-container');
+
+    const pencilIcon = document.createElement('span');
+    pencilIcon.innerHTML = '✏️';
+    pencilIcon.classList.add('edit-icon');
+    
     const taskName = document.createElement('textarea');
     taskName.value = sanitiseInput(task.name);
     taskName.classList.add('task-name');
+
+    taskNameContainer.appendChild(pencilIcon);
+    taskNameContainer.appendChild(taskName);
 
     let isUpdating = false;
 
@@ -60,7 +69,7 @@ function createTaskName(task) {
             await updateTaskFields(task.id, { name: newTaskName });
 
             // Then sync with server
-            const response = await safeFetch(`/api/tasks/name/${task.id}`, {
+            await safeFetch(`/api/tasks/name/${task.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: newTaskName }),
@@ -78,7 +87,7 @@ function createTaskName(task) {
         }
     });
 
-    return taskName;
+    return taskNameContainer;
 }
 
 function createDeleteButton(task) {
