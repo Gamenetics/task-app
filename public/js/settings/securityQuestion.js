@@ -1,4 +1,4 @@
-import { animate_error,checkOnlineStatus } from '../utils.js';
+import { animate_error } from '../utils.js';
 import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
 
@@ -7,8 +7,6 @@ export function initializeSecurityQuestion() {
     const invalidSecurityQuestion = document.getElementById('invalidSecurityQuestion');
 
     document.getElementById('securityQuestionButton').addEventListener('click', () => {
-        if (!checkOnlineStatus()) return;
-        
         securityQuestionEditor.style.display = 'block';
     });
 
@@ -31,7 +29,7 @@ export function initializeSecurityQuestion() {
 
         const data = `${question}:${answer}`;
         try {
-            const response = await safeFetch('/api/users/securityQuestion', {
+            await safeFetch('/api/users/securityQuestion', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -43,8 +41,7 @@ export function initializeSecurityQuestion() {
         } catch (error) {
             console.error(error);
             if (error.isOffline ) return toast.error('Currently Offline, READ-ONLY');
-            const responseData = await response.json();
-            return animate_error(invalidSecurityQuestion, responseData.feedback);
+            return animate_error(invalidSecurityQuestion, error.feedback);
         }
     });
 }

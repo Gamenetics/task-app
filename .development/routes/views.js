@@ -1,10 +1,19 @@
+/**
+ * View Router Configuration
+ * Handles all page routing and view serving with authentication checks
+ * Implements rate limiting for public routes
+ */
+
 const express = require('express');
 const router = express.Router();
 const path = require('path');
 const { isAuthenticated } = require('../middleware');
 const { pageLimiter } = require('../middleware/rateLimiter');
 
-// Authentication pages with rate limiting
+/**
+ * Public Authentication Routes
+ * Rate limited to prevent abuse
+ */
 router.get('/login', pageLimiter, (req, res) => {
     req.session.isAuthenticated ? 
         res.redirect('/dashboard') : 
@@ -17,7 +26,10 @@ router.get('/signup', pageLimiter, (req, res) => {
         res.sendFile(path.join(__dirname, '../../views/auth/signup.html'));
 });
 
-// Main application pages
+/**
+ * Protected Application Routes
+ * Requires authentication to access
+ */
 router.get('/dashboard', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../../views/dashboard.html'));
 });
@@ -26,7 +38,10 @@ router.get('/tasks', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../../views/tasks.html'));
 });
 
-// Template/Overlay routes
+/**
+ * Protected Template Routes
+ * Serves partial views for dynamic content loading
+ */
 router.get('/templates/settings', isAuthenticated, (req, res) => {
     res.sendFile(path.join(__dirname, '../../views/templates/settings.html'));
 });

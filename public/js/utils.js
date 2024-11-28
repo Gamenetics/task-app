@@ -1,64 +1,36 @@
-import { toast } from './toastManager.js';
-
-/**
- * Animates the error message with the specified text.
- * @param {HTMLElement} invalidmessage - The element to animate.
- * @param {string} [text] - The text to display in the error message.
- */
+// Adds a shake animation effect to error messages and updates their text
 export function animate_error(invalidmessage, text) {
+    // Make error visible if it isn't already
     if (!invalidmessage.classList.contains('visible')) {
         invalidmessage.classList.add('visible');
     }
+    // Update message text if needed
     if (text) {
         invalidmessage.textContent = text;
     }
+    // Add shake animation and remove it after 300ms
     invalidmessage.classList.add('shake');
     setTimeout(() => {
         invalidmessage.classList.remove('shake');
     }, 300);
 }
 
+// Converts a date string into a human-readable format with time
 export function formatDate(dateString) {
     const date = new Date(dateString);
+    // Configure date formatting options for full date and time display
     const options = {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      second: 'numeric',
-      hour12: false,
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: false,
     };
     return new Intl.DateTimeFormat('en-US', options).format(date);
 }
 
-export function sanitiseInput(input) {
-    // Type validation
-    if (typeof input !== 'string') {
-        input = String(input || '');
-    }
-    
-    return input
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#x27;')
-        .replace(/`/g, '&#x60;')
-        .trim();
-}
-
-export function checkOnlineStatus() {
-    if (!navigator.onLine) {
-        toast.error('You are currently offline. An internet connection is required to complete this action.');
-        return false;
-    }
-    return true;
-}
-
-export function sanitizeServerInput(input) {
-    if (!input) return '';
-    return input
-        .replace(/[^\w\s@.-]/g, '') // Only allow letters, numbers, @, dots, hyphens
-        .trim();
+export function validateUsername(name) {
+    return /^[\w-]{3,15}$/.test(name);
 }

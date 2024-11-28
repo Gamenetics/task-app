@@ -3,6 +3,7 @@ import { getSettings, defaultSettings, saveSettings } from './settings.js';
 import { getToken, deleteToken } from '../auth/tokens.js';
 import { safeFetch } from '../networkManager.js';
 import { openDatabase } from '../db/index.js';
+import { toast } from '../toastManager.js';
 
 const apiOverlayURL = '/templates/topNav';
 const apiLogoutURL = '/api/logout';
@@ -66,13 +67,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadSettingsUI(userSettings);//Ensure that the settings UI is loaded before saving the settings to improve ux
 
         const settingsOverlay = document.getElementById('settingsOverlay');
-        document.addEventListener('click', (event) => {
+        document.addEventListener('click', async (event) => {
             if (event.target.id === 'settingsButton') {
-                if (navigator.onLine) {
-                settingsOverlay.style.display = 'block';
-                } else {
-                    toast.error('Cannot change settings while offline');
+                try {
+                    await safeFetch('/api/ping');
                 }
+                catch (error) {
+                    if (error.isOffline) {
+                        return toast.error('Cannot change settings while offline');
+                    } else console.log(error)
+                }
+                settingsOverlay.style.display = 'block';
             } else if (event.target.id === 'logoutButton') {
                 logout();
             }
@@ -80,17 +85,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         await saveSettings(userSettings);//Save settings in the background after loading the settings UI and nav overlay
     }
     catch (error) {
-        const settingsOverlay = document.getElementById('settingsOverlay');
-        document.addEventListener('click', (event) => {
-            if (event.target.id === 'settingsButton') {
-                if (error.isOffline) {
-                    toast.error('Cannot change settings while offline');
-                } else {
-                    settingsOverlay.style.display = 'block';
-                }
-            } else if (event.target.id === 'logoutButton') {
-                logout();
-            }
-        });
+        if (error.isOffline) {
+            return toast.error('Cannot change settings while offline');
+        } else console.log(error)
     }
 });

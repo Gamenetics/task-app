@@ -31,8 +31,10 @@ document.getElementById("login").addEventListener("submit", async function (even
     loadingIndicator.appendChild(loadingText);
 
     document.body.appendChild(loadingIndicator);
-
+    const submitButton = event.target.querySelector('button[type="submit"]');
     try {
+        
+        submitButton.disabled = true;
         const response = await safeFetch('/api/login', {
             method: 'POST',
             headers: {
@@ -63,7 +65,9 @@ document.getElementById("login").addEventListener("submit", async function (even
         console.error("An error occurred: ", error);
         if (error.isOffline) {
             return toast.warning('Unable to login while offline');
-        } else return animate_error(invalidmessage, result?.feedback);
+        } else return animate_error(invalidmessage, error?.feedback);
+    } finally {
+        submitButton.disabled = false;
     }
 });
 

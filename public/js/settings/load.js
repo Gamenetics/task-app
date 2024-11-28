@@ -27,7 +27,6 @@ async function handleSettingChange(type, value) {
 }
 
 async function loadSettingsUI(userSettings) {
-    const usernameDisplay = document.getElementById('usernameDisplay');
     try {
         const response = await safeFetch('/templates/settings');
         const data = await response.text()
@@ -38,6 +37,7 @@ async function loadSettingsUI(userSettings) {
         const themeSelect = document.getElementById('themeSelect');
         const fontSizeSlider = document.getElementById('font-size-slider');
         const fontSizeValue = document.getElementById('font-size-value');
+        const usernameDisplay = document.getElementById('usernameDisplay');
 
         // Initialize theme and font size
         themeSelect.value = userSettings.theme;
@@ -79,11 +79,9 @@ async function loadSettingsUI(userSettings) {
         // Initialize username
         const responseUser = await safeFetch('/api/username');
         const userNameData = await responseUser.json();
-        usernameDisplay.textContent = userNameData.username;
+        usernameDisplay.textContent = userNameData.username || 'Offline';
     } catch (error) {
-        usernameDisplay.textContent = 'Offline';
         console.error("Error loading settings:", error);
-        throw new Error(error);
     }
 }
 

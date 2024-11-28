@@ -1,5 +1,6 @@
 import { safeFetch } from '../../networkManager.js';
-import { animate_error } from "../../utils.js";
+import { toast } from "../../toastManager.js";
+import { animate_error, validateUsername } from "../../utils.js";
 
 const forgotPasswordOverlay = document.getElementById('forgotPasswordOverlay');
 const forgotPasswordForm = document.getElementById('forgotPasswordForm');
@@ -10,7 +11,7 @@ const securityQuestionForm = document.getElementById('securityQuestionForm');
 const changePasswordOverlay = document.getElementById('changePasswordOverlay');
 const changePasswordForm = document.getElementById('changePasswordForm');
 
-
+const forgetPasswordName = document.getElementById('forgetName');
 
 const invalidName = document.getElementById('nameInvalid')
 const invalidAnswer = document.getElementById('answerInvalid')
@@ -27,23 +28,28 @@ document.getElementById('closeForgotPasswordOverlay').addEventListener('click', 
     forgotPasswordForm.reset();
 });
 
-const name = document.getElementById('username').value;
-
 securityQuestionOverlay.addEventListener('submit', async function (event) {
     event.preventDefault();
-    await checkSecurityAnswer(name);
+    await checkSecurityAnswer(forgetPasswordName.value,event);
 });
 
-document.getElementById('forgotPasswordForm').addEventListener('submit', async function (event) {
+forgotPasswordForm.addEventListener('submit', async function (event) {
     event.preventDefault();
+    const name = forgetPasswordName.value.trim().toLowerCase();
+    if (!validateUsername(name)) {
+        return animate_error(invalidName, 'Invalid username');;
+    }
+    const submitButton = event.target.querySelector('button[type="submit"]');
     try {
+        submitButton.disabled = true;
+        //will Throw error if the user is not found
         await safeFetch('/api/users/search', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({ name })
-        });//Throw error if user not found
+        });
         const response = await safeFetch('/api/users/getSecurityQuestion', {
             method: 'POST',
             headers: {
@@ -60,11 +66,13 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', async f
         if (error.isOffline) {
             return toast.warning('Unable to reset password while offline');
         } else {
-            animate_error(invalidName, data?.feedback || questionData?.feedback || 'User does not exist');
-            console.error('There has been a problem:', error);
+            animate_error(invalidName, error.feedback || 'User does not exist');
+            console.error('Error resetting password:', error);
         }
 
-    };
+    } finally {
+        submitButton.disabled = false;
+    }
 });
 
 document.getElementById('closeSecurityQuestionOverlay').addEventListener('click', function () {
@@ -84,75 +92,78 @@ function debounce(func, delay) {
         }, delay);
     };
 }
+
 const debouncedCheckForm = debounce(checkform, 300);
 changePasswordForm.addEventListener('input', function (event) {
-    //if (event.target.id === "currentPassword") return;
     debouncedCheckForm()
 });
 
-async function checkSecurityAnswer(name) {
+async function checkSecurityAnswer(name,event) {
     const userAnswer = document.getElementById('securityQuestionAnswer').value.trim().toLowerCase();
-    console.log(userAnswer)
+    const forgetName = forgetPasswordName.value.trim().toLowerCase();
+    const submitButton = event.target.querySelector('button[type="submit"]');
     try {
+        submitButton.disabled = true;
         await safeFetch('/api/users/verifySecurityQuestion', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ userAnswer, name })
+            body: JSON.stringify({ userAnswer, forgetName })
         });
         forgotPasswordOverlay.style.display = 'none';
         securityQuestionOverlay.style.display = 'none';
         changePasswordOverlay.style.display = 'block';
-        changePassword(name);
     } catch (error) {
         if (error.isOffline) {
             return toast.warning('Unable to change password while offline');
         } else {
-            animate_error(invalidAnswer, data.result);
+            animate_error(invalidAnswer, error.feedback);
             console.error('Error:', error);
-        }
-    };
+        } 
+    } finally {
+        submitButton.disabled = false;
+    }
 }
 
-
-function changePassword(name) {
-    changePasswordForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        if (!checkform(true)) {
-            return;//Client-side validation
-        }
+changePasswordForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!checkform(true)) {
+        return;//Client-side validation
+    }
+    const name = forgetPasswordName.value.trim().toLowerCase();
+    const submitButton = event.target.querySelector('button[type="submit"]');
+    try {
+        submitButton.disabled = true;
+        
         const form = new FormData(event.target);
         const data = Object.fromEntries(form.entries());
         data.name = name;
-        safeFetch('/api/users/resetPassword', {
+        await safeFetch('/api/users/resetPassword', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(data)
-        }).then(response => {
-            // Delete token from IndexedDB
-            // Redirect to login page after deleting the token
-            forgotPasswordOverlay.style.display = 'none';
-            securityQuestionOverlay.style.display = 'none';
-            changePasswordOverlay.style.display = 'none';
-            forgotPasswordForm.reset();
-            securityQuestionForm.reset();
-            changePasswordForm.reset();
-        })
-            .catch(error => {
-                if (error.isOffline) {
-                    return toast.warning('Unable to reset password while offline');
-                } else {
-                    response.json().then(response => {
-                        animate_error(invalidChange, response.feedback)
-                    });
-                    console.error("Error during logout: ", error);
-                }
-            });
-    });
-}
+        });
+        forgotPasswordOverlay.style.display = 'none';
+        securityQuestionOverlay.style.display = 'none';
+        changePasswordOverlay.style.display = 'none';
+        forgotPasswordForm.reset();
+        securityQuestionForm.reset();
+        changePasswordForm.reset();
+    }
+    catch (error) {
+        if (error.isOffline) {
+            return toast.warning('Unable to reset password while offline');
+        } else {
+            animate_error(invalidChange, error.feedback)
+            console.error("Error during logout: ", error);
+        }
+    } finally {
+        submitButton.disabled = false;
+    }
+});
 
 document.getElementById('closePasswordOverlay').addEventListener('click', function () {
     securityQuestionOverlay.style.display = 'block';
@@ -160,8 +171,6 @@ document.getElementById('closePasswordOverlay').addEventListener('click', functi
     securityQuestionForm.reset();
     changePasswordForm.reset();
 });
-
-
 
 function checkform(bypass = false) {
     const formData = new FormData(document.getElementById('changePasswordForm'));

@@ -1,7 +1,6 @@
 import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
 import { selectedTaskId } from './index.js';
-import { sanitiseInput } from '../utils.js';
 import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
 
@@ -32,7 +31,7 @@ function createTaskName(task) {
     pencilIcon.classList.add('edit-icon');
     
     const taskName = document.createElement('textarea');
-    taskName.value = sanitiseInput(task.name);
+    taskName.value = task.name;
     taskName.classList.add('task-name');
 
     taskNameContainer.appendChild(pencilIcon);
@@ -59,7 +58,7 @@ function createTaskName(task) {
         try {
             isUpdating = true;
 
-            const newTaskName = sanitiseInput(taskName.value);
+            const newTaskName = taskName.value;
             if (!newTaskName) {
                 taskName.value = task.name;
                 return;

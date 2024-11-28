@@ -5,12 +5,16 @@ const { authLimiter } = require('../middleware/rateLimiter');
 const { verifyPassword, hashPassword, createUser, destroySession } = require('../utils');
 const db = require('../db');
 
+function validateUsername(name) {
+    return /^[\w-]{3,15}$/.test(name);
+}
+
 // Main auth routes
 router.post('/login', authLimiter, async (req, res) => {
     let { name, password } = req.body;
     name = name.trim().toLowerCase();
     password = password.trim();
-    if (!(name.length >= 3 && name.length <= 15 && password.length >= 8 && password.length <= 32)) {
+    if (!(validateUsername(name) && password.length >= 8 && password.length <= 32)) {
         return res.status(401).json({ feedback: "Invalid username or password. Please try again." });
     }
     if (name === password) {
@@ -67,6 +71,9 @@ router.post('/login', authLimiter, async (req, res) => {
 router.post('/signup', authLimiter, async (req, res) => {
     let { name, password, confirm_password } = req.body;
     name = name.trim().toLowerCase();
+    if (!validateUsername(name)) {
+        return res.sendStatus(401);
+    }
     password = password.trim();
     //Check all details again on backend to maintain security
     const criteria = [//Criteria for valid credentials
@@ -149,7 +156,7 @@ router.get('/username', isAuthenticated, (req, res) => {
             return res.status(500).json({ feedback: 'Internal Server Error' });
         }
         if (!row) {
-            return res.status(404).json({ feedback: 'User not found' });
+            return res.status(404).json({ feedback: 'User does not exist' });
         }
         res.json({ username: row.username });
     });
@@ -162,7 +169,10 @@ router.post('/users/search', async (req, res) => {
             console.error('Database error:', err);
             return res.status(500).json({ feedback: 'Internal Server Error' });
         }
-        return res.sendStatus(row ? 200 : 404);
+        if (!row) {
+            return res.status(404).json({ feedback: 'User does not exist' });
+        }
+        return res.sendStatus(200);
     });
 });
 
@@ -207,7 +217,7 @@ router.post('/users/verifySecurityQuestion', authLimiter, async (req, res) => {
                     reject(err);
                 }
                 if (!row || !row.securityQuestion) {
-                    return res.status(401).json({ result: 'No security question set, contact support' });
+                    return res.status(401).json({ feedback: 'No security question set, contact support' });
                 } else {
                     resolve(row.securityQuestion);
                 }
@@ -216,11 +226,11 @@ router.post('/users/verifySecurityQuestion', authLimiter, async (req, res) => {
         if (data.split(":")[1] === userAnswer) {
             return res.sendStatus(204);
         } else {
-            return res.status(401).json({ result: 'Incorrect answer' });
+            return res.status(401).json({ feedback: 'Incorrect answer' });
         }
     } catch (error) {
         console.error('Error verifying security question answer:', error);
-        res.status(500).json({ result: 'Internal Server Error' });
+        res.status(500).json({ feedback: 'Internal Server Error' });
     }
 });
 
@@ -315,11 +325,15 @@ router.put('/users/resetPassword', authLimiter, async (req, res) => {
                 }
             });
         });
-        res.json({placeholder:"success"});
+        res.sendStatus(204);
     } catch (error) {
         console.error("Error:", error);
         return res.status(500).json({ feedback: "Error changing password" });
     }
+});
+
+router.get('/ping', authLimiter, (req, res) => {
+    res.sendStatus(200);
 });
 
 module.exports = router;

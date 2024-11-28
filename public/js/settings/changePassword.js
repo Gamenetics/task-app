@@ -1,4 +1,4 @@
-import { animate_error, checkOnlineStatus } from '../utils.js';
+import { animate_error } from '../utils.js';
 import { deleteToken } from '../auth/tokens.js';
 import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
@@ -20,7 +20,6 @@ export function initializePasswordChange() {
     const changePasswordForm = document.getElementById('changePasswordForm');
 
     document.getElementById('changePasswordButton').addEventListener('click', () => {
-        if (!checkOnlineStatus()) return;
         document.getElementById('changePasswordOverlay').style.display = 'block';
     });
 
@@ -91,8 +90,7 @@ async function handlePasswordSubmit(event, invalidMessage) {
         if (error.isOffline) {
             return toast.warning('Unable to change password while offline');
         } else {
-            const responseData = await response.json();
-            animate_error(invalidMessage, responseData.feedback);
+            animate_error(invalidMessage, error.feedback);
             console.error('Error:', error);
         }
     }

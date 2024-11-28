@@ -1,20 +1,25 @@
+// Manages creation and display of toast notifications
 class ToastManager {
     constructor() {
+        // Create and append toast container to document body
         this.container = document.createElement('div');
         this.container.className = 'toastContainer'; 
         document.body.appendChild(this.container);
     }
 
     show(message, type = 'info', duration = 4000) {
+        // Create toast element with accessibility attributes
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
         toast.setAttribute('role', 'alert');
         toast.setAttribute('aria-live', 'polite');
         
+        // Add message content
         const messageSpan = document.createElement('span');
         messageSpan.textContent = message;
         toast.appendChild(messageSpan);
 
+        // Add close button
         const closeBtn = document.createElement('button');
         closeBtn.innerHTML = '&times;';
         closeBtn.className = 'toast-close';
@@ -23,19 +28,21 @@ class ToastManager {
 
         this.container.appendChild(toast);
 
-        // Auto remove after duration
+        // Remove toast after duration with fade animation
         setTimeout(() => {
             toast.style.animation = 'fadeOut 0.3s ease-in-out forwards';
             setTimeout(() => this.removeToast(toast), 300);
         }, duration);
     }
 
+    // Helper method to safely remove toast from DOM
     removeToast(toast) {
         if (toast && toast.parentElement) {
             toast.parentElement.removeChild(toast);
         }
     }
 
+    // Convenience methods for different toast types
     success(message, duration) {
         this.show(message, 'success', duration);
     }
@@ -53,6 +60,7 @@ class ToastManager {
     }
 }
 
+// Listen for service worker initialization
 navigator.serviceWorker.addEventListener('message', event => {
     if (event.data.type === 'serviceWorkerReady') {
         toast.info(event.data.message);

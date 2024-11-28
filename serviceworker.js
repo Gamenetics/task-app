@@ -1,7 +1,12 @@
-//Cache Configuration
+/**
+ * Service Worker for PWA Caching and Offline Functionality
+ * Handles caching of assets, offline support, and request interception
+ */
+
+// Cache Configuration
 const CONFIG = {
-  CACHE_NAME: 'Cache-v1-0-3',
-  ROUTES: {
+  CACHE_NAME: 'Cache-v1-1-2',// Increment cache version to force update
+  ROUTES: {// Define cacheable resources
     HTML: ['/', '/dashboard', '/tasks', '/login', '/register'],
     TEMPLATES: ['/templates/settings.html', '/templates/topNav.html'],
     STYLES: [
@@ -55,7 +60,10 @@ const CONFIG = {
   }
 };
 
-// Combine all URLs to cache
+/**
+ * Resource Management
+ * Combines all cacheable URLs into a single array for installation
+ */
 const urlsToCache = [
   ...CONFIG.ROUTES.HTML,
   ...CONFIG.ROUTES.TEMPLATES,
@@ -65,13 +73,22 @@ const urlsToCache = [
   ...CONFIG.ROUTES.FONTS
 ];
 
-// Install event with improved error handling
+/**
+ * Service Worker Lifecycle Events
+ */
+// Track only uncached resources instead of all resources
+let remainingResources = new Set(urlsToCache);
+
+// Modified installation handler
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CONFIG.CACHE_NAME)
       .then(cache => {
         console.log('🔧 Installing service worker and caching resources...');
-        return cache.addAll(urlsToCache);
+        return cache.addAll(urlsToCache)
+          .then(() => {
+            console.log('✅ All resources cached successfully');
+          });
       })
       .catch(error => {
         console.error('❌ Service worker installation failed:', error);
@@ -80,7 +97,11 @@ self.addEventListener('install', event => {
   );
 });
 
-// Simplified fetch handler
+/**
+ * Network Request Handling
+ * Implements a network-first strategy for navigation requests
+ * and cache-first strategy for other resources
+ */
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
@@ -92,6 +113,10 @@ self.addEventListener('fetch', event => {
   event.respondWith(handleFetch(event.request));
 });
 
+/**
+ * Fetch Handler Implementation
+ * Manages caching strategies and network requests
+ */
 async function handleFetch(request) {
   const url = new URL(request.url);
 
@@ -102,6 +127,23 @@ async function handleFetch(request) {
 
   const cache = await caches.open(CONFIG.CACHE_NAME);
   const cachedResponse = await cache.match(request);
+
+  // Track cached resources and notify when complete
+  if (remainingResources.size > 0 && cachedResponse) {
+    remainingResources.delete(url.pathname);
+    
+    // Check if all resources are cached
+    if (remainingResources.size === 0) {
+      self.clients.matchAll().then(clients => {
+        clients.forEach(client => {
+          client.postMessage({
+            type: 'serviceWorkerReady',
+            message: 'App is ready for offline use'
+          });
+        });
+      });
+    }
+  }
 
   // For navigation requests, try network first, then cache
   if (request.mode === 'navigate' || request.headers.get('Accept').includes('text/html')) {
@@ -129,6 +171,10 @@ async function handleFetch(request) {
   }
 }
 
+/**
+ * Activation Handler
+ * Cleans up old caches and claims clients
+ */
 self.addEventListener('activate', event => {
   event.waitUntil(
     Promise.all([
@@ -143,28 +189,5 @@ self.addEventListener('activate', event => {
       // Take control of all clients immediately
       clients.claim()
     ])
-    .then(() => {
-      console.log(`🔄 Service worker activated and ready`);
-
-      // Send message to all clients after activation
-      return self.clients.matchAll().then(clients => {
-        clients.forEach(client => {
-          client.postMessage({
-            type: 'serviceWorkerReady',
-            message: 'App is ready for offline use'
-          });
-        });
-      });
-    })
   );
 });
-
-/**caches.keys()
-  .then(cacheNames => Promise.all(
-    cacheNames
-      .filter(cacheName => cacheName !== CONFIG.CACHE_NAME)
-      .map(cacheName => caches.delete(cacheName))
-  ))
-  .then(() => {
-    console.log('🔄 Service worker activated and old caches cleaned');
-  }); */

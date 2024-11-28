@@ -1,6 +1,6 @@
 import { createTaskListItem } from './create.js';
 import { getTaskData } from '../db/index.js';
-import { formatDate, sanitiseInput } from '../utils.js';
+import { formatDate } from '../utils.js';
 import { syncTasksWithDB, updateTaskFields, getAllTasks } from '../db/index.js';
 import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
@@ -163,8 +163,8 @@ async function handleTaskClick(event) {
 async function loadTaskDetails(taskId) {
   const task = await getTaskData(taskId);
   if (task) {
-    taskNameElement.value = sanitiseInput(task.name);
-    taskDescriptionTextarea.value = sanitiseInput(task.description);
+    taskNameElement.value = task.name;
+    taskDescriptionTextarea.value = task.description;
     if (task.due_date) {
       dueDateInput.value = new Date(task.due_date).toISOString().slice(0, 10);
     } else dueDateInput.value = null
@@ -228,8 +228,8 @@ async function saveTaskDetails() {
     try {
       const updates = {};
 
-      if (taskNameElement.value.trim()) updates.name = sanitiseInput(taskNameElement.value.trim());
-      if (taskDescriptionTextarea.value.trim()) updates.description = sanitiseInput(taskDescriptionTextarea.value.trim());
+      if (taskNameElement.value.trim()) updates.name = taskNameElement.value.trim();
+      if (taskDescriptionTextarea.value.trim()) updates.description = taskDescriptionTextarea.value.trim();
       // Check input validity state before processing date
       if (!dueDateInput.validity.valid) {
         toast.warning('Due date not updated (Incorrect date)');
@@ -246,16 +246,14 @@ async function saveTaskDetails() {
       );
 
       if (Object.keys(filteredUpdates).length > 0) {
-        // Update local DB first
-        await updateTaskFields(selectedTaskId, filteredUpdates);
-
         // Then sync with server
         await safeFetch('/api/tasks', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ updates: filteredUpdates, taskId: selectedTaskId })
         });
-
+        // Update local DB
+        await updateTaskFields(selectedTaskId, filteredUpdates);
         toast.success('Task updated successfully');
         // Refresh display only after successful save
         await displayTasks(await getAllTasks());
@@ -278,27 +276,3 @@ function handleBeforeUnload(event) {
     return 'You have unsaved changes. Are you sure you want to leave this page?';
   }
 }
-
-// Show conflict resolution dialog
-function showConflictDialog(tasks) {
-  const dialog = document.createElement('div');
-  dialog.className = 'conflict-dialog';
-  dialog.innerHTML = `
-        <h3>Changes made while offline</h3>
-        <p>Choose which version to keep:</p>
-        <div class="task-conflicts"></div>
-    `;
-
-  tasks.forEach(task => {
-    const conflictItem = document.createElement('div');
-    conflictItem.innerHTML = `
-            <h4>Task: ${task.data.name}</h4>
-            <button onclick="keepLocal(${task.id})">Keep Local Version</button>
-            <button onclick="keepServer(${task.id})">Keep Server Version</button>
-            <button onclick="merge(${task.id})">Merge Changes</button>
-        `;
-    dialog.querySelector('.task-conflicts').appendChild(conflictItem);
-  });
-
-  document.body.appendChild(dialog);
-};
