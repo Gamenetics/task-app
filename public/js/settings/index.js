@@ -69,18 +69,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const settingsOverlay = document.getElementById('settingsOverlay');
         document.addEventListener('click', async (event) => {
             if (event.target.id === 'settingsButton') {
+                const submitButton = event.target;
                 try {
+                    submitButton.disabled = true;
                     await safeFetch('/api/ping');
                 }
                 catch (error) {
                     if (error.isOffline) {
                         return toast.error('Cannot change settings while offline');
                     } else console.log(error)
+                } finally {
+                    submitButton.disabled = false;
                 }
                 settingsOverlay.style.display = 'block';
             } else if (event.target.id === 'logoutButton') {
                 logout();
-            }
+            } 
         });
         await saveSettings(userSettings);//Save settings in the background after loading the settings UI and nav overlay
     }
