@@ -1,6 +1,5 @@
-import { safeFetch } from '../../networkManager.js';
 import { toast } from "../../toastManager.js";
-import { animate_error, validateUsername } from "../../utils.js";
+import { animate_error, validateUsername,safeFetch } from "../../utils.js";
 
 const forgotPasswordOverlay = document.getElementById('forgotPasswordOverlay');
 const forgotPasswordForm = document.getElementById('forgotPasswordForm');

@@ -7,7 +7,7 @@ async function destroySession(req) {
         req.session.destroy(err => {
             if (err) {
                 console.error('Session destroy error:', err);
-                return reject(err);
+                reject(err);
             }
             resolve();
         });

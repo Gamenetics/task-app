@@ -5,10 +5,20 @@
 
 // Cache Configuration
 const CONFIG = {
-  CACHE_NAME: 'Cache-v1-1-2',// Increment cache version to force update
-  ROUTES: {// Define cacheable resources
-    HTML: ['/', '/dashboard', '/tasks', '/login', '/register'],
-    TEMPLATES: ['/templates/settings.html', '/templates/topNav.html'],
+  CACHE_NAME: 'Cache-v1-1-3',
+  ROUTES: {
+    HTML: [
+      '/',
+      '/dashboard',
+      '/tasks',
+      '/login',
+      '/login?invalid',
+      '/login?expired',    // Add session expired state
+      '/login?logout',     // Add logout state
+      '/register',
+      '/offline.html'  // Add offline page to routes
+    ],
+    TEMPLATES: ['/templates/settings', '/templates/topNav'],
     STYLES: [
       '/css/config.css', '/css/dashboard.css', '/css/settings.css',
       '/css/style.css', '/css/tasks.css', '/css/toast.css', '/css/login.css'
@@ -27,8 +37,8 @@ const CONFIG = {
       '/js/toastManager.js', '/js/utils.js'
     ],
     FONTS: [
-      'https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap',
-      'https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap'
+      '/fonts/lexend.woff2',
+      '/fonts/librefranklin.woff2'
     ],
     FEATURE_JS: {
       dashboard: ['/js/dashboard/create.js', '/js/dashboard/index.js'],
@@ -70,14 +80,10 @@ const urlsToCache = [
   ...CONFIG.ROUTES.STYLES,
   ...CONFIG.ROUTES.PWA,
   ...CONFIG.ROUTES.CORE_JS,
-  ...CONFIG.ROUTES.FONTS
+  ...CONFIG.ROUTES.FONTS,
+  // Flatten and include all JS files
+  ...Object.values(CONFIG.ROUTES.FEATURE_JS).flat()
 ];
-
-/**
- * Service Worker Lifecycle Events
- */
-// Track only uncached resources instead of all resources
-let remainingResources = new Set(urlsToCache);
 
 // Modified installation handler
 self.addEventListener('install', event => {
@@ -114,13 +120,24 @@ self.addEventListener('fetch', event => {
 });
 
 /**
+ * Helper function to handle network requests with caching
+ * Only responsible for fetching and caching successful responses
+ */
+async function fetchAndCache(request, cache) {
+  const networkResponse = await fetch(request);
+  if (networkResponse.ok) {
+    await cache.put(request, networkResponse.clone());
+  }
+  return networkResponse;
+}
+
+/**
  * Fetch Handler Implementation
  * Manages caching strategies and network requests
  */
 async function handleFetch(request) {
   const url = new URL(request.url);
 
-  // Skip unsupported URL schemes
   if (!['http:', 'https:'].includes(url.protocol)) {
     return fetch(request);
   }
@@ -128,45 +145,18 @@ async function handleFetch(request) {
   const cache = await caches.open(CONFIG.CACHE_NAME);
   const cachedResponse = await cache.match(request);
 
-  // Track cached resources and notify when complete
-  if (remainingResources.size > 0 && cachedResponse) {
-    remainingResources.delete(url.pathname);
-    
-    // Check if all resources are cached
-    if (remainingResources.size === 0) {
-      self.clients.matchAll().then(clients => {
-        clients.forEach(client => {
-          client.postMessage({
-            type: 'serviceWorkerReady',
-            message: 'App is ready for offline use'
-          });
-        });
-      });
-    }
-  }
-
-  // For navigation requests, try network first, then cache
-  if (request.mode === 'navigate' || request.headers.get('Accept').includes('text/html')) {
-    try {
-      const networkResponse = await fetch(request);
-      cache.put(request, networkResponse.clone());
-      return networkResponse;
-    } catch (error) {
-      return cachedResponse || new Response('Service Unavailable', { status: 503 });
-    }
-  }
-
-  // For other requests, return cached version if available
   if (cachedResponse) {
     return cachedResponse;
   }
 
-  // Otherwise try network and cache the response
   try {
-    const networkResponse = await fetch(request);
-    cache.put(request, networkResponse.clone());
-    return networkResponse;
+    return await fetchAndCache(request, cache);
   } catch (error) {
+    console.error(`Failed to fetch: ${request.url}`, error);
+    if (request.mode === 'navigate' || request.headers.get('Accept')?.includes('text/html')) {
+      const offlinePage = await cache.match('/offline.html');
+      return offlinePage || new Response('Offline page not available', { status: 503 });
+    }
     return new Response('Resource Unavailable', { status: 503 });
   }
 }

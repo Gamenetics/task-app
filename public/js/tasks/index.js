@@ -1,8 +1,7 @@
 import { createTaskListItem } from './create.js';
 import { getTaskData } from '../db/index.js';
-import { formatDate } from '../utils.js';
+import { safeFetch } from '../utils.js';
 import { syncTasksWithDB, updateTaskFields, getAllTasks } from '../db/index.js';
-import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
 export let selectedTaskId;//selected task ID
 let taskModified = false;
@@ -113,17 +112,9 @@ async function fetchTasks() {
     });
     await syncTasksWithDB(tasks.data);
   } catch (error) {
-    console.error('Error:', error);
-    /**
-     * If the fetch fails, it's likely due to being offline.
-     * return toast.error(
-        error.isOffline 
-            ? 'Currently offline, READ-ONLY!'
-            : 'Failed to create task. Please try again.'
-    );
-}
-     */
-    toast.warning('Currently offline, READ-ONLY!');
+    if (!error.isOffline) {
+      console.error('Error:', error);
+    }
     const tasks = await getAllTasks();
         requestAnimationFrame(() => {
             displayTasks(tasks);

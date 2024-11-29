@@ -15,22 +15,39 @@ export function animate_error(invalidmessage, text) {
     }, 300);
 }
 
-// Converts a date string into a human-readable format with time
-export function formatDate(dateString) {
-    const date = new Date(dateString);
-    // Configure date formatting options for full date and time display
-    const options = {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        second: 'numeric',
-        hour12: false,
-    };
-    return new Intl.DateTimeFormat('en-US', options).format(date);
-}
-
 export function validateUsername(name) {
     return /^[\w-]{3,15}$/.test(name);
+}
+
+// Parses JSON response if its JSON
+function parseResponse(response) {
+    try {
+        return response.json();
+    } catch {
+        return { feedback: 'Network response was not ok' };
+    }
+}
+
+// Enhanced fetch with offline detection and error handling
+export async function safeFetch(url, options) {
+    try {
+        // Attempt the fetch operation
+        const response = await fetch(url, options);
+        if (!response.ok) {
+            //Attempt to return a response
+            const errorData = await parseResponse(response);
+            const error = new Error(errorData.feedback || 'Request failed');
+            error.feedback = errorData.feedback;
+            throw error;
+        }
+        return response;
+    } catch (error) {
+        // Special handling for network connectivity errors
+        if (error instanceof TypeError && error.message === 'Failed to fetch') {
+            const networkError = new Error('Network connectivity error');
+            networkError.isOffline = true;
+            throw networkError;
+        }
+        throw error;
+    }
 }

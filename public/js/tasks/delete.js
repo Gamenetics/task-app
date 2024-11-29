@@ -1,4 +1,4 @@
-import { safeFetch } from '../networkManager.js';
+import { safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
 export async function deleteTask(taskId, taskElement) {
     if (!confirm('Are you sure you want to delete this task?')) return;

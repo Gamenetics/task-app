@@ -16,6 +16,23 @@ body {
     overflow: hidden;
 }
 
+/* Font Faces */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/lexend.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Libre Franklin';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/librefranklin.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* Animations */
 @keyframes fade-in {
     0% { opacity: 0; }

@@ -1,7 +1,7 @@
 import { getSettings, updateSettings } from './settings.js';
 import { initializePasswordChange } from './changePassword.js';
 import { initializeSecurityQuestion } from './securityQuestion.js';
-import { safeFetch } from '../networkManager.js';
+import { safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
 
 const fontSizeLabels = ['Very Small', 'Small', 'Normal', 'Large', 'Very Large'];

@@ -1,6 +1,5 @@
-import { animate_error } from '../utils.js';
+import { animate_error,safeFetch } from '../utils.js';
 import { deleteToken } from '../auth/tokens.js';
-import { safeFetch } from '../networkManager.js';
 import { toast } from '../toastManager.js';
 
 function debounce(func, delay) {

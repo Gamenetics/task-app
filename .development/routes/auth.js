@@ -22,7 +22,6 @@ router.post('/login', authLimiter, async (req, res) => {
     }
 
     try {
-        console.log(name)
         const user = await new Promise((resolve, reject) => {
             db.get(`SELECT * FROM accounts WHERE username = ?`, [name], (err, row) => {
                 if (err) return reject(err);
@@ -114,7 +113,6 @@ router.post('/signup', authLimiter, async (req, res) => {
 });
 
 router.post('/logout', async (req, res) => {
-    const userId = req.session.userId;
     try {
         // Wait for session destruction to complete
         await destroySession(req)

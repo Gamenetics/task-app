@@ -6,32 +6,23 @@ const { destroySession } = require('../utils/index.js');
 const authenticateToken = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     let accessToken = authHeader && authHeader.split(' ')[1]; // Get access token from "Bearer TOKEN"
-
-    if (!accessToken || accessToken === 'undefined') { 
-        req.session.isAuthenticated = false; // Set session state
+    if (!accessToken || accessToken === 'undefined' || !req.session.userId) { 
+        await destroySession(req)
         return res.sendStatus(401);
      } // Unauthorized if no token
     // Retrieve the refresh token from the SQLite database
     const refreshToken = await new Promise((resolve, reject) => {
-        if (!req.session.userId) {
-            req.session.isAuthenticated = false; // Set session state
-            resolve(null); // Unauthorized if no token
-        }
-        else {
             db.get(`SELECT refreshToken FROM accounts WHERE id = ?`, req.session.userId, (err, row) => {
-                if (err) {
-                    reject(err);
-                } else if (row && row.refreshToken) {
-                    resolve(row.refreshToken);
-                } else {
-                    // Handle the case where no row is found or refreshToken is null
+                if (err) reject(err);
+                else if (row && row.refreshToken) resolve(row.refreshToken);
+                else {// Handle the case where no row is found or refreshToken is null
                     resolve(null);
                 }
             });
-        }
+
     });
     if (!refreshToken) {
-        req.session.isAuthenticated = false; // Set session state
+        await destroySession(req); // Set session state
         return res.sendStatus(401);// Unauthorized if no token
     }
     // Check if both tokens are valid
@@ -46,14 +37,11 @@ const authenticateToken = async (req, res, next) => {
                     // Access token is invalid
                     const newAccessToken = await generateAccessToken(user);
                     accessToken = newAccessToken
-                    console.log("Refreshed access token");
                     return res.json({ accessToken: accessToken });
                 }
-                else {
+                else {// Access token is valid
                     return next();
                 }
-                // Access token is valid
-
             });
 
         }

@@ -1,7 +1,7 @@
 import { deleteTask } from './delete.js';
 import { updateTaskFields } from '../db/index.js';
 import { selectedTaskId } from './index.js';
-import { safeFetch } from '../networkManager.js';
+import { safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
 
 export function createTaskListItem(task) {

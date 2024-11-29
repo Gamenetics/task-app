@@ -372,3 +372,10 @@ overlay-content form button, .close {
   margin-bottom: 1.5rem;
   font-weight: 500;
 }
+@font-face {
+  font-family: 'Libre Franklin';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/librefranklin.woff2') format('woff2');
+  font-display: swap;
+}

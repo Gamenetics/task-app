@@ -1,5 +1,5 @@
 import { createNotificationItem } from './create.js';
-import { safeFetch } from '../networkManager.js';
+import { safeFetch } from '../utils.js';
 import { getAllTasks } from '../db/index.js';
 
 const notificationsContainerEl = document.getElementById('notification-container');
@@ -34,7 +34,7 @@ async function fetchNotifications() {
         console.error('Error:', error);
         displayNotifications([{
             icon: '❌',
-            title: 'Error',
+            title: 'You are offline',
             text: 'Failed to load notifications',
             action: "click"
         }]);

@@ -1,5 +1,5 @@
 import { openDatabase } from '../db/index.js';
-import { safeFetch } from '../networkManager.js';
+import { safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
 // Save settings
 const defaultSettings = { theme: 'default', fontSize: 2 };

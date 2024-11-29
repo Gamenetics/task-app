@@ -1,6 +1,5 @@
-import { animate_error } from '../utils.js';
+import { animate_error,safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
-import { safeFetch } from '../networkManager.js';
 
 const signUpForm = document.getElementById("signup");
 signUpForm.addEventListener("submit", async function (event) {

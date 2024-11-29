@@ -1,7 +1,7 @@
 import { loadSettingsUI, applySettings } from './load.js';
 import { getSettings, defaultSettings, saveSettings } from './settings.js';
 import { getToken, deleteToken } from '../auth/tokens.js';
-import { safeFetch } from '../networkManager.js';
+import { safeFetch } from '../utils.js';
 import { openDatabase } from '../db/index.js';
 import { toast } from '../toastManager.js';
 
@@ -51,7 +51,7 @@ async function fetchSettings() {
         return await response.json();;
     } catch (error) {
         if (error.isOffline) {
-            return toast.warning('Unable to get settings while offline');
+            return toast.warning('You are offline');
         } else {
             console.error('Error:', error);
             return null;
