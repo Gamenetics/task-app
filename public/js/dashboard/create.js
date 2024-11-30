@@ -35,7 +35,9 @@ export function createNotificationItem(item) {
 
     const text = document.createElement('div');
     text.classList.add('notification-text');
-    text.textContent = item.text;
+    //Replace \n with <br> for new lines
+    text.innerHTML = item.text.replace(/\n/g, "<br>");
+
 
     content.appendChild(title);
     content.appendChild(text);

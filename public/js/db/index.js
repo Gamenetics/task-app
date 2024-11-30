@@ -6,7 +6,7 @@
 export const openDatabase = () =>
   new Promise((resolve, reject) => {
     try {
-      const request = indexedDB.open('appDB', 2);
+      const request = indexedDB.open('appDB', 2);//2 is the version number
 
       /**
        * Handle database upgrades. This function is called if the database needs
@@ -113,5 +113,18 @@ export async function updateTask(newtask) {
       console.log('Task updated in database:', newtask)
   } catch (error) {
     console.error('Error updating task in database:', error);
+  }
+}
+
+export async function deleteTaskFromDB(taskId) {
+  try {
+    const db = await openDatabase();
+    const transaction = db.transaction('tasksData', 'readwrite');
+    const store = transaction.objectStore('tasksData');
+    await store.delete(parseInt(taskId));
+    console.log('Task deleted from database:', taskId);
+  } catch (error) {
+    console.error('Error deleting task from database:', error);
+    throw error;
   }
 }

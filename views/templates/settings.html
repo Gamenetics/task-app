@@ -29,21 +29,25 @@
 
 <div id="changePasswordOverlay" class="overlay" role="dialog" aria-labelledby="passwordTitle" aria-modal="true" style="display: none;">
     <div class="overlay-content">
-        <span id="closePasswordOverlay" class="close" aria-label="Close password change">&times;</span>
+        <span id="closeChangePasswordOverlay" class="close" aria-label="Close password change">&times;</span>
         <h2 id="passwordTitle">Change Password</h2>
         <form id="changePasswordForm">
-            <div>
-                <span class="sr-only">Password Management Section</span>
-                <label for="currentPassword">Current Password:</label>
-                <input type="password" id="currentPassword" name="currentPassword">
-            </div>
-            <div>
-                <label for="newPassword">New Password:</label>
-                <input type="password" id="newPassword" name="newPassword">
-            </div>
-            <div>
-                <label for="confirmNewPassword">Confirm New Password:</label>
-                <input type="password" id="confirmNewPassword" name="confirmNewPassword" onpaste="return false;">
+            <span class="sr-only">Password Management Section</span>
+            <label for="currentPassword">Current Password:</label>
+            <input type="password" id="currentPassword" name="currentPassword" class="passwordinput"
+                   autocomplete="current-password">
+
+            <label for="newPassword">New Password:</label>
+            <input type="password" id="newPassword" name="newPassword" class="passwordinput"
+                   autocomplete="new-password">
+
+            <label for="confirmNewPassword">Confirm New Password:</label>
+            <input type="password" id="confirmNewPassword" name="confirmNewPassword" class="passwordinput"
+                   onpaste="return false;" autocomplete="new-password">
+
+            <div class="form-group">
+                <input type="checkbox" id="togglePassword">
+                <label for="togglePassword">Show Password</label>
             </div>
             <h4 id="invalid" class="invalid" role="alert" aria-live="assertive"></h4>
             <button type="submit" aria-label="Submit password change">Change</button>

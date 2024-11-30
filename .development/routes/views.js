@@ -26,6 +26,11 @@ router.get('/signup', pageLimiter, (req, res) => {
         res.sendFile(path.join(__dirname, '../../views/auth/signup.html'));
 });
 
+// Move offline route to public folder access
+router.get('/offline', pageLimiter, (req, res) => {
+    res.sendFile(path.join(__dirname, '../../views/offline.html'));
+});
+
 /**
  * Protected Application Routes
  * Requires authentication to access

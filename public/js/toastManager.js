@@ -29,10 +29,12 @@ class ToastManager {
         this.container.appendChild(toast);
 
         // Remove toast after duration with fade animation
-        setTimeout(() => {
-            toast.style.animation = 'fadeOut 0.3s ease-in-out forwards';
-            setTimeout(() => this.removeToast(toast), 300);
-        }, duration);
+        if (duration !== -1) {//If duration is -1, the toast will not auto-close
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease-in-out forwards';
+                setTimeout(() => this.removeToast(toast), 300);
+            }, duration);
+        }
     }
 
     // Helper method to safely remove toast from DOM
@@ -62,9 +64,9 @@ class ToastManager {
 
 // Listen for service worker initialization
 navigator.serviceWorker.addEventListener('message', event => {
+    console.log(event.data.type);
     if (event.data.type === 'serviceWorkerReady') {
         toast.info(event.data.message);
     }
 });
-
 export const toast = new ToastManager();

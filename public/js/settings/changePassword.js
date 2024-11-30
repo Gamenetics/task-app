@@ -1,39 +1,42 @@
-import { animate_error,safeFetch } from '../utils.js';
+import { animate_error, safeFetch, debounce, createPasswordToggle } from '../utils.js';
 import { deleteToken } from '../auth/tokens.js';
 import { toast } from '../toastManager.js';
 
-function debounce(func, delay) {
-    let timeout;
-    return function (...args) {
-        if (timeout) {
-            clearTimeout(timeout);
-        }
-        timeout = setTimeout(() => {
-            func.apply(null, args);
-        }, delay);
-    };
-}
-
 export function initializePasswordChange() {
-    const invalidMessage = document.getElementById('invalid');
+    const changePasswordOverlay = document.getElementById('changePasswordOverlay')
     const changePasswordForm = document.getElementById('changePasswordForm');
+    const passwordToggle = document.getElementById('togglePassword');
+    const invalidMessage = document.getElementById('invalid');
 
     document.getElementById('changePasswordButton').addEventListener('click', () => {
-        document.getElementById('changePasswordOverlay').style.display = 'block';
+        changePasswordOverlay.style.display = 'block';
     });
 
-    document.getElementById('closePasswordOverlay').addEventListener('click', () => {
-        document.getElementById('changePasswordOverlay').style.display = 'none';
+    document.getElementById('closeChangePasswordOverlay').addEventListener('click', () => {
+        changePasswordOverlay.style.display = 'none';
+        passwordToggle.checked = false;
+
+        document.querySelectorAll('.passwordinput').forEach(input => {
+            input.type = 'password';
+            input.setAttribute('aria-label', 'Password field, currently hidden');
+        });
     });
 
     const debouncedCheck = debounce(() => checkPasswordForm(invalidMessage), 300);
 
-    changePasswordForm.addEventListener('input', debouncedCheck);
-
+    changePasswordForm.addEventListener('input', (event) => {
+        // Skip if the input is from a checkbox
+        if (event.target.type !== 'checkbox') {
+            debouncedCheck();
+        }
+    });
     changePasswordForm.addEventListener('submit', (event) => {
         handlePasswordSubmit(event, invalidMessage);
     });
+    createPasswordToggle(passwordToggle, '.passwordinput');
 }
+
+
 
 function checkPasswordForm(invalidMessage, bypass = false) {
     const formData = new FormData(document.getElementById('changePasswordForm'));
@@ -82,7 +85,6 @@ async function handlePasswordSubmit(event, invalidMessage) {
             },
             body: JSON.stringify(data)
         });
-
         await deleteToken();
         location.replace('/login?changedPassword');
     } catch (error) {

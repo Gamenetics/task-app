@@ -1,5 +1,5 @@
 import { storeToken } from '../auth/tokens.js';
-import { animate_error, safeFetch } from '../utils.js';
+import { animate_error, safeFetch,createPasswordToggle } from '../utils.js';
 import { syncTasksWithDB } from '../db/index.js';
 import { toast } from '../toastManager.js';
 
@@ -80,3 +80,5 @@ if (urlParams.has('created')) {
 } else if (urlParams.has('changedPassword')) {
     toast.success('Password changed successfully! Please log in again');
 }
+
+createPasswordToggle(document.getElementById('togglePassword'), '.passwordinput');

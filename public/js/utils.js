@@ -15,6 +15,19 @@ export function animate_error(invalidmessage, text) {
     }, 300);
 }
 
+export function createPasswordToggle(toggle,cssSelector) {
+    toggle.addEventListener('change', function () {
+        const Inputs = document.querySelectorAll(cssSelector);
+        let state = this.checked ? 'text' : 'password';
+        Inputs.forEach((input) => {
+            input.type = state;
+            input.setAttribute('aria-label', 
+                `Password field, currently ${state === 'text' ? 'visible' : 'hidden'}`
+            );
+        });
+    });
+}
+
 export function validateUsername(name) {
     return /^[\w-]{3,15}$/.test(name);
 }
@@ -50,4 +63,16 @@ export async function safeFetch(url, options) {
         }
         throw error;
     }
+}
+
+export function debounce(func, delay) {
+    let timeout;
+    return function (...args) {
+        if (timeout) {
+            clearTimeout(timeout);
+        }
+        timeout = setTimeout(() => {
+            func.apply(null, args);
+        }, delay);
+    };
 }

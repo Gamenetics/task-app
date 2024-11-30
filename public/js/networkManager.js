@@ -1,18 +1,31 @@
 import { toast } from './toastManager.js';
 
-const SW_VERSION = '1.0.0';
+const SW_VERSION = '1.0.1';
 
-// Make registration function available for external use
 export async function registerServiceWorker() {
-    // Skip if browser doesn't support service workers
     if (!('serviceWorker' in navigator)) return;
     
     try {
-        // Register service worker with version and cache settings
         const registration = await navigator.serviceWorker.register(
             `/serviceworker.js?v=${SW_VERSION}`,
             { updateViaCache: 'none' }
         );
+
+        // Check for existing waiting worker
+        if (registration.waiting) {
+            toast.info('A new version is available! Close all tabs and reopen.', -1);
+        }
+
+        // Listen for new service worker installation
+        registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    toast.info('A new version is available! Close all tabs and reopen.', -1);
+                }
+            });
+        });
+
         console.log('ServiceWorker registration successful');
         return registration;
     } catch (error) {

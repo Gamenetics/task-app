@@ -17,8 +17,12 @@ function printTable(tableName) {
       console.error(err.message);
       process.exit(1);
     }
+    const filteredRows = rows.map(row => {//Ignore password, tokenExpiresAt, and refreshToken columns
+      const { password, tokenExpiresAt, refreshToken, ...rest } = row; 
+      return rest;
+    });
     console.log(`Contents of ${tableName}:`);
-    console.table(rows);
+    console.table(filteredRows);
     db.close((err) => {
       if (err) {
         console.error(err.message);

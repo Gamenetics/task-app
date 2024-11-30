@@ -3,20 +3,16 @@
  * Handles caching of assets, offline support, and request interception
  */
 
-// Cache Configuration
+// Cache Configuration 
 const CONFIG = {
-  CACHE_NAME: 'Cache-v1-1-3',
+  VERSION: self.location.hostname === 'localhost' 
+  ? `dev-${new Date().toISOString()}`
+  : 'v1.4.0',
   ROUTES: {
     HTML: [
-      '/',
-      '/dashboard',
+      '/dashboard', 
       '/tasks',
-      '/login',
-      '/login?invalid',
-      '/login?expired',    // Add session expired state
-      '/login?logout',     // Add logout state
-      '/register',
-      '/offline.html'  // Add offline page to routes
+      '/offline'
     ],
     TEMPLATES: ['/templates/settings', '/templates/topNav'],
     STYLES: [
@@ -63,8 +59,7 @@ const CONFIG = {
       accounts: [
         '/js/account/forgetPassword/index.js',
         '/js/account/login.js',
-        '/js/account/register.js',
-        '/js/account/index.js'
+        '/js/account/register.js'
       ]
     }
   }
@@ -85,10 +80,15 @@ const urlsToCache = [
   ...Object.values(CONFIG.ROUTES.FEATURE_JS).flat()
 ];
 
+/**
+ * Service Worker Lifecycle Events
+ */
+// Track only uncached resources instead of all resources
+
 // Modified installation handler
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CONFIG.CACHE_NAME)
+    caches.open(CONFIG.VERSION)
       .then(cache => {
         console.log('🔧 Installing service worker and caching resources...');
         return cache.addAll(urlsToCache)
@@ -121,14 +121,18 @@ self.addEventListener('fetch', event => {
 
 /**
  * Helper function to handle network requests with caching
- * Only responsible for fetching and caching successful responses
  */
 async function fetchAndCache(request, cache) {
-  const networkResponse = await fetch(request);
-  if (networkResponse.ok) {
-    await cache.put(request, networkResponse.clone());
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse.ok) {
+      await cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch (error) {
+    console.error(`Failed to fetch: ${request.url}`, error);
+    throw new Error('Network request failed');
   }
-  return networkResponse;
 }
 
 /**
@@ -142,20 +146,20 @@ async function handleFetch(request) {
     return fetch(request);
   }
 
-  const cache = await caches.open(CONFIG.CACHE_NAME);
+  // For non-navigation requests, try cache first
+  const cache = await caches.open(CONFIG.VERSION);
   const cachedResponse = await cache.match(request);
-
   if (cachedResponse) {
     return cachedResponse;
   }
 
+  // If not in cache, try network
   try {
-    return await fetchAndCache(request, cache);
+    const response = await fetchAndCache(request, cache);
+    return response;
   } catch (error) {
-    console.error(`Failed to fetch: ${request.url}`, error);
-    if (request.mode === 'navigate' || request.headers.get('Accept')?.includes('text/html')) {
-      const offlinePage = await cache.match('/offline.html');
-      return offlinePage || new Response('Offline page not available', { status: 503 });
+    if (request.headers.get('Accept')?.includes('text/html')) {
+      return cache.match('/offline');
     }
     return new Response('Resource Unavailable', { status: 503 });
   }
@@ -172,7 +176,7 @@ self.addEventListener('activate', event => {
       caches.keys().then(cacheNames =>
         Promise.all(
           cacheNames
-            .filter(cacheName => cacheName !== CONFIG.CACHE_NAME)
+            .filter(cacheName => cacheName !== CONFIG.VERSION)
             .map(cacheName => caches.delete(cacheName))
         )
       ),

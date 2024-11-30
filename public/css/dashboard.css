@@ -1,3 +1,41 @@
+/* Layout */
+#dashboard {
+    background-color: var(--primary-color);
+    border: 8px solid var(--secondary-color);
+    margin: 80px auto 0; /* Reduced top margin */
+    width: 70%;
+    border-radius: 50px;
+    padding: 10px;
+    height: calc(100vh - 100px); /* Adjusted height calculation */
+    min-height: 500px;
+    display: flex;           /* Add flex display */
+    flex-direction: column;  /* Stack children vertically */
+    overflow: hidden;
+}
+
+.dashboard-content {
+    padding: 0 20px 0px 20px;
+    height: calc(100% - 80px);
+    overflow: hidden;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px;
+    min-height: 0;  
+    display: flex;   
+    flex-direction: column;
+    max-height: calc(100vh - 200px);
+}
+
+#dashboard {
+    width: 90%;
+    max-width: 1400px;
+    min-width: 800px;
+    height: calc(100vh - 180px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -37,16 +75,6 @@
     height: fit-content;
 }
 
-.dashboard-content {
-    flex: 1;               /* Take remaining space */
-    padding: 0 20px;
-    min-height: 0;         /* Allow content to shrink */
-    display: flex;         /* Add flex display */
-    flex-direction: column; /* Stack children vertically */
-    overflow: hidden;
-    max-height: calc(100vh - 200px); /* Limit maximum height */
-}
-
 .dashboard-card {
     background-color: var(--secondary-color);
     border-radius: 15px;
@@ -55,9 +83,12 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    overflow-y: auto;      /* Enable scrolling if needed */
+    overflow-y: auto;     
     min-height: 400px; /* Set minimum height */
     max-height: calc(100vh - 250px); /* Limit maximum height */
+    box-sizing: border-box;
+    height: 100%;
+    max-height: 100%;
 }
 
 .card-header {
@@ -68,7 +99,7 @@
 
 .card-content {
     flex: 1;               /* Take remaining space */
-    overflow-y: auto;      /* Enable scrolling if needed */
+    overflow-y: auto;     
     min-height: 0;         /* Allow content to shrink */
     height: calc(100% - 60px);
 }
@@ -90,6 +121,8 @@
     display: flex;         /* Add flex display */
     align-items: center;   /* Center text vertically */
     justify-content: center; /* Center text horizontally */
+    width: auto;
+    min-width: initial;
 }
 
 .dashboard-btn:hover {
@@ -143,6 +176,8 @@
     min-height: 0;         /* Allow grid to shrink */
     overflow: hidden;
     height: auto; /* Let height be determined by content */
+    height: 100%;
+    width: 100%;
 }
 
 #quick-task-form {
@@ -280,7 +315,7 @@
 .metric-label {
     font-size: 0.85em;
     opacity: 0.9;
-    color: var(--text-color);
+    color: var (--text-color);
 }
 
 .quick-links {
@@ -301,6 +336,8 @@
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 0.95em;
+    min-width: fit-content;
+    box-sizing: border-box;
 }
 
 .metric-btn:hover {
@@ -316,4 +353,114 @@
 
 .metrics-row:last-child {
     margin-bottom: 0;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 935px) {
+    #dashboard {
+        width: 90%;
+        margin-top: 80px; /* Increased top margin for mobile */
+        padding: 5px;
+        height: auto;
+        min-height: calc(100vh - 100px);
+    }
+    .content-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .dashboard-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .metric-btn {
+        width: 100%; /* Ensure full width in mobile */
+        margin: 10px 0;
+    }
+
+    .quick-links {
+        padding: 0 0 10px;
+    }
+}
+
+@media (max-height: 600px) {
+    #dashboard {
+        margin-top: 40px; /* Even smaller margin for very short screens */
+        height: calc(100vh - 80px);
+        min-height: 300px; /* Allow for even smaller height on very small screens */
+    }
+}
+
+/* ...existing code... */
+
+@media (max-width: 935px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        height: auto;
+    }
+
+    .dashboard-card {
+        height: auto;
+        min-height: auto;
+        max-height: none;
+    }
+
+    #dashboard {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+
+    .dashboard-content {
+        height: auto;
+        overflow: visible;
+        padding-bottom: 40px;
+    }
+
+    #notification-container,
+    .metrics-grid {
+        height: auto;
+    }
+}
+
+/* Prevent scaling below minimum width */
+@media (max-width: 600px) {
+    body {
+        min-width: 600px;
+    }
+
+    #dashboard,
+    .dashboard-content,
+    .content-grid {
+        min-width: 600px;
+    }
+}
+
+/* ...existing code... */
+
+@media (max-width: 935px) {
+    .metric-btn {
+        width: 100%;
+        box-sizing: border-box;
+        min-width: 100%;
+    }
+
+    .quick-links {
+        width: 100%;
+        padding: 0;
+    }
+
+    /* Make dashboard scrollable */
+    #dashboard {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: visible;
+    }
+
+    .dashboard-content {
+        height: auto;
+        overflow: visible;
+    }
 }

@@ -39,19 +39,6 @@ function createTaskName(task) {
 
     let isUpdating = false;
 
-    taskName.addEventListener('keydown', (e) => {
-        const maxLength = 35;
-        const currentLength = taskName.value.length;
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            taskName.blur();
-        }
-        if (currentLength >= maxLength && e.key !== 'Backspace') {
-            taskName.value = taskName.value.substring(0, maxLength);
-            e.preventDefault();
-        }
-    });
-
     taskName.addEventListener('change', async () => {
         if (isUpdating) return;
 
@@ -96,7 +83,6 @@ function createDeleteButton(task) {
     
     // Change to mousedown to handle the event first
     deleteBtn.addEventListener('mousedown', async (e) => {
-        
         e.preventDefault();  // Prevent default mousedown behavior
         await deleteTask(task.id, e.currentTarget);
     });

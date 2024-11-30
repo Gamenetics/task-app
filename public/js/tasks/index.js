@@ -5,7 +5,6 @@ import { syncTasksWithDB, updateTaskFields, getAllTasks } from '../db/index.js';
 import { toast } from '../toastManager.js';
 export let selectedTaskId;//selected task ID
 let taskModified = false;
-const modifiedTaskIds = [];
 
 // Initialize page elements
 const taskNameElement = document.getElementById('task-details-name');
@@ -18,19 +17,22 @@ const statusSelect = document.getElementById('status');
 const prioritySelect = document.getElementById('priority');
 
 const MAX_TASK_NAME_LENGTH = 30;
-const MAX_TASK_DESCRIPTION_LENGTH = 150;
+const MAX_TASK_DESCRIPTION_LENGTH = 250;
 
-function addCharacterLimitListener(element, maxLength, errorMessage) {
+function addCharacterLimitListener(element, maxLength, errorMessage,adjustHeight=false) {
   element.addEventListener('input', () => {
     if (element.value.length > maxLength) {
       element.value = element.value.slice(0, maxLength);
-      toast.error(errorMessage,);
+      toast.error(errorMessage,1000);
+    }
+    if (adjustHeight) {
+      element.style.height = (element.scrollHeight) + 'px';
     }
   });
 }
 
 addCharacterLimitListener(taskNameElement, MAX_TASK_NAME_LENGTH, `Task name cannot exceed ${MAX_TASK_NAME_LENGTH} characters.`);
-addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`);
+addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`,true);
 
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize with error handling
@@ -156,6 +158,8 @@ async function loadTaskDetails(taskId) {
   if (task) {
     taskNameElement.value = task.name;
     taskDescriptionTextarea.value = task.description;
+    taskDescriptionTextarea.style.height = 'auto';
+    taskDescriptionTextarea.style.height = (taskDescriptionTextarea.scrollHeight) + 'px';
     if (task.due_date) {
       dueDateInput.value = new Date(task.due_date).toISOString().slice(0, 10);
     } else dueDateInput.value = null
@@ -188,7 +192,6 @@ async function handleDocumentClick(event) {
     if (taskModified) {
       await saveTaskDetails();
       taskModified = false;
-      modifiedTaskIds.push(selectedTaskId);
     }
 
     // Handle task selection
@@ -197,21 +200,6 @@ async function handleDocumentClick(event) {
 }
 
 let saveQueue = Promise.resolve(); // Initialize empty promise chain
-
-// Add this function near the top with other utility functions
-function isValidDate(dateString) {
-  if (!dateString) return false;
-
-  const [year, month, day] = dateString.split('-').map(Number);
-
-  // Create date with the parsed values
-  const date = new Date(year, month - 1, day);
-
-  // Check if the date is valid and matches input exactly
-  return date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day;
-}
 
 // Define the saveTaskDetails function
 async function saveTaskDetails() {

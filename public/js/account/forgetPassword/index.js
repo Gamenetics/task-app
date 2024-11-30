@@ -1,5 +1,5 @@
 import { toast } from "../../toastManager.js";
-import { animate_error, validateUsername,safeFetch } from "../../utils.js";
+import { animate_error, validateUsername, safeFetch, createPasswordToggle, debounce } from "../../utils.js";
 
 const forgotPasswordOverlay = document.getElementById('forgotPasswordOverlay');
 const forgotPasswordForm = document.getElementById('forgotPasswordForm');
@@ -9,6 +9,7 @@ const securityQuestionForm = document.getElementById('securityQuestionForm');
 
 const changePasswordOverlay = document.getElementById('changePasswordOverlay');
 const changePasswordForm = document.getElementById('changePasswordForm');
+const changePasswordToggle = document.getElementById('toggleChangePassword')
 
 const forgetPasswordName = document.getElementById('forgetName');
 
@@ -29,7 +30,7 @@ document.getElementById('closeForgotPasswordOverlay').addEventListener('click', 
 
 securityQuestionOverlay.addEventListener('submit', async function (event) {
     event.preventDefault();
-    await checkSecurityAnswer(forgetPasswordName.value,event);
+    await checkSecurityAnswer(event);
 });
 
 forgotPasswordForm.addEventListener('submit', async function (event) {
@@ -65,7 +66,7 @@ forgotPasswordForm.addEventListener('submit', async function (event) {
         if (error.isOffline) {
             return toast.warning('Unable to reset password while offline');
         } else {
-            animate_error(invalidName, error.feedback || 'User does not exist');
+            animate_error(invalidName, error.feedback);
             console.error('Error resetting password:', error);
         }
 
@@ -80,26 +81,18 @@ document.getElementById('closeSecurityQuestionOverlay').addEventListener('click'
     securityQuestionForm.reset();
 });
 
-function debounce(func, delay) {
-    let timeout;
-    return function (...args) {
-        if (timeout) {
-            clearTimeout(timeout);
-        }
-        timeout = setTimeout(() => {
-            func.apply(null, args);
-        }, delay);
-    };
-}
-
 const debouncedCheckForm = debounce(checkform, 300);
-changePasswordForm.addEventListener('input', function (event) {
-    debouncedCheckForm()
+changePasswordForm.addEventListener('input', (event) =>{
+    // Skip if the input is from a checkbox
+    if (event.target.type !== 'checkbox') {
+        debouncedCheckForm();
+    }
 });
 
-async function checkSecurityAnswer(name,event) {
+async function checkSecurityAnswer(event) {
     const userAnswer = document.getElementById('securityQuestionAnswer').value.trim().toLowerCase();
-    const forgetName = forgetPasswordName.value.trim().toLowerCase();
+    if (!userAnswer) return animate_error(invalidAnswer, 'Answer is required');
+    const name = forgetPasswordName.value.trim().toLowerCase();
     const submitButton = event.target.querySelector('button[type="submit"]');
     try {
         submitButton.disabled = true;
@@ -108,7 +101,7 @@ async function checkSecurityAnswer(name,event) {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ userAnswer, forgetName })
+            body: JSON.stringify({ userAnswer, name })
         });
         forgotPasswordOverlay.style.display = 'none';
         securityQuestionOverlay.style.display = 'none';
@@ -123,6 +116,15 @@ async function checkSecurityAnswer(name,event) {
     } finally {
         submitButton.disabled = false;
     }
+}
+
+function resetPasswordFields() {
+    changePasswordToggle.checked = false;
+    
+    document.querySelectorAll('.changePasswordInput').forEach(input => {
+        input.type = 'password';
+        input.setAttribute('aria-label', 'Password field, currently hidden');
+    });
 }
 
 changePasswordForm.addEventListener('submit', async (event) => {
@@ -145,12 +147,14 @@ changePasswordForm.addEventListener('submit', async (event) => {
             },
             body: JSON.stringify(data)
         });
+        resetPasswordFields()
         forgotPasswordOverlay.style.display = 'none';
         securityQuestionOverlay.style.display = 'none';
         changePasswordOverlay.style.display = 'none';
         forgotPasswordForm.reset();
         securityQuestionForm.reset();
         changePasswordForm.reset();
+        toast.success('Password reset successfully!');
     }
     catch (error) {
         if (error.isOffline) {
@@ -164,11 +168,12 @@ changePasswordForm.addEventListener('submit', async (event) => {
     }
 });
 
-document.getElementById('closePasswordOverlay').addEventListener('click', function () {
+document.getElementById('closeChangePasswordOverlay').addEventListener('click', function () {
     securityQuestionOverlay.style.display = 'block';
     changePasswordOverlay.style.display = 'none';
     securityQuestionForm.reset();
     changePasswordForm.reset();
+    resetPasswordFields()
 });
 
 function checkform(bypass = false) {
@@ -187,7 +192,7 @@ function checkform(bypass = false) {
     }
     if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
     else if (errors.length == 0 && confirmNewPassword !== newPassword && (confirmNewPassword.length > 0 || bypass)) errors.push("Passwords do not match")
-    if (errors.length && newPassword.length > 0) {
+    if (errors.length) {
         invalidChange.innerHTML = errors.join("<br>");
         animate_error(invalidChange)
         return false;//Invalid
@@ -197,3 +202,5 @@ function checkform(bypass = false) {
         return true;//Valid submission
     }
 }
+
+createPasswordToggle(changePasswordToggle, '.changePasswordInput');

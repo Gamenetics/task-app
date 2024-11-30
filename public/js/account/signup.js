@@ -1,4 +1,4 @@
-import { animate_error,safeFetch } from '../utils.js';
+import { animate_error,safeFetch,createPasswordToggle, debounce } from '../utils.js';
 import { toast } from '../toastManager.js';
 
 const signUpForm = document.getElementById("signup");
@@ -35,17 +35,6 @@ signUpForm.addEventListener("submit", async function (event) {
  * @param {func} function - function.
  * * @param {delay} delay - delay in ms.
  */
-function debounce(func, delay) {
-    let timeout;
-    return function (...args) {
-        if (timeout) {
-            clearTimeout(timeout);
-        }
-        timeout = setTimeout(() => {
-            func.apply(null, args);
-        }, delay);
-    };
-}
 
 const debouncedCheckForm = debounce(checkform, 300);
 const invalidmessage = document.getElementById('invalid');
@@ -101,3 +90,5 @@ function checkform(bypass=false) {
         return true;//Valid submission
     }
 }
+
+createPasswordToggle(document.getElementById('togglePassword'), '.passwordinput');

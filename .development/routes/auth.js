@@ -177,16 +177,17 @@ router.post('/users/search', async (req, res) => {
 // Security question routes
 router.get('/users/hasSecurityQuestion', isAuthenticated, (req, res) => {
     const account_id = req.session.userId;
-    db.get('SELECT 1 FROM accounts WHERE id = ? AND securityQuestion IS NOT NULL', [account_id], (err, row) => {
+    db.get('SELECT securityQuestion FROM accounts WHERE id = ?', [account_id], (err, row) => {
         if (err) {
             return res.status(500).json({ feedback: 'Internal Server Error' });
         }
-        return res.json({ hasSecurityQuestion: !!row });
+        return res.json({ hasSecurityQuestion: !!row, isDefault: row?.securityQuestion.includes("DEFAULT123") });
     });
 });
 
 router.post('/users/getSecurityQuestion', authLimiter, async (req, res) => {
-    const { name } = req.body;
+    const { name: rawName } = req.body;
+    const name = rawName.trim().toLowerCase();
     try {
         const data = await new Promise((resolve, reject) => {
             db.get(`SELECT securityQuestion FROM accounts WHERE username = ?`, name, (err, row) => {
@@ -224,10 +225,10 @@ router.post('/users/verifySecurityQuestion', authLimiter, async (req, res) => {
         if (data.split(":")[1] === userAnswer) {
             return res.sendStatus(204);
         } else {
-            return res.status(401).json({ feedback: 'Incorrect answer' });
+            return res.status(401).json({ feedback: 'The answer you provided is incorrect. Please try again' });
         }
     } catch (error) {
-        console.error('Error verifying security question answer:', error);
+        console.error('Error verifying answer:', error);
         res.status(500).json({ feedback: 'Internal Server Error' });
     }
 });

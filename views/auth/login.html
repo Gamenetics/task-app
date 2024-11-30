@@ -27,11 +27,11 @@
             <form id="login" aria-labelledby="login-header">
                 <div class="form-group">
                     <label for="name" class="sr-only">Username</label>
-                    <input type="text" id="name" name="name" placeholder="Username" aria-required="true"><br>
+                    <input type="text" id="name" name="name" placeholder="Username" aria-required="true" autocomplete="username"><br>
                 </div>
                 <div class="form-group">
                     <label for="password" class="sr-only">Password</label>
-                    <input type="password" class="passwordinput" id="password" name="password" placeholder="Password" aria-required="true">
+                    <input type="password" class="passwordinput" id="password" name="password" placeholder="Password" aria-required="true" autocomplete="current-password">
                 </div>
 
                 <div class="form-group">
@@ -81,26 +81,29 @@
 
     <div id="changePasswordOverlay" class="overlay" role="dialog" aria-labelledby="changePasswordTitle" aria-modal="true">
         <div class="overlay-content">
-            <button id="closePasswordOverlay" class="close" aria-label="Close change password dialog">&times;</button>
-            <h2 id="changePasswordTitle">Change Password</h2>
+            <button id="closeChangePasswordOverlay" class="close" aria-label="Close change password dialog">&times;</button>
+            <h2 id="changePasswordTitle">Set New Password</h2>
             <form id="changePasswordForm">
                 <div class="form-field">
                     <label for="newPassword">New Password</label>
-                    <input type="password" id="newPassword" name="newPassword" 
-                           aria-describedby="invalidChange">
+                    <input type="password" id="newPassword" class="changePasswordInput" name="newPassword" 
+                           aria-describedby="invalidChange" autocomplete="new-password">
                 </div>
                 <div class="form-field">
                     <label for="confirmNewPassword">Confirm New Password</label>
-                    <input type="password" id="confirmNewPassword" name="confirmNewPassword" 
-                           onpaste="return false;" aria-describedby="invalidChange">
+                    <input type="password" id="confirmNewPassword" class="changePasswordInput" name="confirmNewPassword" 
+                           onpaste="return false;" aria-describedby="invalidChange" autocomplete="new-password">
+                </div>
+                <div class="form-group">  <!-- Changed from form-field to form-group -->
+                    <input type="checkbox" id="toggleChangePassword" style="width:max-content">
+                    <label for="toggleChangePassword">Show Password</label>
                 </div>
                 <div id="invalidChange" class="invalid" role="alert"></div>
-                <button type="submit">Update Password</button>
+                <button type="submit">Set Password</button>
             </form>
         </div>
     </div>
     
-    <script type="module" src="/js/account/index.js"></script>
     <script type="module" src="/js/auth/index.js"></script>
     <script type="module" src="/js/account/login.js"></script>
     <script type="module" src="/js/account/forgetPassword/index.js"></script>

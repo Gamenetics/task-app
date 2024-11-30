@@ -11,17 +11,17 @@
   },
   "scripts": {
     "start": "node .development/app.js",
-    "setsecurity": "node scripts/setsecurity.js",
+    "reset:securityquestion": "node scripts/resetSecurityQuestion.js",
+    "deleteuser": "node scripts/deleteuser.js",
     "db:init": "node scripts/init.js",
     "prestart": "npm run db:init",
     "db:clear": "node scripts/cleardb.js",
-    "db:reset": "npm run db:clear",
     "db:print": "node scripts/printdb.js",
     "db:migrate": "node scripts/migrate.js",
     "db:backup": "node scripts/backup.js"
   },
   "name": "tasksync",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "description": "A task manager. Its purpose is to allow users to allows users to create, edit and delete tasks to help them organise. Its key features is a account system which ties tasks to their respective accounts",
   "author": "William Zhang",
   "license": "GPL-3.0"
