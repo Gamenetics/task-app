@@ -437,6 +437,9 @@
         height: auto;
         min-height: 100vh;
         overflow-y: visible;
+        min-width: 555px;
+        overflow: y;
+        margin-top: 100px;
     }
 
     .dashboard-content {
