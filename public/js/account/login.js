@@ -82,3 +82,23 @@ if (urlParams.has('created')) {
 }
 
 createPasswordToggle(document.getElementById('togglePassword'), '.passwordinput');
+
+//delete old service workers
+if ('serviceWorker' in navigator) {
+    // Get all service worker registrations
+    navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        registrations.forEach(function(registration) {
+            // Check if the registration's script URL does not include '?v=2'
+            if (!registration.active.scriptURL.includes('?v=2')) {
+                // Unregister the outdated service worker
+                registration.unregister().then(function(success) {
+                    if (success) {
+                        console.log('Outdated service worker unregistered');
+                    } else {
+                        console.log('Failed to unregister outdated service worker');
+                    }
+                });
+            }
+        });
+    });
+}
