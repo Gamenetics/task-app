@@ -384,13 +384,6 @@
     }
 }
 
-@media (max-height: 600px) {
-    #dashboard {
-        margin-top: 40px; /* Even smaller margin for very short screens */
-        height: calc(100vh - 80px);
-        min-height: 300px; /* Allow for even smaller height on very small screens */
-    }
-}
 
 /* ...existing code... */
 
@@ -422,19 +415,6 @@
     #notification-container,
     .metrics-grid {
         height: auto;
-    }
-}
-
-/* Prevent scaling below minimum width */
-@media (max-width: 600px) {
-    body {
-        min-width: 600px;
-    }
-
-    #dashboard,
-    .dashboard-content,
-    .content-grid {
-        min-width: 600px;
     }
 }
 

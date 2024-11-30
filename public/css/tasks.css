@@ -521,15 +521,7 @@
     }
 
     body {
-        min-width: 510px;
-    }
-}
-
-/* Additional height adjustment for very small screens */
-@media (max-width: 600px) {
-    #dashboard {
-        height: calc(100vh - 80px);
-        margin-top: 40px;
+        min-width: 560px;
     }
 }
 
@@ -569,20 +561,6 @@
     }
 }
 
-@media (max-height: 600px) {
-    #dashboard {
-        height: calc(100vh - 80px);
-        margin-top: 40px;
-    }
-
-    .task-list-card {
-        min-height: 200px;
-    }
-
-    .task-details-card {
-        min-height: 180px;
-    }
-}
 
 /* Mobile Layout Adjustments */
 @media (max-width: 935px) {
@@ -618,18 +596,6 @@
     }
 }
 
-/* Prevent scaling below minimum width */
-@media (max-width: 600px) {
-    body {
-        min-width: 600px; /* Set minimum width */
-    }
-
-    #dashboard,
-    .dashboard-content,
-    .content-grid {
-        min-width: 600px;
-    }
-}
 
 @media (max-width: 935px) {
     #dashboard {
@@ -880,21 +846,93 @@
     }
 }
 
-/* Additional fixes for smaller screens */
-@media (max-width: 600px) {
-    #dashboard {
-        margin: 60px auto 0;
-        padding: 10px;
+
+
+/* Base Layout Fixes */
+#dashboard {
+    height: calc(100vh - 180px); /* Match dashboard.css height */
+    min-height: 500px;
+    margin: 80px auto 0; /* Match dashboard.css margin */
+    overflow: visible;
+}
+
+.dashboard-content {
+    height: calc(100% - 80px);
+    overflow: visible;
+    padding: 20px;
+}
+
+.content-grid {
+    height: auto;
+    overflow: visible;
+}
+
+/* Task List Card Fixes */
+.task-list-card {
+    height: auto;
+    overflow: visible;
+}
+
+#taskList {
+    height: auto;
+    overflow: visible;
+}
+
+/* Mobile Layout Fixes */
+@media (max-width: 935px) {
+    body {
+        overflow-y: auto;
+        height: auto;
     }
 
-    .dashboard-content {
-        padding: 10px;
+    #dashboard {
+        height: auto;
+        margin: 80px auto 40px;
+        overflow: visible;
+        min-height: calc(100vh - 160px);
+    }
+
+    .content-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        height: auto;
+        overflow: visible;
+    }
+
+    .task-details-card {
+        order: -1;
+        height: auto;
+        min-height: 400px;
+        overflow: visible;
+    }
+
+    .task-list-card {
+        height: auto;
+        min-height: 500px;
+        overflow: visible;
+    }
+
+    #taskList {
+        height: auto;
+        min-height: 100%;
+    }
+
+    .card-content {
+        height: auto;
+        overflow: visible;
     }
 }
 
-/* Additional fixes for very small screens */
-@media (max-width: 600px) {
-    .task-details-card {
-        min-height: 300px;
+/* Remove all fixed heights and duplicate scroll bars */
+@media (max-width: 935px) {
+    .dashboard-content,
+    .content-grid,
+    .task-list-card,
+    .task-details-card,
+    .card-content,
+    #taskList {
+        max-height: none;
+        overflow: visible;
     }
 }
