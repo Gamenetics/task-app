@@ -128,6 +128,13 @@ header#topNav {
     /* Align items vertically in the center */
 }
 
+@media (max-width:850px) {
+    body {
+        overflow-y: auto;
+        height: auto;
+    }
+}
+
 /* General scrollbar styling */
 ::-webkit-scrollbar {
     width: 12px; /* Adjust scrollbar width */

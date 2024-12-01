@@ -577,12 +577,7 @@
         height: auto;
         overflow: visible;
     }
-
-    body {
-        overflow-y: auto;
-        height: auto;
-    }
-
+    
     .content-grid {
         margin-top: 60px;
         /* Space for navigation */
