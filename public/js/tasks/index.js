@@ -3,8 +3,9 @@ import { getTaskData } from '../db/index.js';
 import { safeFetch } from '../utils.js';
 import { syncTasksWithDB, updateTaskFields, getAllTasks } from '../db/index.js';
 import { toast } from '../toastManager.js';
-export let selectedTaskId;//selected task ID
-let taskModified = false;
+
+export let selectedTaskId; // selected task ID
+let taskModified = false; // flag to track if a task is modified
 
 // Initialize page elements
 const taskNameElement = document.getElementById('task-details-name');
@@ -19,11 +20,12 @@ const prioritySelect = document.getElementById('priority');
 const MAX_TASK_NAME_LENGTH = 30;
 const MAX_TASK_DESCRIPTION_LENGTH = 250;
 
-function addCharacterLimitListener(element, maxLength, errorMessage,adjustHeight=false) {
+// Function to add character limit listener to input elements
+function addCharacterLimitListener(element, maxLength, errorMessage, adjustHeight = false) {
   element.addEventListener('input', () => {
     if (element.value.length > maxLength) {
       element.value = element.value.slice(0, maxLength);
-      toast.error(errorMessage,1000);
+      toast.error(errorMessage, 1000);
     }
     if (adjustHeight) {
       element.style.height = (element.scrollHeight) + 'px';
@@ -31,8 +33,9 @@ function addCharacterLimitListener(element, maxLength, errorMessage,adjustHeight
   });
 }
 
+// Add character limit listeners to task name and description elements
 addCharacterLimitListener(taskNameElement, MAX_TASK_NAME_LENGTH, `Task name cannot exceed ${MAX_TASK_NAME_LENGTH} characters.`);
-addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`,true);
+addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`, true);
 
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize with error handling
@@ -40,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Failed to initialize:', error);
   });
 
+  // Event listener for button clicks
   document.addEventListener('click', async function (event) {
     if (event.target.id === 'dashBoardBtn') {
       window.location.href = '/dashboard';
@@ -50,24 +54,26 @@ document.addEventListener('DOMContentLoaded', () => {
         await fetchTasks();
       } catch (error) {
         console.error('Error:', error);
-        return toast.error(error.isOffline ? 'Changes disabled while offline':'Failed to create task. Please try again.');
+        return toast.error(error.isOffline ? 'Changes disabled while offline' : 'Failed to create task. Please try again.');
       }
     }
   });
 
-
+  // Event listener for task sort change
   document.getElementById('taskSort').addEventListener('change', (e) => {
     currentSortOrder = e.target.value;
     getAllTasks().then(tasks => displayTasks(tasks));
   });
 });
 
+// Event listener for task details input
 taskDetails.addEventListener('input', handleTaskModification);
 
+// Event listener for document click
 document.addEventListener('mousedown', handleDocumentClick);
 window.addEventListener('beforeunload', handleBeforeUnload);
 
-let currentSortOrder = 'created_date';//default sort order
+let currentSortOrder = 'created_date'; // default sort order
 
 // Add status priority mapping (higher number = higher priority)
 const STATUS_PRIORITY = {
@@ -78,6 +84,7 @@ const STATUS_PRIORITY = {
   4: 0  // Cancelled - lowest priority
 };
 
+// Function to sort tasks based on the selected sort order
 function sortTasks(tasks, sortOrder) {
   return [...tasks].sort((a, b) => {
     switch (sortOrder) {
@@ -93,6 +100,7 @@ function sortTasks(tasks, sortOrder) {
   });
 }
 
+// Function to display tasks on the page
 async function displayTasks(tasks) {
   const sortedTasks = sortTasks(tasks, currentSortOrder);
   const fragment = document.createDocumentFragment();
@@ -118,12 +126,13 @@ async function fetchTasks() {
       console.error('Error:', error);
     }
     const tasks = await getAllTasks();
-        requestAnimationFrame(() => {
-            displayTasks(tasks);
-        });
+    requestAnimationFrame(() => {
+      displayTasks(tasks);
+    });
   }
 }
 
+// Initialize the page
 async function initializePage() {
   try {
     // Show loading state
@@ -150,10 +159,11 @@ async function handleTaskClick(event) {
   });
   widgetItem.classList.add('hover');
   selectedTaskId = widgetItem.dataset.taskId;
-  if (!event.target.closest('.task-name')) taskDetails.scrollIntoView({ behavior: 'smooth' });//Force user to scroll to task details
+  if (!event.target.closest('.task-name')) taskDetails.scrollIntoView({ behavior: 'smooth' }); // Force user to scroll to task details
   await loadTaskDetails(selectedTaskId);
 }
 
+// Load task details into the task details section
 async function loadTaskDetails(taskId) {
   const task = await getTaskData(taskId);
   if (task) {
@@ -163,16 +173,18 @@ async function loadTaskDetails(taskId) {
     taskDescriptionTextarea.style.height = (taskDescriptionTextarea.scrollHeight) + 'px';
     if (task.due_date) {
       dueDateInput.value = new Date(task.due_date).toISOString().slice(0, 10);
-    } else dueDateInput.value = null
+    }
     statusSelect.value = task.status;
     prioritySelect.value = task.priority;
   }
 }
 
+// Handle task modification
 function handleTaskModification() {
   if (!taskModified) taskModified = true;
 }
 
+// Handle document click events
 async function handleDocumentClick(event) {
   const deleteButton = event.target.closest('.widget-delete');
   const clickedTask = event.target.closest('.widget-item');
@@ -250,6 +262,7 @@ async function saveTaskDetails() {
   return saveQueue;
 }
 
+// Handle before unload event
 function handleBeforeUnload(event) {
   if (taskModified) {
     event.preventDefault();

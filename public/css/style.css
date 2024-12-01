@@ -125,6 +125,9 @@ header#topNav {
     padding: 10px 20px;
     box-sizing: border-box;
     z-index: 1000;
+    background-color: var(--background-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(8px);
 }
 
 @media (max-width:850px) {

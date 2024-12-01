@@ -80,12 +80,6 @@ const urlsToCache = [
   ...Object.values(CONFIG.ROUTES.FEATURE_JS).flat()
 ];
 
-/**
- * Service Worker Lifecycle Events
- */
-// Track only uncached resources instead of all resources
-
-// Modified installation handler
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CONFIG.VERSION)

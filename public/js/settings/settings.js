@@ -65,4 +65,4 @@ export {
     getSettings,
     updateSettings,
     defaultSettings
-  };
+};

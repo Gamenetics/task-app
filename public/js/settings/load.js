@@ -7,6 +7,10 @@ import { toast } from '../toastManager.js';
 const fontSizeLabels = ['Very Small', 'Small', 'Normal', 'Large', 'Very Large'];
 const fontSizeValues = [10, 13, 16, 19, 21];
 
+/**
+ * Applies the settings to the document
+ * @param {Object} settings - User settings to apply
+ */
 function applySettings(settings) {
     const newTheme = settings.theme;
     if (newTheme === "default") document.documentElement.removeAttribute('data-theme');
@@ -15,6 +19,11 @@ function applySettings(settings) {
     // Remove the direct body style manipulation
 }
 
+/**
+ * Handles changes to settings
+ * @param {string} type - Type of setting to change
+ * @param {any} value - New value for the setting
+ */
 async function handleSettingChange(type, value) {
     try {
         const userSettings = await getSettings();
@@ -26,6 +35,10 @@ async function handleSettingChange(type, value) {
     }
 }
 
+/**
+ * Loads the settings UI and initializes event handlers
+ * @param {Object} userSettings - User settings to initialize the UI with
+ */
 async function loadSettingsUI(userSettings) {
     try {
         const response = await safeFetch('/templates/settings');

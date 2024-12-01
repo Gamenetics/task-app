@@ -2,16 +2,22 @@ import { animate_error, safeFetch, debounce, createPasswordToggle } from '../uti
 import { deleteToken } from '../auth/tokens.js';
 import { toast } from '../toastManager.js';
 
+/**
+ * Initializes the password change functionality
+ */
 export function initializePasswordChange() {
-    const changePasswordOverlay = document.getElementById('changePasswordOverlay')
+    // Get elements
+    const changePasswordOverlay = document.getElementById('changePasswordOverlay');
     const changePasswordForm = document.getElementById('changePasswordForm');
     const passwordToggle = document.getElementById('togglePassword');
     const invalidMessage = document.getElementById('invalid');
 
+    // Show overlay on button click
     document.getElementById('changePasswordButton').addEventListener('click', () => {
         changePasswordOverlay.style.display = 'block';
     });
 
+    // Hide overlay on close button click
     document.getElementById('closeChangePasswordOverlay').addEventListener('click', () => {
         changePasswordOverlay.style.display = 'none';
         passwordToggle.checked = false;
@@ -22,22 +28,31 @@ export function initializePasswordChange() {
         });
     });
 
+    // Debounce password form validation
     const debouncedCheck = debounce(() => checkPasswordForm(invalidMessage), 300);
 
+    // Validate form on input, skipping checkbox
     changePasswordForm.addEventListener('input', (event) => {
-        // Skip if the input is from a checkbox
         if (event.target.type !== 'checkbox') {
             debouncedCheck();
         }
     });
+
+    // Handle form submission
     changePasswordForm.addEventListener('submit', (event) => {
         handlePasswordSubmit(event, invalidMessage);
     });
+
+    // Create password toggle functionality
     createPasswordToggle(passwordToggle, '.passwordinput');
 }
 
-
-
+/**
+ * Validates the password form
+ * @param {HTMLElement} invalidMessage - Element to display validation errors
+ * @param {boolean} [bypass=false] - Whether to bypass certain checks
+ * @returns {boolean} Whether the form is valid
+ */
 function checkPasswordForm(invalidMessage, bypass = false) {
     const formData = new FormData(document.getElementById('changePasswordForm'));
     const untrimmed_newPassword = formData.get('newPassword');
@@ -68,6 +83,11 @@ function checkPasswordForm(invalidMessage, bypass = false) {
     }
 }
 
+/**
+ * Handles password form submission
+ * @param {Event} event - Form submission event
+ * @param {HTMLElement} invalidMessage - Element to display validation errors
+ */
 async function handlePasswordSubmit(event, invalidMessage) {
     event.preventDefault();
     if (!checkPasswordForm(invalidMessage, true)) {

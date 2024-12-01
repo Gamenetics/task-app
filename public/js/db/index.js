@@ -1,6 +1,7 @@
-
 /**
- * Opens the IndexedDB database.
+ * Opens and initializes the IndexedDB database
+ * Creates required object stores and indexes if needed
+ * @returns {Promise<IDBDatabase>} Database instance 
  */
 export const openDatabase = () =>
   new Promise((resolve, reject) => {
@@ -34,7 +35,11 @@ export const openDatabase = () =>
     }
   });
 
-
+/**
+ * Synchronizes tasks with IndexedDB
+ * Clears existing tasks and adds new ones
+ * @param {Array} tasks - Array of task objects to sync
+ */
 export async function syncTasksWithDB(tasks) {
   try {
     const db = await openDatabase();
@@ -54,19 +59,28 @@ export async function syncTasksWithDB(tasks) {
   }
 }
 
-    export async function getAllTasks() {
-      const db = await openDatabase();
-      const transaction = db.transaction('tasksData', 'readonly');
-      const store = transaction.objectStore('tasksData');
-      const request = await store.getAll();
-      const result = await new Promise((resolve, reject) => {
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = (event) => reject(event.target.error);
-      });
-      return result; // Return the data array directly
-    }
+/**
+ * Retrieves all tasks from IndexedDB
+ * @returns {Promise<Array>} Array of stored tasks
+ */
+export async function getAllTasks() {
+  const db = await openDatabase();
+  const transaction = db.transaction('tasksData', 'readonly');
+  const store = transaction.objectStore('tasksData');
+  const request = await store.getAll();
+  const result = await new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = (event) => reject(event.target.error);
+  });
+  return result; // Return the data array directly
+}
 
-    export async function getTaskData(taskId) {
+/**
+ * Retrieves a specific task by ID
+ * @param {number} taskId - ID of task to retrieve
+ * @returns {Promise<Object>} Task data
+ */
+export async function getTaskData(taskId) {
   try {
     const db = await openDatabase();
     const transaction = db.transaction('tasksData', 'readonly');
@@ -83,6 +97,11 @@ export async function syncTasksWithDB(tasks) {
   }
 }
 
+/**
+ * Updates specific fields of a task
+ * @param {number} taskId - ID of task to update
+ * @param {Object} updates - Fields to update
+ */
 export async function updateTaskFields(taskId, updates) {
   try {
     const task = await getTaskData(taskId);

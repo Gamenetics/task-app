@@ -8,6 +8,9 @@ import { toast } from '../toastManager.js';
 const apiOverlayURL = '/templates/topNav';
 const apiLogoutURL = '/api/logout';
 
+/**
+ * Loads the navigation overlay
+ */
 async function loadNavOverlay() {
     try {
         const response = await safeFetch(apiOverlayURL);
@@ -18,6 +21,9 @@ async function loadNavOverlay() {
     }
 }
 
+/**
+ * Logs out the user and clears local data
+ */
 async function logout() {
     try {
         // Clear token
@@ -44,7 +50,11 @@ async function logout() {
         window.location.href = '/login?logout';
     }
 }
-//A
+
+/**
+ * Fetches settings from the backend
+ * @returns {Promise<Object>} Settings object or null if an error occurs
+ */
 async function fetchSettings() {
     try {
         const response = await safeFetch('/api/settings/');
@@ -58,12 +68,19 @@ async function fetchSettings() {
         }
     }
 }
+
+/**
+ * Applies initial settings on page load
+ */
 async function applyInitialSettings() {
     const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
     applySettings(userSettings);
 }
 applyInitialSettings();
 
+/**
+ * Initializes the settings page on DOMContentLoaded
+ */
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         const userSettings = await fetchSettings() || await getSettings() || defaultSettings;

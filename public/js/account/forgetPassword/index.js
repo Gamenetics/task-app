@@ -1,6 +1,7 @@
 import { toast } from "../../toastManager.js";
 import { animate_error, validateUsername, safeFetch, createPasswordToggle, debounce } from "../../utils.js";
 
+// Get DOM elements
 const forgotPasswordOverlay = document.getElementById('forgotPasswordOverlay');
 const forgotPasswordForm = document.getElementById('forgotPasswordForm');
 
@@ -19,6 +20,7 @@ const invalidChange = document.getElementById('invalidChange')
 
 const securityQuestionDisplay = document.getElementById('securityQuestionDisplay');
 
+// Event listeners for showing/hiding forgot password overlay
 document.getElementById('forgotPasswordLink').addEventListener('click', function () {
     forgotPasswordOverlay.style.display = 'block';
 });
@@ -28,11 +30,14 @@ document.getElementById('closeForgotPasswordOverlay').addEventListener('click', 
     forgotPasswordForm.reset();
 });
 
+// Handle security question form submission
 securityQuestionOverlay.addEventListener('submit', async function (event) {
     event.preventDefault();
     await checkSecurityAnswer(event);
 });
 
+// Handle forgot password form submission
+// Validates username and fetches security question
 forgotPasswordForm.addEventListener('submit', async function (event) {
     event.preventDefault();
     const name = forgetPasswordName.value.trim().toLowerCase();
@@ -58,7 +63,7 @@ forgotPasswordForm.addEventListener('submit', async function (event) {
             body: JSON.stringify({ name })
         });
         const { question } = await response.json();
-        securityQuestionDisplay.textContent = question.split(':')[0];
+        securityQuestionDisplay.textContent = question.split(':')[0];//Security question without the answer
         forgotPasswordOverlay.style.display = 'none';
         securityQuestionOverlay.style.display = 'block';
     }
@@ -75,12 +80,14 @@ forgotPasswordForm.addEventListener('submit', async function (event) {
     }
 });
 
+// Event listener to close security question overlay and return to forgot password
 document.getElementById('closeSecurityQuestionOverlay').addEventListener('click', function () {
     securityQuestionOverlay.style.display = 'none';
     forgotPasswordOverlay.style.display = 'block';
     securityQuestionForm.reset();
 });
 
+// Debounce the form validation to prevent excessive checking
 const debouncedCheckForm = debounce(checkform, 300);
 changePasswordForm.addEventListener('input', (event) =>{
     // Skip if the input is from a checkbox
@@ -89,6 +96,7 @@ changePasswordForm.addEventListener('input', (event) =>{
     }
 });
 
+// Function to verify the security question answer
 async function checkSecurityAnswer(event) {
     const userAnswer = document.getElementById('securityQuestionAnswer').value.trim().toLowerCase();
     if (!userAnswer) return animate_error(invalidAnswer, 'Answer is required');
@@ -118,6 +126,7 @@ async function checkSecurityAnswer(event) {
     }
 }
 
+// Function to reset password fields and their visibility state
 function resetPasswordFields() {
     changePasswordToggle.checked = false;
     
@@ -127,6 +136,8 @@ function resetPasswordFields() {
     });
 }
 
+// Handle password change form submission
+// Validates new password and sends reset request
 changePasswordForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!checkform(true)) {
@@ -168,6 +179,7 @@ changePasswordForm.addEventListener('submit', async (event) => {
     }
 });
 
+// Event listener to close change password overlay and return to security question
 document.getElementById('closeChangePasswordOverlay').addEventListener('click', function () {
     securityQuestionOverlay.style.display = 'block';
     changePasswordOverlay.style.display = 'none';
@@ -176,6 +188,9 @@ document.getElementById('closeChangePasswordOverlay').addEventListener('click', 
     resetPasswordFields()
 });
 
+// Function to validate password requirements
+// Returns true if password meets all criteria, false otherwise
+// Checks for length, uppercase, lowercase, numbers, and special characters
 function checkform(bypass = false) {
     const formData = new FormData(document.getElementById('changePasswordForm'));
     const untrimmed_newPassword = formData.get('newPassword');
@@ -203,4 +218,5 @@ function checkform(bypass = false) {
     }
 }
 
+// Initialize password toggle functionality for the change password form
 createPasswordToggle(changePasswordToggle, '.changePasswordInput');
