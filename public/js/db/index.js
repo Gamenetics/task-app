@@ -6,7 +6,7 @@
 export const openDatabase = () =>
   new Promise((resolve, reject) => {
     try {
-      const request = indexedDB.open('appDB', 2);//Version number
+      const request = indexedDB.open('appDB', 3);//Version number
 
       /**
        * Handle database upgrades
@@ -23,10 +23,13 @@ export const openDatabase = () =>
         if (!db.objectStoreNames.contains('tasksData')) {
           taskStore = db.createObjectStore('tasksData', { keyPath: 'id' });
         } else {
-          taskStore = event.target.transaction.objectStore('tasksData');
+          try {
+            taskStore = event.target.transaction.objectStore('tasksData');
+          } catch {
+            taskStore.createIndex('id', 'id', { unique: true });
+          }
         }
         //id index for tasksData as they may not be in order
-        taskStore.createIndex('id', 'id', { unique: true });
       };
 
       request.onsuccess = () => resolve(request.result);

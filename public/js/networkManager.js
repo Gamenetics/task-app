@@ -1,6 +1,6 @@
 import { toast } from './toastManager.js';
 
-const SW_VERSION = '4';
+const SW_VERSION = '4.5';
 
 export async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;

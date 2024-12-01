@@ -91,7 +91,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function (registrations) {
         registrations.forEach(function (registration) {
             // Check if the registration's script URL does not include current version
-            if (!registration.active.scriptURL.includes('?v=4')) {
+            if (!registration.active.scriptURL.includes('?v=4.5 ')) {
                 // Unregister the outdated service worker
                 registration.unregister().then(function (success) {
                     if (success) {
