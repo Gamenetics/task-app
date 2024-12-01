@@ -150,7 +150,7 @@ async function handleTaskClick(event) {
   });
   widgetItem.classList.add('hover');
   selectedTaskId = widgetItem.dataset.taskId;
-  taskNameElement.focus()
+  taskDetails.scrollIntoView({ behavior: 'smooth' });//Force user to scroll to task details
   await loadTaskDetails(selectedTaskId);
 }
 

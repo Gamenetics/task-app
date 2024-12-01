@@ -9,15 +9,16 @@ const { pageLimiter } = require('../middleware/rateLimiter');
  * Rate limited to prevent abuse
  * Redirects authenticated users to dashboard
  */
+const dashboardPath = path.join(__dirname, '../../views/dashboard.html')
 router.get('/login', pageLimiter, (req, res) => {
     req.session.isAuthenticated ? 
-        res.redirect('/dashboard') : 
+        res.sendFile(dashboardPath) : 
         res.sendFile(path.join(__dirname, '../../views/auth/login.html'));
 });
 
 router.get('/signup', pageLimiter, (req, res) => {
     req.session.isAuthenticated ? 
-        res.redirect('/dashboard') : 
+        res.sendFile(dashboardPath) : 
         res.sendFile(path.join(__dirname, '../../views/auth/signup.html'));
 });
 
@@ -31,7 +32,7 @@ router.get('/offline', pageLimiter, (req, res) => {
  * Serves main application pages
  */
 router.get('/dashboard', isAuthenticated, (req, res) => {
-    res.sendFile(path.join(__dirname, '../../views/dashboard.html'));
+    res.sendFile(dashboardPath);
 });
 
 router.get('/tasks', isAuthenticated, (req, res) => {
