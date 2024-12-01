@@ -394,15 +394,6 @@
 
 
 @media (max-width: 850px) {
-    .content-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-        display: flex;
-        flex-direction: column;
-        height: auto;
-        overflow: visible;
-    }
-
     #main {
         height: auto;
         min-height: 100vh;
@@ -440,7 +431,7 @@
 
     .content-grid {
         display: flex;
-        flex-direction: column;
+        flex-direction: column-reverse;
         gap: 20px;
         height: auto;
         overflow: visible;

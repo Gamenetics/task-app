@@ -58,10 +58,14 @@ async function fetchSettings() {
         }
     }
 }
-
+async function test() {
+    const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
+        applySettings(userSettings);
+}
+test();
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-            const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
+        const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
         applySettings(userSettings);
         await loadNavOverlay();
         await loadSettingsUI(userSettings);//Ensure that the settings UI is loaded before saving the settings to improve ux

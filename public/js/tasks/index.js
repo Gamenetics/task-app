@@ -150,6 +150,7 @@ async function handleTaskClick(event) {
   });
   widgetItem.classList.add('hover');
   selectedTaskId = widgetItem.dataset.taskId;
+  taskNameElement.focus()
   await loadTaskDetails(selectedTaskId);
 }
 

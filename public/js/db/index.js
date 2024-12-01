@@ -5,7 +5,7 @@
 export const openDatabase = () =>
   new Promise((resolve, reject) => {
     try {
-      const request = indexedDB.open('appDB', 3);//Version number
+      const request = indexedDB.open('appDB', 2);//Version number
 
       /**
        * Handle database upgrades
