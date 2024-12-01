@@ -10,7 +10,9 @@ async function backupDatabase() {
         const backupPath = path.join(backupDir, `backup-${Date.now()}.db`);
 
         // Check if source exists
-        if (!fs.existsSync(dbPath)) {
+        try {
+            await fs.access(dbPath);
+        } catch {
             throw new Error('Source database not found');
         }
 
