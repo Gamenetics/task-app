@@ -57,11 +57,11 @@
     --background-color: #000000;
     --primary-color: #333333;
     --secondary-color: #ffff00;  
-    --text-color: #ffffff;
+    --text-color: green;
     
     --btn-bg-color: #ffff00;    
     --btn-text-color: #000000;  
-    --btn-hover-bg: #ffffff;    
+    --btn-hover-bg: green;    
     --btn-hover-text: #000000;   
 
     --success-color: #00FF00;
