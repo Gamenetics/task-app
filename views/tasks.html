@@ -3,7 +3,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
     <link rel="stylesheet" href="/css/config.css">
     <link rel="stylesheet" href="/css/settings.css">
-    <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/tasks.css">
     <link rel="stylesheet" href="/css/toast.css">
@@ -16,26 +15,26 @@
     <title>TaskSync</title>
 </head>
 <body>
-    <a href="#dashboard" class="sr-only">Skip to main content</a>
+    <a href="#main" class="sr-only">Skip to main content</a>
     <div id="topNavContainer"></div>
     
     <div id="settingsContainer"></div>
 
-    <div id="dashboard">
-        <header class="dashboard-header">
+    <div id="main">
+        <header class="main-header">
             <h2>Tasks</h2>
             <div class="header-section">
                 <div class="section-label">Navigation</div>
                 <div class="header-buttons">
-                    <button class="dashboard-btn" id="dashBoardBtn">Dashboard</button>
-                    <button class="dashboard-btn active">Tasks</button>
+                    <button class="main-btn" id="dashBoardBtn">Dashboard</button>
+                    <button class="main-btn active">Tasks</button>
                 </div>
             </div>
         </header>
 
-        <div class="dashboard-content">
+        <div class="main-content">
             <div class="content-grid">
-                <div class="dashboard-card task-list-card">
+                <div class="main-card task-list-card">
                     <div class="card-header">
                         <div class="header-left">Task List</div>
                         <div class="header-right">
@@ -58,7 +57,7 @@
                     </div>
                 </div>
 
-                <div class="dashboard-card task-details-card">
+                <div class="main-card task-details-card">
                     <div class="card-header">Task Details</div>
                     <div class="card-content" id="task-details">
                         <div id="task-details-overlay" class="details-overlay">

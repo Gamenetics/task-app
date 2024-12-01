@@ -2,8 +2,10 @@ import { createNotificationItem } from './create.js';
 import { safeFetch } from '../utils.js';
 import { getAllTasks } from '../db/index.js';
 
+// Get reference to the notifications container element
 const notificationsContainerEl = document.getElementById('notification-container');
 
+// Define static notification content for update log
 const updateLog = {
     icon: '📋',
     title: 'Update Log',
@@ -11,6 +13,7 @@ const updateLog = {
     action: "click"
 }
 
+// Define static notification content for known bugs
 const KnownBugs = {
     icon: '🐞',
     title: 'Known bugs',
@@ -18,6 +21,11 @@ const KnownBugs = {
     action: "click"
 }
 
+/**
+ * Fetches and prepares notifications to display
+ * Includes welcome message, security warnings, update log, and known bugs
+ * Falls back to offline mode if fetch fails
+ */
 async function fetchNotifications() {
     const notifications = []
     try {
@@ -61,6 +69,10 @@ async function fetchNotifications() {
     }
 }
 
+/**
+ * Renders notification items to the DOM
+ * @param {Array} notifications - Array of notification objects to display
+ */
 function displayNotifications(notifications) {
     const fragment = document.createDocumentFragment();
     notificationsContainerEl.innerHTML = '';
@@ -71,6 +83,11 @@ function displayNotifications(notifications) {
     notificationsContainerEl.appendChild(fragment);
 }
 
+/**
+ * Calculates and displays task metrics
+ * Shows total, completed, overdue, and due today tasks
+ * Filters out cancelled tasks and handles date comparisons
+ */
 async function loadTaskMetrics() {
     try {
         const tasks = await getAllTasks();
@@ -109,6 +126,10 @@ async function loadTaskMetrics() {
     }
 }
 
+/**
+ * Initializes the dashboard page
+ * Shows loading state while fetching data
+ */
 async function initializePage() {
     try {
         document.getElementById('dashboard-content')?.classList.add('loading');
@@ -121,6 +142,7 @@ async function initializePage() {
     }
 }
 
+// Set up event listeners when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('tasksBtn').addEventListener('click', function () {
         window.location.href = '/tasks';

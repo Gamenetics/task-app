@@ -1,16 +1,25 @@
 import { openDatabase } from '../db/index.js';
 import { safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
-// Save settings
+
+// Default application settings
 const defaultSettings = { theme: 'default', fontSize: 2 };
 
+/**
+ * Saves user settings to IndexedDB
+ * @param {Object} settings - User settings to save
+ */
 async function saveSettings(settings) {
     const db = await openDatabase();
     const transaction = db.transaction('settings', 'readwrite');
     const store = transaction.objectStore('settings');
     store.put({ id: 'userSettings', settings });
 }
-// Get settings
+
+/**
+ * Retrieves user settings from IndexedDB
+ * @returns {Promise<Object>} Settings object or default settings if none found
+ */
 async function getSettings() {
     const db = await openDatabase();
     const transaction = db.transaction('settings', 'readonly');
@@ -24,6 +33,11 @@ async function getSettings() {
     });
 }
 
+/**
+ * Updates settings both locally and on backend
+ * Handles offline scenarios with appropriate notifications
+ * @param {Object} newSettings - New settings to apply
+ */
 async function updateSettings(newSettings) {
     // Save locally
     await saveSettings(newSettings);
@@ -39,12 +53,13 @@ async function updateSettings(newSettings) {
         if (error.isOffline) {
             toast.warning('Currently offline, local changes will not be saved');
         } else {
-            toast.error('Error saving settings');
+            toast.error('Failed to save settings');
             console.error('Error saving settings:', error);
         }
     }
 }
 
+// Export settings management functions
 export {
     saveSettings,
     getSettings,

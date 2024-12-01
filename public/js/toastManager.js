@@ -64,7 +64,6 @@ class ToastManager {
 
 // Listen for service worker initialization
 navigator.serviceWorker.addEventListener('message', event => {
-    console.log(event.data.type);
     if (event.data.type === 'serviceWorkerReady') {
         toast.info(event.data.message);
     }

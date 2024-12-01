@@ -9,12 +9,12 @@ const { sessionConfig } = require('./config/database');
 const authRoutes = require('./routes/auth');
 const taskRoutes = require('./routes/tasks');
 const settingsRoutes = require('./routes/settings');
-const viewRoutes = require('./routes/views'); // renamed from pageRoutes
+const viewRoutes = require('./routes/views'); 
 const { limiter } = require('./middleware/rateLimiter');
 
 const app = express();
 const PORT = 3000;
-const host = '127.0.0.1';
+const host = '127.0.0.1';//Localhost
 
 // Middleware
 app.use(bodyParser.json());
@@ -25,9 +25,9 @@ app.set('trust proxy', 1);
 
 // Routes
 app.use('/api', authRoutes);
-app.use('/api/tasks', taskRoutes); // Add tasks prefix
+app.use('/api/tasks', taskRoutes);
 app.use('/api/settings', settingsRoutes);
-app.use(viewRoutes); // keep at root level since it serves pages
+app.use(viewRoutes);
 
 // PWA Configuration
 app.use((req, res, next) => {
@@ -44,7 +44,7 @@ app.get('/ping', limiter, (req, res) => {
     res.status(200).send('Pong');
 });
 
-app.get('*', (req, res) => {
+app.get('*', (req, res) => {//Catch all route and redirects based on their authentication status
     return res.redirect(req.session.isAuthenticated ? '/dashboard' : '/login');
 });
 
@@ -53,57 +53,7 @@ app.listen(PORT, host, () => {
     console.log(`Server running at http://${host}:${PORT}`);
 });
 
-/* Uncomment this section to reset and initialize the database
-db.serialize(() => {
-    db.run("DROP TABLE IF EXISTS accounts", (err) => {
-        if (err) {
-            console.error('Error dropping accounts table:', err);
-        } else {
-            console.log('Accounts table dropped');
-        }
-    });
-
-    db.run("DROP TABLE IF EXISTS tasks", (err) => {
-        if (err) {
-            console.error('Error dropping tasks table:', err);
-        } else {
-            console.log('Tasks table dropped');
-        }
-    });
-    db.run(`
-        CREATE TABLE IF NOT EXISTS accounts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username UNIQUE NOT NULL,
-            password TEXT NOT NULL,
-            refreshToken TEXT,
-            tokenExpiresAt INTEGER,
-            securityQuestion TEXT,
-            theme TEXT DEFAULT 'default', --settings
-            fontSize INTEGER DEFAULT 2
-        )
-    `);
-    db.run(`
-        CREATE TABLE IF NOT EXISTS tasks (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            description TEXT,
-            priority INTEGER DEFAULT 0,
-            due_date TEXT DEFAULT NULL,
-            created_date TEXT DEFAULT CURRENT_TIMESTAMP,
-            status INTEGER DEFAULT 0,
-            account_id INTEGER NOT NULL,
-            FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
-        )
-    `);
-    createUser(db, "admin", "password").then(() => {
-        db.run(`
-            UPDATE accounts SET securityQuestion = 'test:test' WHERE id = 1
-        `)
-    })
-});
-*/
-
-// Cleanup
+//Closing server
 ['SIGTERM', 'SIGINT'].forEach(signal => {
     process.on(signal, () => {
         console.log(`\nReceived ${signal}`);

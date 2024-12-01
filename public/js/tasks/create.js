@@ -67,7 +67,7 @@ function createTaskName(task) {
         } catch (error) {
             console.error('Error:', error);
             taskName.value = task.name; // Revert on failure
-            toast.error(error.isOffline ? 'Currently Offline, READ-ONLY':'Failed to update task name');
+            toast.error(error.isOffline ? 'Changes disabled while offline':'Failed to update task name');
         } finally {
             isUpdating = false;
         }

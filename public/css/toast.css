@@ -1,6 +1,6 @@
 .toastContainer {
     position: fixed;
-    top: 20px;  /* Changed from bottom to top */
+    top: 20px; 
     right: 20px;
     z-index: 9999;
     display: flex;
@@ -14,7 +14,7 @@
   .toast {
     background-color: var(--primary-color);
     color: var(--text-color);
-    padding: 12px 16px;  /* Slightly reduced padding */
+    padding: 12px 16px; 
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     display: flex;
@@ -26,7 +26,7 @@
     position: relative;
     overflow: hidden;
     pointer-events: auto;
-    justify-content: space-between;  /* Added to ensure proper spacing */
+    justify-content: space-between;  
   }
   
   .toast.success {
@@ -47,23 +47,23 @@
   
   .toast-close {
     position: relative;
-    top: 0;  /* Remove top offset */
+    top: 0;  
     background: none;
     border: none;
     color: var(--text-color);
     font-size: 20px;
     cursor: pointer;
     padding: 4px;
-    margin: -4px -8px -4px 8px;  /* Adjusted margins */
+    margin: -4px -8px -4px 8px; 
     border-radius: 50%;
-    min-width: 24px;  /* Changed from width to min-width */
+    min-width: 24px; 
     height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all 0.2s ease;
     width: max-content;
-    flex-shrink: 0;  /* Prevent button from shrinking */
+    flex-shrink: 0;  
   }
   
   .toast-close:hover {
@@ -73,7 +73,7 @@
   
   @keyframes slideIn {
     from {
-      transform: translateX(100%);  /* Changed direction */
+      transform: translateX(100%); 
       opacity: 0;
     }
     to {
@@ -88,21 +88,21 @@
       opacity: 1;
     }
     to {
-      transform: translateX(100%);  /* Changed direction */
+      transform: translateX(100%); 
       opacity: 0;
     }
   }
   
   @media screen and (max-width: 768px) {
     .toastContainer {
-      bottom: 70px; /* Space for mobile nav */
+      bottom: 70px; 
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 32px); /* Full width with margins */
+      width: calc(100% - 32px);
     }
     
     .toast {
-      min-width: 100%; /* Full width on mobile */
+      min-width: 100%;
       max-width: 100%;
     }
   }

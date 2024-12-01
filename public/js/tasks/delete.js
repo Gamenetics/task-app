@@ -12,6 +12,6 @@ export async function deleteTask(taskId, taskElement) {
         toast.success('Task deleted!');
     } catch (error) {
         console.error('Error:', error);
-        toast.error(error.isOffline ? 'Currently Offline, READ-ONLY':'Failed to delete task');
+        toast.error(error.isOffline ? 'Changes disabled while offline':'Failed to delete task');
     }
 }

@@ -1,16 +1,14 @@
 
 /**
  * Opens the IndexedDB database.
- * object.
  */
 export const openDatabase = () =>
   new Promise((resolve, reject) => {
     try {
-      const request = indexedDB.open('appDB', 2);//2 is the version number
+      const request = indexedDB.open('appDB', 3);//Version number
 
       /**
-       * Handle database upgrades. This function is called if the database needs
-       * to be upgraded.
+       * Handle database upgrades
        */
       request.onupgradeneeded = event => {
         const db = event.target.result;
@@ -26,7 +24,7 @@ export const openDatabase = () =>
         } else {
           taskStore = event.target.transaction.objectStore('tasksData');
         }
-        //id index
+        //id index for tasksData as they may not be in order
         taskStore.createIndex('id', 'id', { unique: true });
       };
 
@@ -46,12 +44,10 @@ export async function syncTasksWithDB(tasks) {
     // Clear the existing tasks in the database
     await store.clear();
 
-    // Add the new tasks to the database
+    // Add all tasks to the database
     tasks.forEach((task) => {
       store.add(task);
-      console.log('Task added to database:', task); // Add this line to verify that the data is being stored correctly
     });
-
     console.log('Tasks synced with database successfully!');
   } catch (error) {
     console.error('Error syncing tasks with database:', error);

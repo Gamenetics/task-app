@@ -39,7 +39,7 @@ export function initializeSecurityQuestion() {
             securityQuestionEditor.style.display = 'none';
         } catch (error) {
             console.error(error);
-            if (error.isOffline ) return toast.error('Currently Offline, READ-ONLY');
+            if (error.isOffline ) return toast.error('Changes disabled while offline');
             return animate_error(invalidSecurityQuestion, error.feedback);
         }
     });

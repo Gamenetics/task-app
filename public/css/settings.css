@@ -14,25 +14,25 @@
 }
 
 .mainoverlay {
-    background-color: rgba(0, 0, 0, 0.6); /* Darker semi-transparent background */
-    backdrop-filter: blur(5px); /* Add a slight blur effect */
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px); 
 }
 
 .overlay-content {
-    position: absolute; /* Position content relative to the overlay */
+    position: absolute; 
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%); /* Center the content */
+    transform: translate(-50%, -50%); 
     background: var(--widget-bg);
     color: var(--widget-text);
     border: 1px solid var(--border-color);
-    background: var(--background-color);; /* White background for contrast */
+    background: var(--background-color);;
     padding: 1.5rem;
     border-radius: 10px;
     text-align: center;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add a shadow for depth */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
     width: 90%;
-    max-width: 500px; /* Limit the max width */
+    max-width: 500px;
     min-width: 280px;
     max-height: 90vh;
     overflow-y: auto;
@@ -87,12 +87,12 @@ button:active::after {
 }
 
 .close {
-    width: auto;  /* Override the full width from button styles */
+    width: auto;  
     max-width: none;
     float: right;
-    color: var(--text-color); /* Use theme color instead of red */
+    color: var(--text-color); 
     background-color: transparent;
-    font-size: 18px; /* Smaller font size */
+    font-size: 18px; 
     margin: -5px;
     padding: 5px 10px;
 }
@@ -110,7 +110,6 @@ button:active::after {
     display: block;
 }
 
-/* Unified input and select styles */
 .overlay-content form input[type="text"],
 .overlay-content form input[type="password"],
 .overlay-content form select,
@@ -130,7 +129,6 @@ button:active::after {
     transition: all 0.3s ease;
 }
 
-/* Focus and hover states */
 .overlay-content form input:hover,
 .overlay-content form select:hover,
 #themeSelect:hover {
@@ -148,7 +146,6 @@ button:active::after {
     transform: translateY(-1px);
 }
 
-/* Theme select specific styles */
 #themeSelect,
 #themeSelect option {
     background-color: var(--primary-color) !important;
@@ -169,23 +166,23 @@ button:active::after {
 
 .invalid {
     color: red;
-    opacity: 0; /* Start hidden */
-    transform: translateY(-10px); /* Start slightly higher */
-    transition: opacity 0.3s ease, transform 0.3s ease; /* Transition for fade and movement */
-    display: none; /* Hide by default */
-    text-align: left; /* Add left alignment */
-    width: 100%; /* Ensure full width */
-    margin: 10px 0; /* Add some vertical spacing */
+    opacity: 0; 
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease; 
+    display: none;
+    text-align: left; 
+    width: 100%; 
+    margin: 10px 0;
 }
   
   .invalid.visible {
-    display: block; /* Show when needed */
-    opacity: 1; /* Fully visible */
-    transform: translateY(0); /* Reset position */
+    display: block;
+    opacity: 1; 
+    transform: translateY(0);
   }
   
   .invalid.shake {
-    animation: shake 0.3s ease; /* Trigger shake animation */
+    animation: shake 0.3s ease; 
   }
 
   @keyframes shake {
@@ -203,19 +200,16 @@ button:active::after {
     border: 1px solid #333;
     border-radius: 5px;
     box-sizing: border-box;
-    background-color: var(--background-color) !important;  /* Force white background */
-    color: var(--text-color) !important;             /* Force black text */
+    background-color: var(--background-color) !important;  
+    color: var(--text-color) !important;            
   }
 
 #themeSelect option {
-    background-color: white !important;  /* Force white background */
-    color: black !important;             /* Force black text */
+    background-color: white !important;  
+    color: black !important;        
     padding: 8px;
 }
 
-/* ...existing code... */
-
-/* Font size slider styles */
 .font-size-slider {
     width: 100%;
     margin: 20px auto;
@@ -268,8 +262,6 @@ button:active::after {
     box-shadow: 0 0 2px rgba(0, 0, 0, 0.4);
 }
 
-/* ...existing code... */
-
   #font-size-slider::-webkit-slider-thumb {
     width: 24px;
     height: 24px;
@@ -302,13 +294,12 @@ button:active::after {
     margin-left: 10px;
   }
 
-/* High contrast focus indicators */
 *:focus {
     outline: 2px solid var(--focus-color);
     outline-offset: 2px;
 }
 
-/* Add responsive improvements */
+
 @media (max-width: 480px) {
     .overlay-content {
         padding: 1.5rem;
@@ -324,7 +315,7 @@ button:active::after {
     }
 }
 
-/* Add keyboard focus styles */
+
 @media (prefers-reduced-motion: reduce) {
     .overlay,
     .overlay-content,
@@ -332,10 +323,10 @@ button:active::after {
         transition: none;
     }
 }
-/* Add these styles at the end of the file */
+
 .dropdown {
     position: relative;
-    padding: 5px; /* Add padding around the entire dropdown area */
+    padding: 5px; 
 }
 
 .dropdown:hover #settings_dropdown {
@@ -359,7 +350,7 @@ button:active::after {
 #settings_dropdown::before {
     content: '';
     position: absolute;
-    top: -10px; /* Create invisible bridge to button */
+    top: -10px; 
     left: 0;
     right: 0;
     height: 10px;
@@ -392,14 +383,12 @@ button:active::after {
     border: 0;
 }
 
-/* Theme select improvements */
 #themeSelect,
 #securityQuestion {
     background-color: var(--secondary-color) !important;
     border: 2px solid var(--border-color) !important;
 }
 
-/* Input focus states */
 .overlay-content form input:focus,
 .overlay-content form select:focus,
 #themeSelect:focus {

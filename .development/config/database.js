@@ -4,7 +4,7 @@ const isProd = process.env.NODE_ENV === 'production';
 
 const sessionConfig = {
     store: new SQLiteStore({
-        db: isProd ? 'sessions.db' : ':memory:',
+        db: isProd ? 'sessions.db' : ':memory:',//Use memory store for development
         dir: isProd ? path.join(__dirname, '../../.db') : undefined,
         table: 'sessions',
         cleanupInterval: 15 * 60 * 1000,
@@ -15,7 +15,7 @@ const sessionConfig = {
     saveUninitialized: false,
     cookie: {
         secure: false,
-        maxAge: 24 * 60 * 60 * 1000,
+        maxAge: 24 * 60 * 60 * 1000,//24 hours
         sameSite: 'lax',
         httpOnly: true
     }

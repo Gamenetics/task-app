@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await fetchTasks();
       } catch (error) {
         console.error('Error:', error);
-        return toast.error(error.isOffline ? 'Currently offline, READ-ONLY!':'Failed to create task. Please try again.');
+        return toast.error(error.isOffline ? 'Changes disabled while offline':'Failed to create task. Please try again.');
       }
     }
   });
@@ -211,7 +211,7 @@ async function saveTaskDetails() {
       if (taskDescriptionTextarea.value.trim()) updates.description = taskDescriptionTextarea.value.trim();
       // Check input validity state before processing date
       if (!dueDateInput.validity.valid) {
-        toast.warning('Due date not updated (Incorrect date)');
+        toast.warning('Due date not updated (Invalid date)');
       }
       else if (dueDateInput.value) {
         updates.due_date = new Date(dueDateInput.value).toISOString();
@@ -240,7 +240,7 @@ async function saveTaskDetails() {
     } catch (error) {
       console.error('Failed to update task:', error);
       if (error.isOffline) {
-        toast.warning('Currently offline (View only)');
+        toast.warning('Changes disabled while offline');
       } else toast.error('Failed to save changes. Please try again.');
     } finally {
       taskModified = false;

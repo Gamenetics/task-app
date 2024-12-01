@@ -1,19 +1,18 @@
-/* Default Theme - Adjusted for better text contrast */
+/* Default Theme */
 :root {
     --font-family: 'Libre Franklin', sans-serif;
     --letter-spacing: 0.3px;
     --line-height: 1.6;
-    --font-size: 16px; /* Add this line */
-    
-    /* Core Colors - Slate-blue medium theme with better contrast */
+    --font-size: 16px; 
+
     --background-color: #2d3340;
-    --primary-color: #454d61;    /* Lightened from #3a4152 */
-    --secondary-color: #535b73;   /* Lightened from #454d61 */
-    --text-color: #ffffff;       /* Changed from #e8eaf0 to pure white for maximum contrast */
+    --primary-color: #454d61;    
+    --secondary-color: #535b73;  
+    --text-color: #ffffff;      
     
     --btn-bg-color: #454d61;
-    --btn-text-color: #ffffff;   /* Changed to pure white */
-    --btn-hover-bg: #636b83;    /* Lightened for better hover contrast */
+    --btn-text-color: #ffffff;   
+    --btn-hover-bg: #636b83;   
     --btn-hover-text: #ffffff;
 
     --success-color: #4CAF50;
@@ -22,29 +21,29 @@
     --warning-color: #ff9800;
 }
 
-/* Light Theme (Flashbang) */
+/* Light Theme */
 [data-theme="light"] {
     --background-color: #ffffff;
-    --primary-color: #e0e0e0;    /* Darkened for better contrast */
+    --primary-color: #e0e0e0;   
     --secondary-color: #f0f0f0;
-    --text-color: #202020;       /* Darkened for better contrast */
+    --text-color: #202020;       
     
     --btn-bg-color: #e0e0e0;
     --btn-text-color: #202020;
-    --btn-hover-bg: #d0d0d0;     /* Darkened for better contrast */
+    --btn-hover-bg: #d0d0d0;     
     --btn-hover-text: #000000;
 }
 
-/* Dark Theme - Make it darker than default */
+/* Dark Theme */
 [data-theme="dark"] {
     --background-color: #121212;
-    --primary-color: #2a2a2a;    /* Lightened for better contrast */
+    --primary-color: #2a2a2a;    
     --secondary-color: #242424;
-    --text-color: #e0e0e0;       /* Lightened for better contrast */
+    --text-color: #e0e0e0;       
     
     --btn-bg-color: #2a2a2a;
     --btn-text-color: #e0e0e0;
-    --btn-hover-bg: #404040;    /* Lightened for better hover contrast */
+    --btn-hover-bg: #404040;   
     --btn-hover-text: #ffffff;
 
     --success-color: #66BB6A;
@@ -57,13 +56,13 @@
 [data-theme="highContrast"] {
     --background-color: #000000;
     --primary-color: #333333;
-    --secondary-color: #ffff00;  /* Bright yellow for maximum contrast */
+    --secondary-color: #ffff00;  
     --text-color: #ffffff;
     
-    --btn-bg-color: #ffff00;     /* Bright yellow buttons */
-    --btn-text-color: #000000;   /* Black text on yellow */
-    --btn-hover-bg: #ffffff;     /* White on hover */
-    --btn-hover-text: #000000;   /* Keep text black for readability */
+    --btn-bg-color: #ffff00;    
+    --btn-text-color: #000000;  
+    --btn-hover-bg: #ffffff;    
+    --btn-hover-text: #000000;   
 
     --success-color: #00FF00;
     --error-color: #FF0000;
@@ -71,7 +70,7 @@
     --warning-color: #FFFF00;
 }
 
-/* Dyslexic Theme - Adjusted for better UI compatibility */
+/* Dyslexic Theme */
 [data-theme="dyslexic"] {
     --font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif;
     --letter-spacing: 0.75px;
@@ -84,7 +83,7 @@
     
     --btn-bg-color: #e8d8c7;
     --btn-text-color: #333333;
-    --btn-hover-bg: #c4b4a3;    /* Darkened for better hover contrast */
+    --btn-hover-bg: #c4b4a3;    
     --btn-hover-text: #1a1a1a;
 }
 
@@ -93,11 +92,11 @@
     --background-color: #1a2f1a;
     --primary-color: #2d4a2d;
     --secondary-color: #3c633c;
-    --text-color: #e0ffe0;       /* Lightened for better contrast */
+    --text-color: #e0ffe0;      
     
     --btn-bg-color: #2d4a2d;
     --btn-text-color: #e0ffe0;
-    --btn-hover-bg: #4a774a;    /* Lightened for better hover contrast */
+    --btn-hover-bg: #4a774a;   
     --btn-hover-text: #ffffff;
 }
 
@@ -106,7 +105,7 @@
     --background-color: #303030;
     --primary-color: #404040;
     --secondary-color: #4a4a4a;
-    --text-color: #f0f0f0;       /* Lightened for better contrast */
+    --text-color: #f0f0f0;      
     
     --btn-bg-color: #4a4a4a;
     --btn-text-color: #f0f0f0;

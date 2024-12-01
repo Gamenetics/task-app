@@ -5,11 +5,19 @@ const { authLimiter } = require('../middleware/rateLimiter');
 const { verifyPassword, hashPassword, createUser, destroySession } = require('../utils');
 const db = require('../db');
 
+// Username validation helper function
 function validateUsername(name) {
+    // Allows alphanumeric characters, underscores, and hyphens between 3-15 characters
     return /^[\w-]{3,15}$/.test(name);
 }
 
-// Main auth routes
+// Authentication Routes
+
+/**
+ * POST /login
+ * Handles user login with rate limiting
+ * Validates credentials and returns JWT token on success
+ */
 router.post('/login', authLimiter, async (req, res) => {
     let { name, password } = req.body;
     name = name.trim().toLowerCase();
@@ -29,7 +37,7 @@ router.post('/login', authLimiter, async (req, res) => {
             });
         });
 
-        if (!user) {
+        if (!user) {//No user found
             return res.status(401).json({ feedback: "Account doesn't exist!" });
         }
         //Check password separately as Argon2 is resource intensive
@@ -49,7 +57,7 @@ router.post('/login', authLimiter, async (req, res) => {
             });
 
             const accessToken = await generateTokens(user);
-            
+            //Generate access token and return it with user details
             return res.json({
                 accessToken,
                 redirect: '/dashboard',
@@ -67,6 +75,11 @@ router.post('/login', authLimiter, async (req, res) => {
     }
 });
 
+/**
+ * POST /signup
+ * Handles new user registration with rate limiting
+ * Validates input and creates new user account
+ */
 router.post('/signup', authLimiter, async (req, res) => {
     let { name, password, confirm_password } = req.body;
     name = name.trim().toLowerCase();
@@ -112,6 +125,10 @@ router.post('/signup', authLimiter, async (req, res) => {
     }
 });
 
+/**
+ * POST /logout
+ * Handles user logout by destroying session
+ */
 router.post('/logout', async (req, res) => {
     try {
         // Wait for session destruction to complete
@@ -122,6 +139,10 @@ router.post('/logout', async (req, res) => {
     }
 });
 
+/**
+ * GET /authenticateToken
+ * Validates JWT token and establishes session
+ */
 router.get('/authenticateToken', authenticateToken, async (req, res) => {
     try {
         req.session.isAuthenticated = true;
@@ -145,7 +166,12 @@ router.get('/authenticateToken', authenticateToken, async (req, res) => {
     }
 });
 
-// User info routes
+// User Information Routes
+
+/**
+ * GET /username
+ * Returns username for authenticated user
+ */
 router.get('/username', isAuthenticated, (req, res) => {
     const userId = req.session.userId;
     db.get(`SELECT username FROM accounts WHERE id = ?`, [userId], (err, row) => {
@@ -160,6 +186,10 @@ router.get('/username', isAuthenticated, (req, res) => {
     });
 });
 
+/**
+ * POST /users/search
+ * Checks if a username exists in the system
+ */
 router.post('/users/search', async (req, res) => {
     const { name: username } = req.body;
     db.get(`SELECT 1 FROM accounts WHERE username = ? `, [username], (err, row) => {
@@ -174,7 +204,12 @@ router.post('/users/search', async (req, res) => {
     });
 });
 
-// Security question routes
+// Security Question Routes
+
+/**
+ * GET /users/hasSecurityQuestion
+ * Checks if user has set up security question
+ */
 router.get('/users/hasSecurityQuestion', isAuthenticated, (req, res) => {
     const account_id = req.session.userId;
     db.get('SELECT securityQuestion FROM accounts WHERE id = ?', [account_id], (err, row) => {
@@ -185,6 +220,10 @@ router.get('/users/hasSecurityQuestion', isAuthenticated, (req, res) => {
     });
 });
 
+/**
+ * POST /users/getSecurityQuestion
+ * Retrieves security question for specified username
+ */
 router.post('/users/getSecurityQuestion', authLimiter, async (req, res) => {
     try {
         const { name: rawName } = req.body;
@@ -210,6 +249,10 @@ router.post('/users/getSecurityQuestion', authLimiter, async (req, res) => {
     }
 });
 
+/**
+ * POST /users/verifySecurityQuestion
+ * Verifies user's answer to security question
+ */
 router.post('/users/verifySecurityQuestion', authLimiter, async (req, res) => {
     const { name, userAnswer } = req.body;
     try {
@@ -236,6 +279,10 @@ router.post('/users/verifySecurityQuestion', authLimiter, async (req, res) => {
     }
 });
 
+/**
+ * POST /users/securityQuestion
+ * Updates user's security question and answer
+ */
 router.post('/users/securityQuestion', isAuthenticated, async (req, res) => {
     const { data } = req.body;
     const userId = req.session.userId;
@@ -255,7 +302,13 @@ router.post('/users/securityQuestion', isAuthenticated, async (req, res) => {
     }
 });
 
-// Password management routes
+// Password Management Routes
+
+/**
+ * PUT /users/changePassword
+ * Changes password for authenticated user
+ * Requires current password verification
+ */
 router.put('/users/changePassword', authLimiter, isAuthenticated, async (req, res) => {
     try {
         const { currentPassword, newPassword, confirmNewPassword } = req.body;
@@ -296,6 +349,10 @@ router.put('/users/changePassword', authLimiter, isAuthenticated, async (req, re
     }
 });
 
+/**
+ * PUT /users/resetPassword
+ * Resets user password (typically after security question verification)
+ */
 router.put('/users/resetPassword', authLimiter, async (req, res) => {
     try {
         const { newPassword, confirmNewPassword, name } = req.body;
@@ -334,6 +391,10 @@ router.put('/users/resetPassword', authLimiter, async (req, res) => {
     }
 });
 
+/**
+ * GET /ping
+ * Health check endpoint with rate limiting
+ */
 router.get('/ping', authLimiter, (req, res) => {
     res.sendStatus(200);
 });
