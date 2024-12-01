@@ -186,9 +186,12 @@ router.get('/users/hasSecurityQuestion', isAuthenticated, (req, res) => {
 });
 
 router.post('/users/getSecurityQuestion', authLimiter, async (req, res) => {
-    const { name: rawName } = req.body;
-    const name = rawName.trim().toLowerCase();
     try {
+        const { name: rawName } = req.body;
+        if (!rawName) {
+            res.status(401).json({ feedback: 'Username is required' });
+        }
+        const name = rawName.trim().toLowerCase();
         const data = await new Promise((resolve, reject) => {
             db.get(`SELECT securityQuestion FROM accounts WHERE username = ?`, name, (err, row) => {
                 if (err) {

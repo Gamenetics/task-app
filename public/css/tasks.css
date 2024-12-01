@@ -3,10 +3,10 @@
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 30px;
-    height: 100%;
     width: 100%;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
+    height: auto;
 }
 
 /* Card Layouts */
@@ -14,12 +14,12 @@
     flex: 2;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
     box-sizing: border-box;
     width: 100%;
     min-width: 300px;
     position: relative;
-    height: 100%;
+    height: auto;
     max-height: 100%;
 }
 
@@ -35,7 +35,7 @@
     min-width: 280px;
     display: flex;
     flex-direction: column;
-    max-height: none; /* Remove max-height restriction */
+    max-height: none;
 }
 
 /* Card Components */
@@ -45,7 +45,6 @@
     gap: 16px;
     padding: 16px;
     align-items: center;
-    position: sticky;
     top: 0;
     z-index: 10;
 }
@@ -77,7 +76,7 @@
     width: 100%;
 }
 
-#taskSort, 
+#taskSort,
 #createTask {
     height: 36px;
     padding: 0 12px;
@@ -113,71 +112,12 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Responsive adjustments */
-@media (max-width: 935px) {
-    .content-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-    }
-    
-    .task-list-card,
-    .task-details-card {
-        width: 100%;
-        min-width: 0;
-    }
-}
-
-@media (max-width: 768px) {
-    .card-header {
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
-
-    .header-right {
-        grid-template-columns: 1fr;
-        width: 100%;
-    }
-
-    #taskSort, 
-    #createTask {
-        width: 100%;
-    }
-}
-
-@media (max-width: 768px) {
-    #dashboard {
-        height: calc(100vh - 120px);
-        margin-top: 60px;
-        min-width: 0;
-        width: 100%;
-    }
-}
-
-@media (max-width: 480px) {
-    .dashboard-content {
-        padding: 8px;
-        padding-bottom: 60px;
-    }
-
-    .task-list-card {
-        height: 60vh;
-    }
-
-    .task-details-card {
-        height: 40vh;
-    }
-
-    .details-form {
-        padding: 10px;
-    }
-}
-
 /* Task List */
 #taskList {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 20px 10px;
+    padding: 10px;
     margin: 0;
     list-style: none;
     flex: 1;
@@ -185,6 +125,8 @@
     width: 100%;
     box-sizing: border-box;
     min-height: min-content;
+    height: auto;
+    overflow: visible;
 }
 
 /* Task Items */
@@ -304,9 +246,16 @@
     color: var(--text-color);
     opacity: 0.8;
     display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap:8px;
     align-items: center;
+}
+
+.task-attribute div {
+    width: auto;
+    min-width: 50px;
+    text-align: center;
 }
 
 .task-attribute .creation-date {
@@ -425,8 +374,48 @@
     margin-top: 16px;
 }
 
-/* Base Mobile Layout Fixes */
-@media (max-width: 935px) {
+.card-content {
+    height: calc(100% - 60px);
+    overflow-y: auto;
+    padding-bottom: 0px;
+    height: auto;
+    min-height: 0;
+    flex: 1;
+}
+
+/* Fix overlay and task details issues */
+.details-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: var(--background-color);
+    opacity: 0.7;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+}
+
+#task-details {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+}
+
+
+@media (max-width: 850px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .task-list-card,
+    .task-details-card {
+        width: 100%;
+        min-width: 0;
+    }
+
     .content-grid {
         flex-direction: column-reverse;
         gap: 16px;
@@ -436,7 +425,7 @@
 
     .dashboard-content {
         height: calc(100vh - 180px);
-        padding: 10px;
+        padding: 0px 10px;
         overflow-y: auto;
     }
 
@@ -468,35 +457,7 @@
         height: auto;
         min-height: 100%;
     }
-}
 
-/* Tighter layouts for even smaller screens */
-@media (max-width: 480px) {
-    .dashboard-content {
-        padding: 8px;
-        height: calc(100vh - 160px);
-    }
-
-    .card-header {
-        padding: 12px;
-    }
-
-    .task-details-card {
-        height: 45vh;
-    }
-
-    .task-list-card {
-        height: 55vh;
-    }
-
-    .widget-item {
-        width: 100%;
-        margin: 0 0 10px 0;
-    }
-}
-
-/* Remove any transform/scale properties */
-@media (max-width: 935px) {
     .content-grid {
         flex-direction: column-reverse;
     }
@@ -505,46 +466,13 @@
     .task-details-card {
         width: 100%;
     }
-}
 
-/* Remove any previous scaling properties and add this media query */
-@media (max-width: 800px) {
-    #dashboard,
-    .content-grid {
-        min-width: 0;
-        width: 100%;
-    }
-
-    #dashboard {
-        height: calc(100vh - 120px);
-        margin-top: 60px;
-    }
-
-    body {
-        min-width: 560px;
-    }
-}
-
-.card-content {
-    height: calc(100% - 60px);
-    overflow-y: auto;
-    padding-bottom: 0px;
-    height: auto;
-    min-height: 0;
-    flex: 1;
-}
-
-/* Mobile adjustments */
-@media (max-width: 935px) {
     .dashboard-content {
         height: auto;
         min-height: calc(100% - 80px);
         padding-bottom: 40px;
     }
-}
 
-/* Mobile Layout Adjustments */
-@media (max-width: 935px) {
     .dashboard-content {
         height: calc(100vh - 180px);
         min-height: auto;
@@ -559,11 +487,7 @@
         height: 40%;
         min-height: 250px;
     }
-}
 
-
-/* Mobile Layout Adjustments */
-@media (max-width: 935px) {
     .content-grid {
         grid-template-columns: 1fr;
         gap: 16px;
@@ -594,16 +518,12 @@
         height: auto;
         overflow: visible;
     }
-}
 
-
-@media (max-width: 935px) {
     #dashboard {
-        margin-top: 80px; /* Increased top margin for mobile */
+        margin-top: 80px;
+        /* Increased top margin for mobile */
     }
-}
 
-@media (max-width: 935px) {
     #createTask {
         width: 100%;
         min-width: fit-content;
@@ -629,10 +549,7 @@
     .content-grid {
         overflow: visible;
     }
-}
 
-/* Ensure buttons take full width in mobile */
-@media (max-width: 935px) {
     #createTask,
     #taskSort {
         width: 100%;
@@ -665,38 +582,17 @@
         overflow-y: auto;
         height: auto;
     }
-}
 
-/* Fix overlay and task details issues */
-.details-overlay {
-    position: absolute;
-    inset: 0;
-    background-color: var(--background-color);
-    opacity: 0.7;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    width: 100%;
-}
-
-#task-details {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-}
-
-/* Mobile adjustments */
-@media (max-width: 935px) {
     .content-grid {
-        margin-top: 60px; /* Space for navigation */
+        margin-top: 60px;
+        /* Space for navigation */
         height: auto;
     }
 
     .task-details-card {
         position: relative;
-        order: -1; /* Move to top */
+        order: -1;
+        /* Move to top */
         margin-bottom: 20px;
         height: auto;
         min-height: auto;
@@ -721,9 +617,7 @@
         height: auto;
         min-height: 0;
     }
-}
 
-@media (max-width: 935px) {
     #dashboard {
         height: auto;
         min-height: 100%;
@@ -739,7 +633,8 @@
     .task-details-card {
         position: relative;
         height: auto;
-        min-height: 400px; /* Reasonable starting height */
+        min-height: 400px;
+        /* Reasonable starting height */
         overflow: visible;
     }
 
@@ -768,11 +663,7 @@
     .card-content {
         max-height: none;
     }
-}
 
-/* Mobile Layout Fixes */
-@media (max-width: 935px) {
-    /* Content Grid */
     .content-grid {
         grid-template-columns: 1fr;
         gap: 20px;
@@ -794,7 +685,7 @@
     .dashboard-content {
         height: auto;
         overflow: visible;
-        padding: 20px;
+        padding: 0px 10px;
     }
 
     /* Task Details Card - Move to top */
@@ -844,47 +735,16 @@
     .details-form {
         max-height: none;
     }
-}
 
-
-
-/* Base Layout Fixes */
-#dashboard {
-    height: calc(100vh - 180px); /* Match dashboard.css height */
-    min-height: 500px;
-    margin: 80px auto 0; /* Match dashboard.css margin */
-    overflow: visible;
-}
-
-.dashboard-content {
-    height: calc(100% - 80px);
-    overflow: visible;
-    padding: 20px;
-}
-
-.content-grid {
-    height: auto;
-    overflow: visible;
-}
-
-/* Task List Card Fixes */
-.task-list-card {
-    height: auto;
-    overflow: visible;
-}
-
-#taskList {
-    height: auto;
-    overflow: visible;
-}
-
-/* Mobile Layout Fixes */
-@media (max-width: 935px) {
-    body {
-        overflow-y: auto;
-        height: auto;
+    .dashboard-content,
+    .content-grid,
+    .task-list-card,
+    .task-details-card,
+    .card-content,
+    #taskList {
+        max-height: none;
+        overflow: visible;
     }
-
     #dashboard {
         height: auto;
         margin: 80px auto 40px;
@@ -909,30 +769,19 @@
 
     .task-list-card {
         height: auto;
-        min-height: 500px;
+        min-height: 300px;
         overflow: visible;
     }
 
     #taskList {
         height: auto;
         min-height: 100%;
+        max-height: 500px;
+        overflow-y:auto
     }
 
     .card-content {
         height: auto;
-        overflow: visible;
-    }
-}
-
-/* Remove all fixed heights and duplicate scroll bars */
-@media (max-width: 935px) {
-    .dashboard-content,
-    .content-grid,
-    .task-list-card,
-    .task-details-card,
-    .card-content,
-    #taskList {
-        max-height: none;
         overflow: visible;
     }
 }
