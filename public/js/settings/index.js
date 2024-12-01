@@ -63,6 +63,7 @@ async function applyInitialSettings() {
     applySettings(userSettings);
 }
 applyInitialSettings();
+
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
