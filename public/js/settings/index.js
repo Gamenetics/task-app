@@ -44,7 +44,7 @@ async function logout() {
         window.location.href = '/login?logout';
     }
 }
-
+//A
 async function fetchSettings() {
     try {
         const response = await safeFetch('/api/settings/');
@@ -58,11 +58,11 @@ async function fetchSettings() {
         }
     }
 }
-async function test() {
+async function applyInitialSettings() {
     const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
-        applySettings(userSettings);
+    applySettings(userSettings);
 }
-test();
+applyInitialSettings();
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
