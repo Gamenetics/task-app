@@ -310,6 +310,7 @@
 .details-form input[type="date"],
 .details-form select {
     width: 100%;
+    max-width: none;
     padding: 12px;
     border-radius: 8px;
     border: 1px solid var(--primary-color);

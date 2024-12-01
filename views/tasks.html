@@ -65,9 +65,12 @@
                             <p>Select a task to view details</p>
                         </div>
                         <div class="details-form">
+                            <label for="task-details-name" class="sr-only">Task name:</label>
                             <input type="text" id="task-details-name" placeholder="Task Name">
+                            <label for="task-description" class="sr-only">Description:</label>
                             <textarea id="task-description" placeholder="Description"></textarea>
-                            <input type="date" id="due-date">
+                            <label for="due-date" style="font-size: 12px;margin-left: 5px;">Due date:</label>
+                            <input type="date" id="due-date" placeholder="dd/mm/yyyy">
                             <label for="priority" class="sr-only">Priority:</label>
                             <select id="priority" class="action-btn">
                                 <option value="0">Priority: No Priority</option>
