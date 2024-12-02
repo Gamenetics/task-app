@@ -3,9 +3,9 @@ import { deleteToken } from '../auth/tokens.js';
 import { toast } from '../toastManager.js';
 
 /**
- * Initializes the password change functionality
+ * Initialises the password change functionality
  */
-export function initializePasswordChange() {
+export function initialisePasswordChange() {
     // Get elements
     const changePasswordOverlay = document.getElementById('changePasswordOverlay');
     const changePasswordForm = document.getElementById('changePasswordForm');

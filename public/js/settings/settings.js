@@ -27,7 +27,6 @@ async function getSettings() {
     const request = store.get('userSettings');
     return new Promise((resolve) => {
         request.onsuccess = (event) => {
-            console.log(event.target.result,event.target.result.settings);
             resolve(event.target.result ? event.target.result.settings : defaultSettings);
         };
     });

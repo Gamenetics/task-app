@@ -1,5 +1,5 @@
 /**
- * Opens and initializes the IndexedDB database
+ * Opens and initialises the IndexedDB database
  * Creates required object stores and indexes if needed
  * @returns {Promise<IDBDatabase>} Database instance 
  */
@@ -44,22 +44,41 @@ export const openDatabase = () =>
  * @param {Array} tasks - Array of task objects to sync
  */
 export async function syncTasksWithDB(tasks) {
-  try {
-    const db = await openDatabase();
-    const transaction = db.transaction('tasksData', 'readwrite');
-    const store = transaction.objectStore('tasksData');
+  return new Promise((resolve, reject) => {
+    let db;
+    try {
+      openDatabase()
+        .then(database => {
+          db = database;
+          const transaction = db.transaction('tasksData', 'readwrite');
+          const store = transaction.objectStore('tasksData');
 
-    // Clear the existing tasks in the database
-    await store.clear();
+          // Handle transaction errors
+          transaction.onerror = () => {
+            reject(transaction.error || new Error('Transaction failed'));
+          };
 
-    // Add all tasks to the database
-    tasks.forEach((task) => {
-      store.add(task);
-    });
-    console.log('Tasks synced with database successfully!');
-  } catch (error) {
-    console.error('Error syncing tasks with database:', error);
-  }
+          // Handle successful completion
+          transaction.oncomplete = () => {
+            resolve();
+          };
+
+          // Operations are performed in order
+          const clearRequest = store.clear();
+          clearRequest.onsuccess = () => {
+            // Only add items after clear is successful
+            tasks.forEach(task => {
+              store.add(task);
+            });
+          };
+        })
+        .catch(error => {
+          reject(error);
+        });
+    } catch (error) {
+      reject(error);
+    }
+  });
 }
 
 /**
@@ -128,7 +147,6 @@ export async function updateTask(newtask) {
       const transaction = db.transaction('tasksData', 'readwrite');
       const store = transaction.objectStore('tasksData');
       await store.put(newtask);
-      console.log('Task updated in database:', newtask)
   } catch (error) {
     console.error('Error updating task in database:', error);
   }
@@ -140,7 +158,6 @@ export async function deleteTaskFromDB(taskId) {
     const transaction = db.transaction('tasksData', 'readwrite');
     const store = transaction.objectStore('tasksData');
     await store.delete(parseInt(taskId));
-    console.log('Task deleted from database:', taskId);
   } catch (error) {
     console.error('Error deleting task from database:', error);
     throw error;

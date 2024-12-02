@@ -7,7 +7,7 @@ import { toast } from '../toastManager.js';
 export let selectedTaskId; // selected task ID
 let taskModified = false; // flag to track if a task is modified
 
-// Initialize page elements
+// Initialise page elements
 const taskNameElement = document.getElementById('task-details-name');
 const taskList = document.getElementById('taskList');
 const taskDetails = document.getElementById('task-details');
@@ -38,9 +38,9 @@ addCharacterLimitListener(taskNameElement, MAX_TASK_NAME_LENGTH, `Task name cann
 addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`, true);
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Initialize with error handling
-  initializePage().catch(error => {
-    console.error('Failed to initialize:', error);
+  // Initialise with error handling
+  initialisePage().catch(error => {
+    console.error('Failed to initialise:', error);
   });
 
   // Event listener for button clicks
@@ -132,8 +132,8 @@ async function fetchTasks() {
   }
 }
 
-// Initialize the page
-async function initializePage() {
+// Initialise the page
+async function initialisePage() {
   try {
     // Show loading state
     document.getElementById('dashboard-content')?.classList.add('loading');
@@ -212,7 +212,7 @@ async function handleDocumentClick(event) {
   }
 }
 
-let saveQueue = Promise.resolve(); // Initialize empty promise chain
+let saveQueue = Promise.resolve(); // Empty promise chain
 
 // Define the saveTaskDetails function
 async function saveTaskDetails() {

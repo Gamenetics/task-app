@@ -1,6 +1,6 @@
 import { toast } from './toastManager.js';
 
-const SW_VERSION = '4.5';
+const SW_VERSION = '5';
 
 export async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
@@ -44,12 +44,12 @@ function initNetworkListeners() {
     });
 }
 
-// Initialize network handlers and service worker on page load
+// Initialise network handlers and service worker on page load
 window.addEventListener('load', async () => {
     try {
         initNetworkListeners();
         await registerServiceWorker();
     } catch (error) {
-        console.error('Initialization failed:', error);
+        console.error('Initialisation failed:', error);
     }
 });

@@ -218,5 +218,5 @@ function checkform(bypass = false) {
     }
 }
 
-// Initialize password toggle functionality for the change password form
+// Initialise password toggle functionality for the change password form
 createPasswordToggle(changePasswordToggle, '.changePasswordInput');

@@ -224,7 +224,10 @@ router.get('/users/hasSecurityQuestion', isAuthenticated, (req, res) => {
             return res.status(500).json({ feedback: 'Internal Server Error' });
         }
         const isDefault = row?.securityQuestion?.includes("DEFAULT123") ?? false;
-        return res.json({ hasSecurityQuestion: !!row, isDefault });
+        return res.json({ 
+            hasSecurityQuestion: !!row?.securityQuestion, 
+            isDefault 
+        });
     });
 });
 

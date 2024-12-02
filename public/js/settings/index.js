@@ -5,6 +5,10 @@ import { safeFetch } from '../utils.js';
 import { openDatabase } from '../db/index.js';
 import { toast } from '../toastManager.js';
 
+//Update theme asap
+const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
+applySettings(userSettings);
+
 const apiOverlayURL = '/templates/topNav';
 const apiLogoutURL = '/api/logout';
 
@@ -37,7 +41,6 @@ async function logout() {
             const objectStore = transaction.objectStore(store);
             objectStore.clear(); // Clear all entries in the store
         });
-        console.log('Cleared all IndexedDB stores');
         await safeFetch(apiLogoutURL, { method: 'POST' });
 
         // Wait for the transaction to complete and return the result
@@ -72,24 +75,14 @@ async function fetchSettings() {
 /**
  * Applies initial settings on page load
  */
-async function applyInitialSettings() {
-    const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
-    applySettings(userSettings);
-}
-applyInitialSettings();
-
-/**
- * Initializes the settings page on DOMContentLoaded
- */
-document.addEventListener('DOMContentLoaded', async () => {
+export async function initialiseUI() {
+    if (!userSettings) userSettings = await getSettings() || defaultSettings;//Fallback
     try {
-        const userSettings = await fetchSettings() || await getSettings() || defaultSettings;
-        applySettings(userSettings);
         await loadNavOverlay();
         await loadSettingsUI(userSettings);//Ensure that the settings UI is loaded before saving the settings to improve ux
-
         const settingsOverlay = document.getElementById('settingsOverlay');
-        document.addEventListener('click', async (event) => {
+        // Event listener for settings dropdown
+        document.getElementById('settings_dropdown').addEventListener('click', async (event) => {
             if (event.target.id === 'settingsButton') {
                 const submitButton = event.target;
                 try {
@@ -106,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 settingsOverlay.style.display = 'block';
             } else if (event.target.id === 'logoutButton') {
                 logout();
-            } 
+            }
         });
         await saveSettings(userSettings);//Save settings in the background after loading the settings UI and nav overlay
     }
@@ -114,5 +107,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (error.isOffline) {
             return toast.error('Cannot change settings while offline');
         } else console.log(error)
-    }
-});
+    };
+}

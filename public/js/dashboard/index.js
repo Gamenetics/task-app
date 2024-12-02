@@ -56,7 +56,7 @@ async function fetchNotifications() {
         notifications.push(KnownBugs);
         displayNotifications(notifications);
     } catch (error) {
-        console.error('Error:', error);
+        if (!error.isOffline) console.error('Error:', error);
         notifications.push({
             icon: '❌',
             title: 'You are offline',
@@ -127,10 +127,10 @@ async function loadTaskMetrics() {
 }
 
 /**
- * Initializes the dashboard page
+ * Initialises the dashboard page
  * Shows loading state while fetching data
  */
-async function initializePage() {
+async function initialisePage() {
     try {
         document.getElementById('dashboard-content')?.classList.add('loading');
         await fetchNotifications();
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('viewAllBtn').addEventListener('click', function () {
         window.location.href = '/tasks';
     });
-    initializePage().catch(error => {
-        console.error('Failed to initialize:', error);
+    initialisePage().catch(error => {
+        console.error('Failed to initialise:', error);
     });
 });

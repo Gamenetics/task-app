@@ -61,7 +61,7 @@ Key features:
 2. Install dependencies:  
 `npm install`
 
-3. Initialize the database with schema:  
+3. Initialise the database with schema:  
 `npm run db:init`
 
 ### How to Run
@@ -83,11 +83,11 @@ Deletes a user from the database by their username.
 
 ### `db:init`
 `npm run db:init`  
-Initializes the database by running the `init.js` script.
+Initialises the database by running the `init.js` script.
 
 ### `prestart`
 `npm run prestart`  
-This script runs before `start`. It executes `npm run db:init` to ensure the database is properly initialized before starting the application.
+This script runs before `start`. It executes `npm run db:init` to ensure the database is properly initialised before starting the application.
 
 ### `db:clear`
 `npm run db:clear`  

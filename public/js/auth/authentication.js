@@ -26,13 +26,12 @@ async function checkAuth() {
             return true;
         }
     } catch (error) {
-        // Handle offline mode and authentication failures
-        console.error('Unauthorised');
         // If offline and has token, assume they are authenticated
         if (error.isOffline && token) {
             console.log('Offline mode: Continuing with cached credentials');
             return true;
         }
+        console.error('Unauthorised');
         // Otherwise redirect to login
         if (token) await deleteToken(); // Delete the token if authentication fails
         if (!['/login', '/signup'].includes(window.location.pathname)) {

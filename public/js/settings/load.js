@@ -1,6 +1,6 @@
 import { getSettings, updateSettings } from './settings.js';
-import { initializePasswordChange } from './changePassword.js';
-import { initializeSecurityQuestion } from './securityQuestion.js';
+import { initialisePasswordChange } from './changePassword.js';
+import { initialiseSecurityQuestion } from './securityQuestion.js';
 import { safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
 
@@ -36,8 +36,8 @@ async function handleSettingChange(type, value) {
 }
 
 /**
- * Loads the settings UI and initializes event handlers
- * @param {Object} userSettings - User settings to initialize the UI with
+ * Loads the settings UI and initialises event handlers
+ * @param {Object} userSettings - User settings to initialise the UI with
  */
 async function loadSettingsUI(userSettings) {
     try {
@@ -52,12 +52,12 @@ async function loadSettingsUI(userSettings) {
         const fontSizeValue = document.getElementById('font-size-value');
         const usernameDisplay = document.getElementById('usernameDisplay');
 
-        // Initialize theme and font size
+        // Initialise theme and font size
         themeSelect.value = userSettings.theme;
         fontSizeSlider.value = userSettings.fontSize;
         fontSizeValue.textContent = fontSizeLabels[userSettings.fontSize];
 
-        // Initialize event handlers
+        // Initialise event handlers
         closeButton.addEventListener('click', () => {
             settingsOverlay.style.display = 'none';
         });
@@ -78,9 +78,9 @@ async function loadSettingsUI(userSettings) {
             handleSettingChange('theme', newTheme)
         });
         
-        // Initialize password change and security question functionality
-        initializePasswordChange();
-        initializeSecurityQuestion();
+        // Initialise password change and security question functionality
+        initialisePasswordChange();
+        initialiseSecurityQuestion();
 
         // Close overlay when clicking outside
         settingsOverlay.addEventListener('click', (event) => {
@@ -89,12 +89,12 @@ async function loadSettingsUI(userSettings) {
             }
         });
 
-        // Initialize username
+        // Initialise username
         const responseUser = await safeFetch('/api/username');
         const userNameData = await responseUser.json();
         usernameDisplay.textContent = userNameData.username || 'Offline';
     } catch (error) {
-        console.error("Error loading settings:", error);
+        if (!error.isOffline) console.error("Error loading settings:", error);
     }
 }
 

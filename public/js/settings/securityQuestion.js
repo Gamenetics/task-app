@@ -1,7 +1,7 @@
 import { animate_error, safeFetch } from '../utils.js';
 import { toast } from '../toastManager.js';
 
-export function initializeSecurityQuestion() {
+export function initialiseSecurityQuestion() {
     // Get elements
     const securityQuestionEditor = document.getElementById('securityQuestionEditor');
     const invalidSecurityQuestion = document.getElementById('invalidSecurityQuestion');
