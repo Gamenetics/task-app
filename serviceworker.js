@@ -7,7 +7,7 @@
 const CONFIG = {
   VERSION: self.location.hostname === 'localhost' 
   ? `dev-${new Date().toISOString()}`
-  : 'v1.4.9',
+  : 'v1.5.0',
   ROUTES: {
     HTML: [
       '/dashboard', 

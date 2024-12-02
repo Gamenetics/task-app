@@ -20,7 +20,7 @@
     "db:backup": "node scripts/backup.js"
   },
   "name": "tasksync",
-  "version": "1.4.9",
+  "version": "1.5.0",
   "description": "A task manager. Its purpose is to allow users to allows users to create, edit and delete tasks to help them organise. Its key features is a account system which ties tasks to their respective accounts",
   "author": "William Zhang",
   "license": "GPL-3.0"
