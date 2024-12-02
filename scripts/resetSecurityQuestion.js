@@ -22,6 +22,6 @@ db.run('UPDATE accounts SET securityQuestion = ? WHERE username = ?', [securityQ
         process.exit(1);
     }
 
-    console.log(`Security question updated for username ${username}`);
+    console.log(`Security question updated for user: ${username}`);
     db.close();
 });

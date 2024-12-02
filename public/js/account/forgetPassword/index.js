@@ -205,7 +205,7 @@ function checkform(bypass = false) {
         if (!/[0-9]/.test(newPassword)) errors.push("Atleast 1 Number");
         if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(newPassword)) errors.push("Atleast 1 Special character");
     }
-    if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
+    if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing spaces` are not allowed")
     else if (errors.length == 0 && confirmNewPassword !== newPassword && (confirmNewPassword.length > 0 || bypass)) errors.push("Passwords do not match")
     if (errors.length) {
         invalidChange.innerHTML = errors.join("<br>");

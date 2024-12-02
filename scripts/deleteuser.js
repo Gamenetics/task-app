@@ -14,11 +14,11 @@ db.run('DELETE FROM accounts WHERE username = ?', [username], function(err) {
     }
 
     if (this.changes === 0) {
-        console.error(`No user found with username ${username}`);
+        console.error(`No user found with username: ${username}`);
         db.close();
         process.exit(1);
     }
 
-    console.log(`User with username ${username} deleted successfully`);
+    console.log(`User: ${username} deleted successfully`);
     db.close();
 });

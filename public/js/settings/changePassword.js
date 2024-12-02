@@ -68,7 +68,7 @@ function checkPasswordForm(invalidMessage, bypass = false) {
         if (!/[0-9]/.test(newPassword)) errors.push("Atleast 1 Number");
         if (!/[!@#$%^&*(),.?":{}|<>~`+\=\-_]/.test(newPassword)) errors.push("Atleast 1 Special character");
     }
-    if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing are not allowed")
+    if (untrimmed_newPassword !== newPassword) errors.push("Leading and trailing spaces are not allowed")
     if (errors.length == 0 && confirmNewPassword !== newPassword && (confirmNewPassword.length > 0 || bypass)) errors.push("Passwords do not match")
     else if (errors.length == 0 && currentPassword === newPassword) errors.push("Can't use the same password!")
 

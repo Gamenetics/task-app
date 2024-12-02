@@ -27,7 +27,7 @@ async function checkAuth() {
         }
     } catch (error) {
         // Handle offline mode and authentication failures
-        console.error('Authentication error:', error);
+        console.error('Unauthorised');
         // If offline and has token, assume they are authenticated
         if (error.isOffline && token) {
             console.log('Offline mode: Continuing with cached credentials');
