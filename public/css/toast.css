@@ -41,6 +41,10 @@
     border-left: 4px solid var(--info-color);
   }
   
+  .toast.update {
+    border-left: 4px solid #4a69ff;  /* Keep hardcoded */
+  }
+
   .toast.warning {
     border-left: 4px solid var(--warning-color);
   }
@@ -71,6 +75,28 @@
     transform: scale(1.1);
   }
   
+  .toast-update {
+    padding: 8px 18px;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    background: #3d465a;  /* darker than typical theme colors */
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: max-content;
+    text-align: center;
+    font-weight: 500;
+}
+
+.toast-update:hover {
+    background: var(--btn-hover-bg);
+    color: var(--btn-hover-text);
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    border-color: transparent;
+}
+
   @keyframes slideIn {
     from {
       transform: translateX(100%); 
@@ -102,7 +128,7 @@
     }
     
     .toast {
-      min-width: 100%;
-      max-width: 100%;
+      min-width: 90%;
+      max-width: 90%;
     }
   }

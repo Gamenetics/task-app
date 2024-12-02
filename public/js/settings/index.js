@@ -109,3 +109,10 @@ export async function initialiseUI() {
         } else console.log(error)
     };
 }
+
+// Initialise ui when page is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialiseUI);
+} else {
+    initialiseUI();
+}

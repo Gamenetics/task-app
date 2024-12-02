@@ -37,34 +37,42 @@ function addCharacterLimitListener(element, maxLength, errorMessage, adjustHeigh
 addCharacterLimitListener(taskNameElement, MAX_TASK_NAME_LENGTH, `Task name cannot exceed ${MAX_TASK_NAME_LENGTH} characters.`);
 addCharacterLimitListener(taskDescriptionTextarea, MAX_TASK_DESCRIPTION_LENGTH, `Task description cannot exceed ${MAX_TASK_DESCRIPTION_LENGTH} characters.`, true);
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Initialise with error handling
-  initialisePage().catch(error => {
-    console.error('Failed to initialise:', error);
-  });
-
-  // Event listener for button clicks
-  document.addEventListener('click', async function (event) {
-    if (event.target.id === 'dashBoardBtn') {
-      window.location.href = '/dashboard';
-    } else if (event.target.id === 'createTask') {
-      event.preventDefault();
-      try {
-        await safeFetch('/api/tasks/', { method: 'POST' });
-        await fetchTasks();
-      } catch (error) {
-        console.error('Error:', error);
-        return toast.error(error.isOffline ? 'Changes disabled while offline' : 'Failed to create task. Please try again.');
+// Initialise page
+async function initialisePage() {
+  try {
+    // Event listener for button clicks
+    document.addEventListener('click', async function (event) {
+      if (event.target.id === 'dashBoardBtn') {
+        window.location.href = '/dashboard';
+      } else if (event.target.id === 'createTask') {
+        event.preventDefault();
+        try {
+          await safeFetch('/api/tasks/', { method: 'POST' });
+          await fetchTasks();
+        } catch (error) {
+          console.error('Error:', error);
+          return toast.error(error.isOffline ? 'Changes disabled while offline' : 'Failed to create task. Please try again.');
+        }
       }
-    }
-  });
+    });
 
-  // Event listener for task sort change
-  document.getElementById('taskSort').addEventListener('change', (e) => {
-    currentSortOrder = e.target.value;
-    getAllTasks().then(tasks => displayTasks(tasks));
-  });
-});
+    // Event listener for task sort change
+    document.getElementById('taskSort').addEventListener('change', (e) => {
+      currentSortOrder = e.target.value;
+      getAllTasks().then(tasks => displayTasks(tasks));
+    });
+    await fetchTasks();
+  } catch (error) {
+    throw error; // Propagate to main error handler
+  }
+}
+
+// Initialise ui when page is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initialisePage);
+} else {
+  initialisePage();
+}
 
 // Event listener for task details input
 taskDetails.addEventListener('input', handleTaskModification);
@@ -129,21 +137,6 @@ async function fetchTasks() {
     requestAnimationFrame(() => {
       displayTasks(tasks);
     });
-  }
-}
-
-// Initialise the page
-async function initialisePage() {
-  try {
-    // Show loading state
-    document.getElementById('dashboard-content')?.classList.add('loading');
-
-    await fetchTasks();
-  } catch (error) {
-    throw error; // Propagate to main error handler
-  } finally {
-    // Remove loading state
-    document.getElementById('dashboard-content')?.classList.remove('loading');
   }
 }
 

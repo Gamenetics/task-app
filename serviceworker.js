@@ -7,7 +7,7 @@
 const CONFIG = {
   VERSION: self.location.hostname === 'localhost' 
   ? `dev-${new Date().toISOString()}`
-  : 'v1.5.0',
+  : 'v1.5.2',
   ROUTES: {
     HTML: [
       '/dashboard', 
@@ -178,4 +178,14 @@ self.addEventListener('activate', event => {
       clients.claim()
     ])
   );
+});
+
+/**
+ * Message Handler
+ * Handles messages from clients, specifically for updating
+ */
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'FORCEUPDATE') {
+    self.skipWaiting();
+  }
 });

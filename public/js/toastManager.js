@@ -3,14 +3,14 @@ class ToastManager {
     constructor() {
         // Create and append toast container to document body
         this.container = document.createElement('div');
-        this.container.className = 'toastContainer'; 
+        this.container.classList.add('toastContainer'); 
         document.body.appendChild(this.container);
     }
 
     show(message, type = 'info', duration = 4000) {
         // Create toast element with accessibility attributes
         const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
+        toast.classList.add(`toast`, type);
         toast.setAttribute('role', 'alert');
         toast.setAttribute('aria-live', 'polite');
         
@@ -19,10 +19,29 @@ class ToastManager {
         messageSpan.textContent = message;
         toast.appendChild(messageSpan);
 
+        // Add update button for update toasts
+        if (type === 'update') {
+            const updateBtn = document.createElement('button');
+            updateBtn.textContent = 'Update';
+            updateBtn.classList.add('toast-update');
+            updateBtn.onclick = async () => {
+                const registration = await navigator.serviceWorker.getRegistration();
+                if (registration && registration.waiting) {
+                    registration.waiting.postMessage({ type: 'FORCEUPDATE' });
+                    
+                    // Wait for successful service worker change
+                    navigator.serviceWorker.addEventListener('controllerchange', () => {
+                        window.location.reload();
+                    }, { once: true });
+                }
+            };
+            toast.appendChild(updateBtn);
+        }
+
         // Add close button
         const closeBtn = document.createElement('button');
         closeBtn.innerHTML = '&times;';
-        closeBtn.className = 'toast-close';
+        closeBtn.classList.add('toast-close');
         closeBtn.onclick = () => this.removeToast(toast);
         toast.appendChild(closeBtn);
 
@@ -60,12 +79,10 @@ class ToastManager {
     info(message, duration) {
         this.show(message, 'info', duration);
     }
+
+    update() {
+        this.show("A new version is available!", 'update', -1);//-1 means infinite
+    }
 }
 
-// Listen for service worker initialisation
-navigator.serviceWorker.addEventListener('message', event => {
-    if (event.data.type === 'serviceWorkerReady') {
-        toast.info(event.data.message);
-    }
-});
 export const toast = new ToastManager();

@@ -132,25 +132,22 @@ async function loadTaskMetrics() {
  */
 async function initialisePage() {
     try {
-        document.getElementById('dashboard-content')?.classList.add('loading');
+        document.getElementById('tasksBtn').addEventListener('click', function () {
+            window.location.href = '/tasks';
+        });
+        document.getElementById('viewAllBtn').addEventListener('click', function () {
+            window.location.href = '/tasks';
+        });
+        
         await fetchNotifications();
         await loadTaskMetrics();
     } catch (error) {
         throw error;
-    } finally {
-        document.getElementById('dashboard-content')?.classList.remove('loading');
-    }
+    } 
 }
 
-// Set up event listeners when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('tasksBtn').addEventListener('click', function () {
-        window.location.href = '/tasks';
-    });
-    document.getElementById('viewAllBtn').addEventListener('click', function () {
-        window.location.href = '/tasks';
-    });
-    initialisePage().catch(error => {
-        console.error('Failed to initialise:', error);
-    });
-});
+if (document.readyState === 'loading') {//Initalise when page is ready
+    document.addEventListener('DOMContentLoaded', initialisePage);
+} else {
+    initialisePage();
+}

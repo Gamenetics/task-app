@@ -1,6 +1,6 @@
 import { toast } from './toastManager.js';
 
-const SW_VERSION = '1.5.1';
+const SW_VERSION = '1.5.2';
 
 export async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
@@ -13,7 +13,7 @@ export async function registerServiceWorker() {
 
         // Check for existing waiting worker
         if (registration.waiting) {
-            toast.info('A new version is available! Close all tabs and reopen.', -1);
+            toast.update();
         }
 
         // Listen for new service worker installation
@@ -21,7 +21,7 @@ export async function registerServiceWorker() {
             const newWorker = registration.installing;
             newWorker.addEventListener('statechange', () => {
                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                    toast.info('A new version is available! Close all tabs and reopen.', -1);//-1 means infinite
+                    toast.info();
                 }
             });
         });
