@@ -1,11 +1,10 @@
-# First ignore specific files
 node_modules/
 .vscode/
 *.code-workspace
 .env
 *.db
 nohup.out
-# Then ignore directory contents but keep dir
+
 .db/*
 !.db/.gitkeep
 !schema.sql

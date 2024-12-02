@@ -1,25 +1,72 @@
-# Project Title
+# TaskSync
 
 ## Description
-A brief description of your project, its purpose, and its key features.
+A task management application that helps users organize their work through a web interface. 
+
+Key features:
+- User authentication system with a security question
+- Task creation, editing, and organization
+- Offline mode capability with PWA support
+- Rate-limited API endpoints
+- Database backup and management tools
+- Customizable user settings (theme, font size)
+- Task metrics and notifications
 
 ## Directory Structure
+├── .db/ # Database directory
+│ 
+├── .development/ # Server-side application code 
+│ ├── config/ # Config files 
+│ │ └── db.js # Database config
+│ │
+│ ├── middleware/ # middlewares
+│ │
+│ ├── routes/ # API routes 
+│ │ 
+│ ├── utils/ # functions 
+│ │ 
+│ ├── app.js # Main application  
+│ └── db.js 
+│ 
+├── public/ # Client-side assets 
+│ ├── fonts/
+│ ├── icons/
+│ ├── css/
+│ └── js/ # Frontend JavaScript
+├── scripts/ # Database management scripts 
+├── views/ # HTML pages/templates 
+├── schema.sql #Schema 
+└── serviceworker.js # PWA service worker
 
 ## Getting Started
 
 ### Prerequisites
-- List any prerequisites for your project (e.g., Node.js, npm).
+- Nodejs (v14 or higher)
+- npm (v6 or higher)
+- Required packages:
+  - express (^4.21.1)
+  - sqlite3 (^5.1.7)
+  - argon2 (^0.41.1)
+  - jsonwebtoken (^9.0.2)
+  - dotenv (^16.4.5) 
+  - express-session (^1.18.1)
+  - connect-sqlite3 (^0.9.15) 
+  - express-rate-limit (^7.4.1)
 
 ### Installation
-# Initialize database with schema
-npm run db:init
+1. Clone the repository:  
+`git clone <repo-url>`  
+`cd <project-folder>`
 
-How to run:
-npm start
+2. Install dependencies:  
+`npm install`
 
-License info
+3. Initialize the database with schema:  
+`npm run db:init`
 
-# Project Name
+### How to Run
+Start the application:  
+`npm start`
 
 ## Available npm Scripts
 ### `start`
@@ -48,32 +95,21 @@ Clears the entire database by running the `cleardb.js` script. Use with caution,
 
 ### `db:print`
 `npm run db:print`  
-Prints the contents of the database using the `printdb.js` script. Excludes sensitive info
-
-### `db:migrate`
-`npm run db:migrate`  
-Runs database migrations using the `migrate.js` script. Typically used for applying schema changes or version updates to the database.
+Prints the contents of the database using the `printdb.js` script. Excludes sensitive info.
 
 ### `db:backup`
 `npm run db:backup`  
-Backs up the database by executing the `backup.js` script. Ensures that the current database state is saved for future recovery.
+Backs up the database by executing the `backup.js` script. Ensures that the current database state is saved in the same directory with the current timestamp.
 
 ## How to Use
-1. Clone the repository:  
-`git clone <repo-url>`  
-`cd <project-folder>`
-
-2. Install dependencies:  
-`npm install`
-
-3. Use the appropriate `npm` script to perform the desired action. For example:
-   - To start the application: `npm run start`
-   - To reset a user's security question: `npm run reset:securityquestion`
-   - To delete a user: `npm run deleteuser -- <username>`
+Use the appropriate `npm` script to perform the desired action. For example:
+- To start the application: `npm run start`
+- To reset a user's security question: `npm run reset:securityquestion`
+- To delete a user: `npm run deleteuser -- <username>`
 
 ## Notes
-- Be careful when using destructive commands like `deleteuser` or `db:clear`, as they will permanently remove data.
+- Be careful when using commands like `deleteuser` or `db:clear`, as they will permanently remove data.
 - Make sure you have a backup of the database before running commands like `db:clear` or `db:backup`.
 
 ## License
-[MIT License](LICENSE)
+This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
