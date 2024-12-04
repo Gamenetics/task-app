@@ -1,10 +1,9 @@
 import { toast } from './toastManager.js';
 
-const SW_VERSION = '1.5.2';
+const SW_VERSION = '1.5.3';
 
-export async function registerServiceWorker() {
-    if (!('serviceWorker' in navigator)) return;
-    
+export async function registerServiceWorker() { 
+    if (!('serviceWorker' in navigator)) return;   
     try {
         const registration = await navigator.serviceWorker.register(
             `/serviceworker.js?v=${SW_VERSION}`,
@@ -21,7 +20,7 @@ export async function registerServiceWorker() {
             const newWorker = registration.installing;
             newWorker.addEventListener('statechange', () => {
                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                    toast.info();
+                    toast.success("Update installed successfully! Refresh to apply changes");
                 }
             });
         });

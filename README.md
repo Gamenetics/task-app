@@ -1,6 +1,6 @@
 # TaskSync
 
-## Description
+## Overview
 A task management application that helps users organize their work through a web interface. 
 
 Key features:
@@ -64,13 +64,15 @@ Key features:
 3. Initialise the database with schema:  
 `npm run db:init`
 
-### How to Run
+### Usage
 Start the application:  
 `npm start`
+If running on production:
+`NODE_ENV=production npm start`
 
 ## Available npm Scripts
 ### `start`
-`npm run start`  
+`npm start` or `NODE_ENV=production npm start` for production.
 Starts the application by running `app.js` in the `.development` directory.
 
 ### `reset:securityquestion`
@@ -110,6 +112,10 @@ Use the appropriate `npm` script to perform the desired action. For example:
 ## Notes
 - Be careful when using commands like `deleteuser` or `db:clear`, as they will permanently remove data.
 - Make sure you have a backup of the database before running commands like `db:clear` or `db:backup`.
+
+## Instructions for updating
+Backup the database using  `db:backup`
+Increment version in service worker and networkManager.js
 
 ## License
 This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.

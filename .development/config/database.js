@@ -11,8 +11,8 @@ const sessionConfig = {
         expires: 24 * 60 * 60 * 1000,
     }),
     secret: process.env.SESSIONKEY,
-    resave: true,
-    saveUninitialised: false,
+    resave: false,//No need to save session if unmodified
+    saveUninitialized: false,//Don't save session if unmodified
     cookie: {
         secure: false,
         maxAge: 24 * 60 * 60 * 1000,//24 hours

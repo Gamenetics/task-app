@@ -1,4 +1,4 @@
--- Database schema for task manager
+-- Database schema
 
 -- Accounts table
 CREATE TABLE IF NOT EXISTS accounts (
@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS accounts (
     theme TEXT DEFAULT 'default',
     fontSize INTEGER DEFAULT 2
 );
-
 -- Tasks table
 CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,4 +26,4 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 -- Initial admin user
 INSERT OR IGNORE INTO accounts (username, password, securityQuestion) 
-VALUES ('admin', '$2b$10$YEs6qwL0aK7AUjEDVtNHM.RxmxgGZm17wCgJKwK9EVP2yyq8rThe.', 'SecurityAnswer:admin');
+VALUES ('admin', 'N/A', 'SecurityAnswer:admin');
