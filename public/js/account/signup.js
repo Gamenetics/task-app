@@ -55,7 +55,7 @@ function checkform(bypass = false) {
 
     // Validate name
     if (name.length < 3 || name.length > 15) errors.push("Name must be 3-15 characters");
-    if (!/^[\w-]+$/.test(name)) errors.push("Name can contain letters, numbers, - or _");
+    else if (!/^[\w-]+$/.test(name)) errors.push("Name can contain letters, numbers, - or _");
 
     // Validate password
     else if (password.length > 0 || bypass) {
